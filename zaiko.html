@@ -188,6 +188,7 @@ body{background:linear-gradient(180deg,var(--accent-soft) 0,var(--bg) 260px) no-
 .sheet{border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(18,40,46,.14)}
 .sheet::before{content:"";display:block;width:38px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--line) 90%,var(--muted));margin:2px auto 4px}
 #sheet .sh-head h2{font-size:19px;letter-spacing:.02em}
+#sheet .sh-back{font-size:30px;line-height:1;padding-bottom:3px;margin-left:-8px;color:var(--accent)}
 #sheet .stack{gap:16px}
 #sheet .sh-prod{background:transparent;padding:2px 0 6px;gap:16px;align-items:center}
 #sheet .sh-name{min-width:0;flex:1}
@@ -217,6 +218,24 @@ body{background:linear-gradient(180deg,var(--accent-soft) 0,var(--bg) 260px) no-
 #sheet .btn.pri:hover{background:color-mix(in srgb,var(--accent) 66%,#3ED0DE);border-color:transparent;color:#fff}
 #sheet .btn.pri:active{background:color-mix(in srgb,var(--accent) 72%,#000);border-color:transparent;color:#fff}
 #sheet .btn.big.pri,#sheet .btn.big.pri:hover{box-shadow:none}
+/* 「使った」と「入荷」は間違えやすいので、色と一言で見分ける。使った＝琥珀色で在庫が減る／入荷＝青で在庫が増える */
+#sheet #shTitle::after{display:inline-block;margin-left:10px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em;vertical-align:middle;transform:translateY(-1px)}
+#sheet[data-kind="use"]{--pk-soft:#FCE4EC;--pk-ink:#8F2D4A;--pk-btn:#F6C9D6;--pk-btn-h:#F0B3C5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #sheet[data-kind="use"]{--pk-soft:#3B1F28;--pk-ink:#F2A7BE;--pk-btn:#5A2A3A;--pk-btn-h:#6B3345}}
+:root[data-theme="dark"] #sheet[data-kind="use"]{--pk-soft:#3B1F28;--pk-ink:#F2A7BE;--pk-btn:#5A2A3A;--pk-btn-h:#6B3345}
+#sheet[data-kind="use"] #shTitle::after{content:"在庫が減ります";background:var(--pk-soft);color:var(--pk-ink)}
+#sheet[data-kind="recv"] #shTitle::after{content:"在庫が増えます";background:var(--req-soft);color:var(--req)}
+#sheet[data-kind="use"] .stepper button{background:var(--pk-soft);color:var(--pk-ink)}
+#sheet[data-kind="use"] .stepper input{border-bottom-color:var(--pk-soft)}
+#sheet[data-kind="use"] .stepper input:focus{border-bottom-color:var(--pk-ink)}
+#sheet[data-kind="recv"] .stepper button{background:var(--req-soft);color:var(--req)}
+#sheet[data-kind="recv"] .stepper input{border-bottom-color:var(--req-soft)}
+#sheet[data-kind="recv"] .stepper input:focus{border-bottom-color:var(--req)}
+#sheet[data-kind="use"] .btn.pri{background:var(--pk-btn);color:var(--pk-ink)}
+#sheet[data-kind="use"] .btn.pri:hover,#sheet[data-kind="use"] .btn.pri:active{background:var(--pk-btn-h);color:var(--pk-ink)}
+#sheet[data-kind="recv"] .btn.pri{background:var(--req);color:var(--surface)}
+#sheet[data-kind="recv"] .btn.pri:hover{background:color-mix(in srgb,var(--req) 78%,#fff);color:var(--surface)}
+#sheet[data-kind="recv"] .btn.pri:active{background:color-mix(in srgb,var(--req) 85%,#000);color:var(--surface)}
 /* 物品の詳細：写真・名前・在庫数をすっきりまとめる */
 .dt-hero{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:center;padding:2px 0 6px}
 .dt-photo .thumb{width:84px;height:84px;border-radius:18px;box-shadow:var(--shadow)}
@@ -1575,18 +1594,38 @@ function vAdmin(A) {
 /* ---------- sheets ---------- */
 let sheetOnClose = null;
 // 物品の詳細から「発注・使った・入荷」を開いたときは、✕で詳細に戻る
-let pendingBack = null, sheetBack = null;
+// 「‹」と、スマホの戻る操作は、ひとつ前の画面へ。「✕」は、全部閉じる。
+// 画面を開くたびに履歴を1つ積み、戻る操作（popstate）でひとつ前に戻る
+let pendingBack = null, sheetBack = null, sheetDepth = 0, ignorePop = false, navByPop = false;
 const fromDetail = pid => { pendingBack = (!$('#sheetWrap').hidden && $('#shTitle')?.textContent === '物品の詳細') ? () => shDetail(pid) : null; };
 function openSheet(title, html) {
+  const wasOpen = !$('#sheetWrap').hidden;
   sheetBack = pendingBack; pendingBack = null;
+  $('#sheet').removeAttribute('data-kind');
+  if (!navByPop) {
+    if (!wasOpen) { try { history.pushState({ sheet:1 }, ''); sheetDepth = 1; } catch (e) { sheetDepth = 0; } }
+    else if (sheetBack && sheetDepth > 0) { try { history.pushState({ sheet:2 }, ''); sheetDepth++; } catch (e) {} }
+  }
   $('#sheet').classList.remove('show-more');
-  $('#sheet').innerHTML = `<div class="sh-head"><h2 id="shTitle">${title}</h2><button class="icon-btn" data-act="sheetX" aria-label="${sheetBack ? '前の画面に戻る' : '閉じる'}">✕</button></div><div class="stack">${html}</div>`;
+  $('#sheet').innerHTML = `<div class="sh-head">${sheetBack ? '<button class="icon-btn sh-back" data-act="sheetBackBtn" aria-label="前の画面に戻る">‹</button>' : ''}<h2 id="shTitle">${title}</h2><button class="icon-btn" data-act="closeSheet" aria-label="閉じる">✕</button></div><div class="stack">${html}</div>`;
   $('#sheet').setAttribute('aria-labelledby', 'shTitle');
   $('#sheetWrap').hidden = false;
   document.body.style.overflow = 'hidden';
   const f = $('#sheet').querySelector('[autofocus]'); if (f) setTimeout(() => f.focus(), 30);
 }
-function closeSheet() { sheetBack = null; $('#sheetWrap').hidden = true; document.body.style.overflow = ''; }
+function hideSheet() { sheetBack = null; $('#sheetWrap').hidden = true; document.body.style.overflow = ''; }
+function closeSheet() {
+  const n = sheetDepth; sheetDepth = 0; hideSheet();
+  if (n > 0 && !navByPop) { ignorePop = true; history.go(-n); }   // 積んだ履歴を戻す（このときの戻る通知は無視する）
+}
+window.addEventListener('popstate', () => {
+  if (ignorePop) { ignorePop = false; return; }
+  if ($('#sheetWrap').hidden) return;
+  if (sheetBack) {   // ひとつ前の画面（物品の詳細）へ
+    const f = sheetBack; sheetBack = null; sheetDepth = Math.max(1, sheetDepth - 1);
+    navByPop = true; try { f(); } finally { navByPop = false; }
+  } else { sheetDepth = 0; hideSheet(); }
+});
 const sheetProd = (p, A, extra, plain, low) => `<div class="sh-prod"><div style="position:relative;flex:none">${thumb(p)}${low ? `<span class="low-badge" aria-label="在庫が少ない" role="img">${svg('excl', 4)}</span>` : ''}</div><div class="sh-name"><b>${esc(p.name)}</b>${extra ?? `<div class="dt-meta"><span class="dt-stock"><span class="num">${A.prod[p.id] || 0}</span>${esc(p.unit)}</span></div>`}</div></div>`;
 const stepper = (id, val, min) => `<div class="stepper"><button type="button" data-act="step" data-t="${id}" data-d="-1" aria-label="1つ減らす">－</button><input id="${id}" type="number" inputmode="numeric" min="${min ?? 1}" value="${val}"><button type="button" data-act="step" data-t="${id}" data-d="1" aria-label="1つ増やす">＋</button></div>`;
 
@@ -1633,7 +1672,8 @@ function shUse(pid) {
     ${stepper('useQty', 1)}
     <div id="useWarn" class="warnbox" hidden></div>
     <p class="sub" style="margin:0">${p.track ? '使用期限の近い物から自動で減らします。' : ''}登録したあと数秒間は取り消せます。</p>
-    <button class="btn big pri" id="useBtn" data-act="useSubmit" data-id="${pid}">登録する</button>`);
+    <button class="btn big pri" id="useBtn" data-act="useSubmit" data-id="${pid}">使った分を登録する</button>`);
+  $('#sheet').dataset.kind = 'use';
 }
 
 function reqPriceText(p, n, wid) {
@@ -1658,7 +1698,7 @@ function shRecv(oid, pid) {
   const A = agg(), o = oid ? orderOf(oid) : null;
   const p = prodOf(o ? o.pid : pid);
   const rest = o ? Math.max(1, o.qty - o.rec) : 1;
-  openSheet(o ? '納品の登録' : '入荷の登録（発注なし）', `
+  openSheet(o ? '納品の登録' : '入荷の登録', `
     ${sheetProd(p, A)}
     ${o ? `<div class="info-box">${mdJ(o.ordAt)}に ${esc(whOf(o.wid).name)} へ ${o.qty}${esc(p.unit)} 発注 ・ これまでに ${o.rec}${esc(p.unit)} 届いています</div>`
         : `<p class="sub" style="margin:0">サンプルなど、発注していない物が届いたときに使います。</p>`}
@@ -1666,7 +1706,8 @@ function shRecv(oid, pid) {
     ${stepper('recvQty', rest)}
     ${p.track ? `<label class="field"><span>使用期限</span><input type="date" id="recvExp"><small>箱に書いてある日付を入れてください</small></label>` : ''}
     <div id="recvErr" class="err" hidden></div>
-    <button class="btn big pri" data-act="recvSubmit" data-id="${o ? o.id : ''}" data-p="${p.id}">登録する</button>`);
+    <button class="btn big pri" data-act="recvSubmit" data-id="${o ? o.id : ''}" data-p="${p.id}">届いた分を登録する</button>`);
+  $('#sheet').dataset.kind = 'recv';
 }
 
 function shPickRecv() {
@@ -1932,7 +1973,8 @@ const H = {
   catClose: () => { U.catOpen = false; render(); },
   favToggle: d => { const p = prodOf(d.id); p.fav = !p.fav; save(); shDetail(d.id); render(); toast(p.fav ? 'お気に入りに入れました' : 'お気に入りから外しました'); },
   detail: d => shDetail(d.id),
-  sheetX: () => { const f = sheetBack; if (f) { sheetBack = null; f(); } else closeSheet(); },
+  sheetX: () => { if (sheetBack && sheetDepth > 1) history.back(); else closeSheet(); },
+  sheetBackBtn: () => { if (sheetBack && sheetDepth > 1) history.back(); },
   use: d => { fromDetail(d.id); shUse(d.id); },
   req: d => { fromDetail(d.id); shReq(d.id); },
   recv: d => shRecv(d.id),
