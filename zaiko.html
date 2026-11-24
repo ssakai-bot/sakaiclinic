@@ -86,8 +86,8 @@ h3{font-size:17px;margin:0}
 .fake-search{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);text-align:left;font-size:16px}
 .fake-search svg,.search svg{flex:none}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.kcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:14px;border:2px solid transparent;background:var(--surface);box-shadow:var(--shadow);text-align:left;min-height:112px}
-.kcard .n{font-family:var(--f-num);font-size:36px;line-height:1.1}
+.kcard{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:10px 12px;border-radius:12px;border:2px solid transparent;background:var(--surface);box-shadow:var(--shadow);text-align:left;min-height:72px}
+.kcard .n{font-family:var(--f-num);font-size:30px;line-height:1.1}
 .kcard .l{font-weight:700;font-size:15px;line-height:1.35}
 .kcard .u{font-size:15px;color:var(--muted);margin-left:2px}
 .kcard .ls{display:none}
@@ -110,10 +110,10 @@ h3{font-size:17px;margin:0}
 .chips.cat-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .chips.cat-icons .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;padding:8px 2px;border-radius:14px;font-size:11px;line-height:1.25;white-space:normal;text-align:center}
 .chips.cat-icons .chip svg{width:26px;height:26px}
-/* ホームの分類ボタンは2列。アイコンと名前を横に並べる */
-#catChips.chips.cat-icons{grid-template-columns:repeat(2,minmax(0,1fr))}
-#catChips.chips.cat-icons .chip{flex-direction:row;gap:10px;min-height:56px;padding:8px 10px;font-size:14px}
-#catChips.chips.cat-icons .chip svg{flex:none}
+/* ホームの分類ボタンは、横5つずつ・2段に収める（アイコンの下に名前） */
+#catChips.chips.cat-icons{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#catChips.chips.cat-icons .chip{flex-direction:column;gap:3px;min-height:64px;padding:6px 1px;font-size:10px;line-height:1.2;border-radius:12px}
+#catChips.chips.cat-icons .chip svg{flex:none;width:24px;height:24px}
 #catTag{display:inline-flex;align-items:center;gap:6px}
 #catTag svg{width:20px;height:20px;flex:none}
 .cat-head{font-weight:700;font-size:15px;color:var(--muted);padding:6px 2px 0}
@@ -133,17 +133,109 @@ h3{font-size:17px;margin:0}
 .pv-row{gap:4px 16px}
 .pv-row{flex-wrap:nowrap;gap:16px}
 .pv-row #pcount{flex:0 1 auto}
-.pcard.is-low .thumb{box-shadow:0 0 0 1px var(--low);border-color:var(--low)}   /* 在庫が少ない物は、サムネイルの外線を赤く強調（カードの背景は他と同じ） */
+.pcard.is-low .thumb{box-shadow:none;border:1px solid var(--low)}   /* 在庫が少ない物は、サムネイルの外線を赤く強調（カードの背景は他と同じ） */
 .pcard .qty .btn{min-width:64px}
-/* 写真はカードの幅の30% */
-.pcard,.pcard.pcard{grid-template-columns:30% minmax(0,1fr) auto}
+/* 物品は「写真だけ」の正方形で、横に2つずつ並べる。写真のない物は、枠の中に品名 */
+#plist,.list:has(> .pcard){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#plist > .cat-head,#plist > .panel{grid-column:1 / -1}
+.pcard,.pcard.pcard{grid-template-columns:minmax(0,1fr);padding:6px;border-radius:12px}
 .pcard .thumb{width:100%;height:auto;aspect-ratio:1/1}
-.pcard .thumb svg{width:40%;height:40%}
+.pcard .thumb.named{padding:6px;font-weight:700;font-size:12px;line-height:1.35;text-align:center;overflow-wrap:anywhere;overflow:hidden}
 .scan-btn{display:flex;align-items:center;justify-content:center;gap:8px}
 .scan-btn svg{width:22px;height:22px}
 .hello:has(.scan-mini){flex-wrap:nowrap;align-items:center}
 .scan-mini svg{width:26px;height:26px}
 .scan-mini{min-height:44px;padding:6px 14px;font-size:15px;white-space:nowrap;margin-left:auto}
+
+/* ===== ホーム画面の見た目（落ち着いた色・箱をへらす・余白を広めに） ===== */
+body{background:linear-gradient(180deg,var(--accent-soft) 0,var(--bg) 260px) no-repeat,var(--bg)}
+.top{border-bottom:0;background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 color-mix(in srgb,var(--line) 60%,transparent)}
+.brand b{font-size:17px;letter-spacing:.04em}
+.brand small{font-size:12px;letter-spacing:.06em}
+.who{background:var(--surface);border-color:transparent;box-shadow:var(--shadow)}
+.hello h1{font-size:26px;letter-spacing:.02em;font-weight:700}
+.scan-mini{border-radius:999px;min-height:44px;padding:6px 16px 6px 12px;box-shadow:0 6px 14px color-mix(in srgb,var(--accent) 28%,transparent)}
+.search{border:0;border-radius:999px;min-height:50px;padding:0 18px;box-shadow:var(--shadow)}
+.search:focus-within{box-shadow:0 0 0 2px var(--accent),var(--shadow)}
+/* 3つの数字は、1枚の切り替えスイッチ。選んだ所だけ色がつく */
+.cards{gap:2px;padding:4px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow)}
+.kcard{align-items:center;text-align:center;justify-content:center;gap:2px;border:0;border-radius:14px;box-shadow:none;background:transparent;min-height:68px;padding:8px 4px}
+.kcard .n{font-size:28px}
+.kcard .u{font-size:13px}
+.kcard .l{font-size:12px;font-weight:400;color:var(--muted)}
+.kcard[aria-pressed="true"]{background:var(--accent-soft)}
+.kcard[aria-pressed="true"] .l{color:var(--ink);font-weight:700}
+/* 分類のボタン */
+#catChips.chips.cat-icons .chip{border:0;box-shadow:var(--shadow);color:var(--ink)}
+#catChips.chips.cat-icons .chip svg{color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#catChips.chips.cat-icons .chip[aria-pressed="true"] svg{color:var(--accent-ink)}
+/* 見出し */
+.cat-head{font-size:13px;letter-spacing:.12em;padding:10px 4px 0}
+/* 物品のタイル：枠は1つだけ。写真そのものがカード */
+.pcard,.pcard.pcard{padding:0;background:transparent;box-shadow:none;border:0;border-radius:16px}
+.pcard .thumb{border-radius:16px;box-shadow:var(--shadow);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.pcard .thumb.photo{background:#fff;padding:7px}
+.pcard .thumb.photo img{border-radius:10px}
+.pcard .thumb.named{background:color-mix(in srgb,hsl(var(--h) 45% 55%) 14%,var(--surface));color:var(--ink)}
+.pcard.is-low .thumb{border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:var(--shadow)}
+/* 足りない物は、右上に赤いバッジ */
+.pcard{position:relative}
+.low-badge{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--low) 16%,var(--surface));color:var(--low);border:1px solid color-mix(in srgb,var(--low) 28%,transparent);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg),0 2px 8px color-mix(in srgb,var(--low) 14%,transparent)}
+.low-badge svg{width:16px;height:16px}.pcard:active .thumb{transform:scale(.97)}
+.pcard .thumb{transition:transform .12s ease}
+/* 下から出る画面（発注・使った・詳細など）の見た目：余白を広めに、箱をへらす */
+.sheet{border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(18,40,46,.14)}
+.sheet::before{content:"";display:block;width:38px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--line) 90%,var(--muted));margin:2px auto 4px}
+#sheet .sh-head h2{font-size:19px;letter-spacing:.02em}
+#sheet .stack{gap:16px}
+#sheet .sh-prod{background:transparent;padding:2px 0 6px;gap:16px;align-items:center}
+#sheet .sh-name{min-width:0;flex:1}
+#sheet .sh-prod .dt-stock,#sheet .sh-prod .dt-stock .num{display:inline}
+#sheet .sh-prod .dt-stock{font-size:15px;color:var(--muted)}
+#sheet .sh-prod .dt-stock .num{font-size:30px;color:var(--ink)}
+#sheet .sh-prod .thumb{width:84px;height:84px;border-radius:18px;box-shadow:var(--shadow)}
+#sheet .sh-prod .thumb.photo{padding:5px}
+#sheet .sh-prod .thumb .nophoto{display:none}
+#sheet .sh-prod b{font-size:17px;line-height:1.4}
+#sheet .sh-prod .big-stock{font-size:30px}
+#sheet .stepper{grid-template-columns:56px minmax(0,1fr) 56px;gap:12px;align-items:center}
+#sheet .stepper button{min-height:56px;border-radius:50%;border:0;background:var(--accent-soft);color:var(--accent);font-size:26px;line-height:1}
+#sheet .stepper input{min-height:56px;border:0;border-bottom:2px solid var(--accent-soft);border-radius:0;background:transparent;font-size:38px}
+#sheet .stepper input:focus{outline:none;border-bottom-color:var(--accent)}
+#sheet .field>span{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+#sheet select,#sheet .field input:not([type="checkbox"]),#sheet .field textarea{border:0;background:var(--sunk);border-radius:12px;min-height:50px;padding:6px 14px}
+#sheet select:focus,#sheet .field input:focus{outline:none;box-shadow:0 0 0 2px var(--accent)}
+#sheet .info-box{background:transparent;padding:0 2px;color:var(--muted);font-size:14px}
+#sheet .info-box b{color:var(--ink);font-size:17px}
+#sheet .btn.big{border-radius:14px;min-height:54px}
+/* 白いボタンは、カーソルをあてる・押すと、細い枠でなく、背景の色が変わる */
+#sheet .btn:not(.pri){transition:background-color .15s ease,color .15s ease}
+#sheet .btn:not(.pri):not(.danger):hover,#sheet .btn:not(.pri):not(.danger):active{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+/* 発注ボタン：ふだんは濃い青緑（白い文字が読みやすい）。カーソルをあてると、はっきり明るい青緑に変わる。押すとさらに濃く */
+#sheet .btn.pri{border-color:transparent;background:color-mix(in srgb,var(--accent) 88%,#000);color:#fff;transition:background-color .18s ease}
+#sheet .btn.pri:hover{background:color-mix(in srgb,var(--accent) 66%,#3ED0DE);border-color:transparent;color:#fff}
+#sheet .btn.pri:active{background:color-mix(in srgb,var(--accent) 72%,#000);border-color:transparent;color:#fff}
+#sheet .btn.big.pri,#sheet .btn.big.pri:hover{box-shadow:none}
+/* 物品の詳細：写真・名前・在庫数をすっきりまとめる */
+.dt-hero{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:center;padding:2px 0 6px}
+.dt-photo .thumb{width:84px;height:84px;border-radius:18px;box-shadow:var(--shadow)}
+.dt-photo .thumb.photo{padding:6px}
+.dt-photo .thumb .nophoto{display:none}
+.dt-name{display:block;font-size:18px;line-height:1.4;font-weight:700;overflow-wrap:anywhere}
+.dt-meta{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.dt-stock{color:var(--muted);font-size:15px}
+.dt-stock .num{font-size:28px;line-height:1;color:var(--ink);margin-right:2px}
+.dt-fav{width:44px;height:44px;border-radius:50%;border:0;background:var(--sunk);color:var(--muted);display:flex;align-items:center;justify-content:center;align-self:start}
+.dt-fav svg{width:22px;height:22px}
+.dt-fav[aria-pressed="true"]{background:var(--warn-soft);color:var(--warn)}
+.dt-fav[aria-pressed="true"] svg{fill:currentColor}
+#sheet .dl{gap:0 18px;font-size:15px}
+#sheet .dl dt,#sheet .dl dd{padding:12px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+#sheet .dl dt:first-child,#sheet .dl dt:first-child + dd{border-top:0}
+#sheet .dl dt{font-size:13px;padding-top:14px}
+/* 下のタブ */
+.nav{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:0;box-shadow:0 -1px 0 color-mix(in srgb,var(--line) 70%,transparent)}
 .scanner{position:fixed;inset:0;z-index:60;background:#0b1214;color:#fff;display:flex;flex-direction:column}
 .scanner[hidden]{display:none}
 .sc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
@@ -380,6 +472,9 @@ const I = {
   reset:'<path d="M4 4v6h6"/><path d="M5.5 15a7 7 0 1 0 1.2-7.6L4 10"/>',
   download:'<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/>',
   chart:'<path d="M5 20V11M11 20V4M17 20v-6M3 20.5h18"/>',
+  down:'<path d="M12 5v13"/><path d="M6.5 12.5 12 18l5.5-5.5"/>',
+  excl:'<path d="M12 5.5v8"/><path d="M12 18.4v.1"/>',
+  emptybox:'<path d="M3.5 9h17v9.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M3.5 9 6.2 4.5h11.6L20.5 9"/>',
   check:'<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/>',
   calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17.2h2"/>',
   upload:'<path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 19.5h15"/>'
@@ -854,8 +949,9 @@ function cancelGroup(g) {
 function cancelOrder(od) { od.status = '取り消し'; od.canBy = S.cur; od.canAt = new Date().toISOString(); }
 
 /* ---------- small renderers ---------- */
-function thumb(p, small) {
+function thumb(p, small, named) {
   const c = catOf(p.cat);
+  if (named && !p.img) return `<div class="thumb named" style="--h:${c.hue}">${esc(p.name)}</div>`;   // 写真がない物は、枠の中に品名
   if (p.img) return `<div class="thumb photo${small ? ' s' : ''}" aria-hidden="true"><img src="${esc(p.img)}" alt="" loading="lazy"></div>`;
   return `<div class="thumb${small ? ' s' : ''}" style="--h:${c.hue}" aria-hidden="true">${svg(p.cat)}${small ? '' : '<span class="nophoto">写真なし</span>'}</div>`;
 }
@@ -903,18 +999,16 @@ function vHome(A) {
   const now = new Date();
   const wd = '日月火水木金土'[now.getDay()];
   const cards = [
-    ['low','t-low','定数を下回った物', d.low.length, '品'],
-    ['ord','t-ord','発注済み（未納品）', d.ord.length, '件'],
-    ['exp','t-exp',`期限が${d.days}日以内`, d.exp.length, '件']
+    ['low','t-low','定数を下回った物', d.low.length, '品', '定数以下'],
+    ['ord','t-ord','発注済み（未納品）', d.ord.length, '件', '発注済み'],
+    ['exp','t-exp',`期限が${d.days}日以内`, d.exp.length, '件', '期限間近']   // 最後は、スマホで出す4文字の短い名前
   ];
   let body = '';
   if (U.homeK === 'low') {
     body = `<div class="panel-h"><h3>定数を下回った物</h3><span class="sub hint">まだ発注していない物です</span></div>` +
       (d.low.length ? `<div class="list" style="padding:12px">${d.low.map(p => `
-        <article class="pcard" data-act="detail" data-id="${p.id}">
-          ${thumb(p)}
-          <div class="info"><div class="nm">${esc(p.name)}</div></div>
-          <div class="qty"><b>${A.prod[p.id] || 0}<small>${esc(p.unit)}</small></b><button class="btn sm pri" data-act="req" data-id="${p.id}">発注</button></div>
+        <article class="pcard" data-act="detail" data-id="${p.id}" aria-label="${esc(p.name)}">
+          ${thumb(p, false, true)}
         </article>`).join('')}</div>`
       : `<div class="empty">下回っている物はありません</div>`);
   } else if (U.homeK === 'ord') {
@@ -940,9 +1034,9 @@ function vHome(A) {
   return `<div class="stack">
     <div class="hello"><h1>今日の在庫</h1><span class="sub">${now.getMonth()+1}月${now.getDate()}日（${wd}）</span><button class="btn pri scan-btn scan-mini" data-act="scanOpen" aria-label="QRを読んで使ったを登録">${svg('scan')}QRを読む</button></div>
     ${nurse ? searchBlock(true) : `<button class="fake-search" data-act="goSearch">${svg('search')}<span>物品を探して「使った」を登録</span></button>`}
-    <div class="cards">${cards.map(([k,t,l,n,unit]) => `
+    <div class="cards">${cards.map(([k,t,l,n,unit,ls]) => `
       <button class="kcard ${t}" data-act="homeK" data-k="${k}" aria-pressed="${U.homeK === k}">
-        <span class="n">${n}<span class="u">${unit}</span></span><span class="l">${k === 'low' ? `<span class="lf">${l}</span><span class="ls">定数以下</span>` : l}</span></button>`).join('')}</div>
+        <span class="n">${n}<span class="u">${unit}</span></span><span class="l"><span class="lf">${l}</span><span class="ls">${ls}</span></span></button>`).join('')}</div>
     ${nurse && U.homeK === 'low' ? plistBlock() : U.homeK === 'ord' ? '' : `<section class="panel">${body}</section>`}${extra}
   </div>`;
 }
@@ -959,10 +1053,10 @@ function searchBlock(noScan) {
   const cats = [{ id:'all', name:'すべて' }, { id:'fav', name:'お気に入り' }, ...S.categories.slice().sort((a, b) => a.sort - b.sort)];
   return `${noScan ? '' : `<button class="btn big pri scan-btn" data-act="scanOpen">${svg('qr')}QRを読んで「使った」を登録</button>`}
     <label class="search" for="pq">${svg('search')}<input id="pq" type="search" placeholder="品名・メーカー・JANで探す" value="${esc(U.q)}" autocomplete="off" aria-label="物品を探す"></label>
-    <div class="chips cat-icons" id="catChips" role="group" aria-label="分類で絞り込み" ${(noScan && U.homeK !== 'low') || !(U.catOpen || U.cats.length || U.pv === 'all') ? 'hidden' : ''}>${cats.map(c => `<button class="chip" data-act="cat" data-k="${c.id}" aria-label="${esc(c.name)}" aria-pressed="${c.id === 'all' ? U.pv === 'all' && !U.cats.length : U.cats.includes(c.id)}">${c.id === 'all' ? '' : svg(c.id === 'fav' ? 'star' : I[c.id] ? c.id : 'c7')}${c.id === 'fav' ? '' : `<span${c.id === 'all' ? ' style="font-size:15px"' : ''}>${esc(c.name)}</span>`}</button>`).join('')}</div>`;
+    <div class="chips cat-icons" id="catChips" role="group" aria-label="分類で絞り込み" ${(noScan && U.homeK !== 'low') || !(U.catOpen || U.cats.length || U.pv === 'all') ? 'hidden' : ''}>${cats.map(c => `<button class="chip" data-act="cat" data-k="${c.id}" aria-label="${esc(c.name)}" aria-pressed="${c.id === 'all' ? U.pv === 'all' && !U.cats.length : U.cats.includes(c.id)}">${c.id === 'all' ? '' : svg(c.id === 'fav' ? 'star' : I[c.id] ? c.id : 'c7')}${c.id === 'fav' ? '' : `<span${c.id === 'all' ? ' style="font-size:13px"' : ''}>${esc(c.name)}</span>`}</button>`).join('')}</div>`;
 }
 function plistBlock() {
-  return `<div class="row pv-row"><span class="sub" id="pcount"></span></div>
+  return `
     <div id="plist" class="list"></div>
     ${isNurse() ? `<div class="info-box">患者さんの名前・カルテ番号などは、メモ欄も含めてどこにも入力しないでください。</div>` : ''}`;
 }
@@ -978,7 +1072,6 @@ function fillPList(A) {
   const mode = q || U.cats.length || U.catOpen ? 'all' : U.pv;
   if (mode === 'low') list = list.filter(p => pstate(p, A).k === 'low');   // 発注した物は消える（発注済みの一覧へ）
   const el = $('#plist'); if (!el) return;
-  $('#pcount').textContent = `${list.length}品目${mode === 'low' ? '（少ない物）' : ''}`;
   if (!list.length) { el.innerHTML = `<div class="panel empty">${q ? '見つかりませんでした。品名の一部（例：「シリンジ」）で探してみてください' : mode === 'low' ? '少ない物はありません' : U.cats.length === 1 && U.cats[0] === 'fav' ? 'お気に入りはまだありません。物品の詳細から入れられます' : '該当する物はありません'}</div>`; return; }
   const byCat = !q && (!U.cats.length || U.cats.length > 1);
   let html = '', last = null;
@@ -988,10 +1081,8 @@ function fillPList(A) {
     const grp = isLow(p) ? '__low' : p.cat;
     if (byCat && grp !== last) { html += `<div class="cat-head">${grp === '__low' ? '少ない物' : esc(catOf(p.cat).name)}</div>`; last = grp; }
     const st = pstate(p, A), q2 = A.prod[p.id] || 0;
-    html += `<article class="pcard${st.k === 'low' ? ' is-low' : ''}" data-act="detail" data-id="${p.id}">
-      ${thumb(p)}
-      <div class="info"><div class="nm">${esc(p.name)}</div></div>
-      <div class="qty"><b class="${st.k === 'low' ? 'low' : ''}">${q2}<small>${esc(p.unit)}</small></b><button class="btn sm pri" data-act="req" data-id="${p.id}">発注</button></div>
+    html += `<article class="pcard${st.k === 'low' ? ' is-low' : ''}" data-act="detail" data-id="${p.id}" aria-label="${esc(p.name)}">
+      ${thumb(p, false, true)}${st.k === 'low' && mode !== 'low' ? `<span class="low-badge" aria-hidden="true">${svg('excl', 4)}</span>` : ''}
     </article>`;
   });
   el.innerHTML = html;
@@ -1483,16 +1574,20 @@ function vAdmin(A) {
 
 /* ---------- sheets ---------- */
 let sheetOnClose = null;
+// 物品の詳細から「発注・使った・入荷」を開いたときは、✕で詳細に戻る
+let pendingBack = null, sheetBack = null;
+const fromDetail = pid => { pendingBack = (!$('#sheetWrap').hidden && $('#shTitle')?.textContent === '物品の詳細') ? () => shDetail(pid) : null; };
 function openSheet(title, html) {
+  sheetBack = pendingBack; pendingBack = null;
   $('#sheet').classList.remove('show-more');
-  $('#sheet').innerHTML = `<div class="sh-head"><h2 id="shTitle">${title}</h2><button class="icon-btn" data-act="closeSheet" aria-label="閉じる">✕</button></div><div class="stack">${html}</div>`;
+  $('#sheet').innerHTML = `<div class="sh-head"><h2 id="shTitle">${title}</h2><button class="icon-btn" data-act="sheetX" aria-label="${sheetBack ? '前の画面に戻る' : '閉じる'}">✕</button></div><div class="stack">${html}</div>`;
   $('#sheet').setAttribute('aria-labelledby', 'shTitle');
   $('#sheetWrap').hidden = false;
   document.body.style.overflow = 'hidden';
   const f = $('#sheet').querySelector('[autofocus]'); if (f) setTimeout(() => f.focus(), 30);
 }
-function closeSheet() { $('#sheetWrap').hidden = true; document.body.style.overflow = ''; }
-const sheetProd = (p, A, extra) => `<div class="sh-prod">${thumb(p)}<div style="min-width:0;flex:1"><b>${esc(p.name)}</b><span>${esc(p.spec)}${p.maker ? ' ・ ' + esc(p.maker) : ''}</span></div>${extra ?? `<div style="text-align:right"><div class="big-stock">${A.prod[p.id] || 0}</div><span class="sub">${esc(p.unit)} ある</span></div>`}</div>`;
+function closeSheet() { sheetBack = null; $('#sheetWrap').hidden = true; document.body.style.overflow = ''; }
+const sheetProd = (p, A, extra, plain, low) => `<div class="sh-prod"><div style="position:relative;flex:none">${thumb(p)}${low ? `<span class="low-badge" aria-label="在庫が少ない" role="img">${svg('excl', 4)}</span>` : ''}</div><div class="sh-name"><b>${esc(p.name)}</b>${extra ?? `<div class="dt-meta"><span class="dt-stock"><span class="num">${A.prod[p.id] || 0}</span>${esc(p.unit)}</span></div>`}</div></div>`;
 const stepper = (id, val, min) => `<div class="stepper"><button type="button" data-act="step" data-t="${id}" data-d="-1" aria-label="1つ減らす">－</button><input id="${id}" type="number" inputmode="numeric" min="${min ?? 1}" value="${val}"><button type="button" data-act="step" data-t="${id}" data-d="1" aria-label="1つ増やす">＋</button></div>`;
 
 function shDetail(pid) {
@@ -1501,19 +1596,24 @@ function shDetail(pid) {
   const oo = openOrders(pid);
   const recent = histEntries().filter(e => e.p.id === pid).slice(0, 5);
   openSheet('物品の詳細', `
-    ${sheetProd(p, A)}
-    <div class="row">${badge(st)}<span class="sub">${esc(catOf(p.cat).name)}</span><span class="sp"></span><button class="btn sm" data-act="favToggle" data-id="${pid}" aria-pressed="${!!p.fav}">${p.fav ? '★ お気に入り' : '☆ お気に入りに入れる'}</button></div>
+    <div class="dt-hero">
+      <div class="dt-photo">${thumb(p)}</div>
+      <div class="dt-main"><b class="dt-name">${esc(p.name)}</b>
+        <div class="dt-meta"><span class="dt-stock"><span class="num">${A.prod[p.id] || 0}</span>${esc(p.unit)}</span>${badge(st)}</div></div>
+      <button class="dt-fav" data-act="favToggle" data-id="${pid}" aria-pressed="${!!p.fav}" aria-label="${p.fav ? 'お気に入りから外す' : 'お気に入りに入れる'}">${svg('star')}</button>
+    </div>
     <dl class="dl">
+      <dt>分類</dt><dd>${esc(catOf(p.cat).name)}</dd>
       <dt>規格</dt><dd>${esc(p.spec) || '—'}</dd><dt class="x">メーカー</dt><dd class="x">${esc(p.maker) || '未登録'}</dd>
       <dt class="x">JANコード</dt><dd class="x num">${esc(p.jan) || '未登録'}</dd>
-      <dt>いつもの卸業者</dt><dd>${esc(whOf(p.wh).name)}</dd>
+      <dt>卸業者</dt><dd>${esc(whOf(p.wh).name)}</dd>
       ${isNurse() ? '' : `<dt>仕入単価</dt>`}<dd ${isNurse() ? 'hidden' : ''}><b class="num">${yen(priceOf(p))}</b> ／${esc(p.unit)}${Object.keys(p.quote || {}).length ? `<span class="x"><br><span class="sub">${esc(quoteName())}：${S.wholesalers.filter(w => p.quote[w.id] != null).map(w => `${esc(w.name)} ${yen(p.quote[w.id])}`).join(' ・ ')}</span></span>` : '<br><span class="sub">見積の単価が未登録です</span>'}</dd>
       <dt>定数</dt><dd>${p.par == null ? '未設定' : `${p.par}${esc(p.unit)}<span class="x">（この数を下回ったら「少ない」）</span>`}</dd>
       <dt class="x">いつもの発注数</dt><dd class="x">${p.oqd == null ? '未設定' : p.oqd + esc(p.unit)}</dd>
       <dt class="x">物品ID</dt><dd class="x num">${p.id}</dd>
     </dl>
-    <div class="btns" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn big pri" data-act="req" data-id="${pid}">発注</button>
-      <button class="btn big" data-act="use" data-id="${pid}">使った</button>${isNurse() ? '' : `<button class="btn" data-act="recvFree" data-id="${pid}" style="grid-column:1/-1">入荷を登録</button>`}</div>
+    <div class="btns" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn big pri" data-act="req" data-id="${pid}" style="grid-column:1/-1;min-height:50px;font-size:16px">発注</button>
+      <button class="btn big" data-act="use" data-id="${pid}" style="${isNurse() ? 'grid-column:1/-1;' : ''}min-height:50px;font-size:16px">使った</button>${isNurse() ? '' : `<button class="btn big" data-act="recvFree" data-id="${pid}" style="min-height:50px;font-size:16px">入荷を登録</button>`}</div>
     ${p.track ? `<section class="panel" style="box-shadow:none;border:1px solid var(--line)"><div class="panel-h"><h3>期限ごとの数</h3></div><div class="rows">${lots.length ? lots.map(l => { const d = daysTo(l.exp || '9999-12-31'); return `
       <div class="r"><span></span><div class="t"><b>${expJ(l.exp)}</b>${l.exp ? `<span>${d < 0 ? '期限切れ' : `あと${d}日`}</span>` : ''}</div><div class="end"><b class="num">${A.lot[l.id]}</b>${esc(p.unit)}</div></div>`; }).join('') : '<div class="empty">在庫はありません</div>'}</div></section>` : ''}
     ${oo.length ? `<section class="panel" style="box-shadow:none;border:1px solid var(--line)"><div class="panel-h"><h3>発注中</h3></div><div class="rows">${oo.map(o => orderRowSimple(o, true)).join('')}</div></section>` : ''}
@@ -1548,10 +1648,9 @@ function shReq(pid) {
     <label class="field" for="reqQty"><span>発注する数（${esc(p.unit)}）</span></label>
     ${stepper('reqQty', reqDefault(p, A.prod[p.id] || 0))}
     <label class="field"><span>卸業者</span><select id="reqWh">${S.wholesalers.filter(w => w.active).map(w => `<option value="${w.id}" ${w.id === p.wh ? 'selected' : ''}>${esc(w.name)}${!isNurse() && p.quote?.[w.id] != null ? `（${yen(p.quote[w.id])}）` : ''}</option>`).join('')}</select></label>
-    <div class="info-box" id="reqPrice" data-pid="${p.id}" ${isNurse() ? 'hidden' : ''}>${reqPriceText(p, reqDefault(p, A.prod[p.id] || 0), p.wh)}</div>
     <label class="field"><span>メモ（任意）</span><input id="reqNote" placeholder="例：急ぎ" maxlength="60"><small>患者さんの情報は書かないでください</small></label>
     <p class="sub hint" style="margin:0">卸業者への注文（電話・FAX・発注システム）をしたら記録してください。「発注リスト」から注文文をコピーすることもできます。</p>
-    ${dup.length ? `<div class="btns"><button class="btn big" data-act="closeSheet">やめる</button><button class="btn big pri" data-act="reqSubmit" data-id="${pid}">それでも発注する</button></div>`
+    ${dup.length ? `<div class="btns"><button class="btn big" data-act="sheetX">やめる</button><button class="btn big pri" data-act="reqSubmit" data-id="${pid}">それでも発注する</button></div>`
       : `<button class="btn big pri" data-act="reqSubmit" data-id="${pid}">発注する</button>`}`);
 }
 
@@ -1833,11 +1932,12 @@ const H = {
   catClose: () => { U.catOpen = false; render(); },
   favToggle: d => { const p = prodOf(d.id); p.fav = !p.fav; save(); shDetail(d.id); render(); toast(p.fav ? 'お気に入りに入れました' : 'お気に入りから外しました'); },
   detail: d => shDetail(d.id),
-  use: d => shUse(d.id),
-  req: d => shReq(d.id),
+  sheetX: () => { const f = sheetBack; if (f) { sheetBack = null; f(); } else closeSheet(); },
+  use: d => { fromDetail(d.id); shUse(d.id); },
+  req: d => { fromDetail(d.id); shReq(d.id); },
   recv: d => shRecv(d.id),
   recvList: () => shPickRecv(),
-  recvFree: d => d.id ? shRecv(null, d.id) : shPickProd('recvFreeP'),
+  recvFree: d => { if (d.id) { fromDetail(d.id); shRecv(null, d.id); } else shPickProd('recvFreeP'); },
   recvFreeP: d => shRecv(null, d.id),
   closeSheet: () => closeSheet(),
   step: d => { const i = $('#' + d.t); const min = +(i.min || 0); i.value = Math.max(min, (parseInt(i.value, 10) || 0) + (+d.d)); i.dispatchEvent(new Event('input', { bubbles:true })); },
