@@ -184,6 +184,35 @@ body{background:linear-gradient(180deg,var(--accent-soft) 0,var(--bg) 260px) no-
 .low-badge{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--low) 16%,var(--surface));color:var(--low);border:1px solid color-mix(in srgb,var(--low) 28%,transparent);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg),0 2px 8px color-mix(in srgb,var(--low) 14%,transparent)}
 .low-badge svg{width:16px;height:16px}.pcard:active .thumb{transform:scale(.97)}
 .pcard .thumb{transition:transform .12s ease}
+/* 発注済み（未納品）の一覧：すっきり。ボタンは小さくやわらかく */
+.wgroup .panel-h{padding:14px 16px 6px;border-bottom:0}
+.wgroup .panel-h h3{font-size:16px}
+.wgroup .panel-h .btn{min-height:34px;padding:2px 14px;font-size:13px;border-color:transparent;background:var(--accent-soft);color:var(--accent);border-radius:999px}
+.wgroup .r.with-acts{padding:12px 16px;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.wgroup .r.with-acts .t b{font-size:15px;line-height:1.4}
+.wgroup .r.with-acts .t > span{font-size:12.5px;line-height:1.5}
+.wgroup .r .end .btn{min-height:36px;padding:2px 16px;font-size:13px;border-radius:999px;transition:background-color .15s ease,color .15s ease}
+.wgroup .r .end .btn.danger{border-color:transparent;background:transparent;color:var(--low)}
+.wgroup .r .end .btn.danger:hover{background:var(--low-soft)}
+.wgroup .r .end .btn.pri{border-color:transparent;background:var(--accent-soft);color:var(--accent)}
+.wgroup .r .end .btn.pri:hover{background:var(--accent);color:var(--accent-ink)}
+/* 卸ごとのかたまり：左の太い線・色つきの見出し・丸いマーク */
+.wgroup.wh{border-left:5px solid var(--wc)}
+.wgroup.wh .panel-h{background:color-mix(in srgb,var(--wc) 11%,var(--surface));padding:12px 12px;gap:8px;flex-wrap:nowrap}
+.wgroup.wh .panel-h .btn{padding:2px 12px}
+.wh-ico{width:30px;height:30px;border-radius:50%;background:var(--wc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none}
+.wgroup.wh .panel-h h3{font-size:17px;color:color-mix(in srgb,var(--wc) 55%,var(--ink));white-space:nowrap;flex:none}
+.wgroup.wh .panel-h .sp{min-width:0}
+.wh-count{font-size:13px;font-weight:700;color:var(--wc);background:color-mix(in srgb,var(--wc) 14%,var(--surface));border-radius:999px;padding:2px 10px;white-space:nowrap}
+.wgroup.wh .panel-h .btn{background:var(--surface);color:var(--wc)}
+.wgroup.wh .r .end .btn.pri{background:color-mix(in srgb,var(--wc) 14%,var(--surface));color:var(--wc)}
+.wgroup.wh .r .end .btn.pri:hover{background:var(--wc);color:#fff}
+.wgroup .r.ord-slim{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 16px}
+.wgroup .r.ord-slim .thumb{width:64px;height:64px;border-radius:14px;box-shadow:var(--shadow)}
+.wgroup .r.ord-slim .thumb.photo{padding:4px}
+.wgroup .r.ord-slim .thumb.named{padding:4px;font-size:10px;line-height:1.25;font-weight:700;text-align:center;overflow:hidden;overflow-wrap:anywhere;color:var(--ink);background:color-mix(in srgb,hsl(var(--h) 45% 55%) 14%,var(--surface))}
+.wgroup .r.ord-slim .thumb .nophoto{display:none}
+.wgroup .r.ord-slim .ord-date{font-size:15px;font-weight:700}
 /* 下から出る画面（発注・使った・詳細など）の見た目：余白を広めに、箱をへらす */
 .sheet{border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(18,40,46,.14)}
 .sheet::before{content:"";display:block;width:38px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--line) 90%,var(--muted));margin:2px auto 4px}
@@ -195,6 +224,12 @@ body{background:linear-gradient(180deg,var(--accent-soft) 0,var(--bg) 260px) no-
 #sheet .sh-prod .dt-stock,#sheet .sh-prod .dt-stock .num{display:inline}
 #sheet .sh-prod .dt-stock{font-size:15px;color:var(--muted)}
 #sheet .sh-prod .dt-stock .num{font-size:30px;color:var(--ink)}
+#sheet .sh-prod .dt-after{display:inline-flex;align-items:baseline;gap:6px;margin-left:10px;font-size:15px;color:var(--muted)}
+#sheet .sh-prod .dt-after i{font-style:normal;font-size:18px;color:var(--muted)}
+#sheet .sh-prod .dt-after .num{display:inline;font-size:30px}
+#sheet[data-kind="use"] .sh-prod .dt-after .num{color:var(--pk-ink)}
+#sheet[data-kind="recv"] .sh-prod .dt-after .num{color:var(--req)}
+#sheet .sh-prod .dt-after.neg .num{color:var(--low)}
 #sheet .sh-prod .thumb{width:84px;height:84px;border-radius:18px;box-shadow:var(--shadow)}
 #sheet .sh-prod .thumb.photo{padding:5px}
 #sheet .sh-prod .thumb .nophoto{display:none}
@@ -1063,7 +1098,7 @@ function vHome(A) {
 function orderRowSimple(o, recvBtn) {
   const p = prodOf(o.pid);
   const sub = `${mdJ(o.ordAt)} 発注 ・ ${o.qty}${esc(p.unit)}中 ${o.rec}${esc(p.unit)} 届いた`;
-  return `<div class="r with-acts">${thumb(p, true)}<div class="t"><b>${esc(p.name)}</b><span>${o.qty}${esc(p.unit)} ・ ${esc(whOf(o.wid).name)} ・ ${sub}${o.note ? `<span class="note-chip">${esc(o.note)}</span>` : ''}</span></div>
+  return `<div class="r with-acts">${thumb(p, true)}<div class="t"><b>${esc(p.name)}</b><span>${o.qty}${esc(p.unit)} ・ ${esc(whOf(o.wid).name)} ・ ${sub}${o.note && o.note !== 'AppSheetから引き継ぎ' ? `<span class="note-chip">${esc(o.note)}</span>` : ''}</span></div>
     <div class="end">${recvBtn ? `<button class="btn sm pri" data-act="recv" data-id="${o.id}">納品を登録</button>` : ostBadge(o)}</div></div>`;
 }
 
@@ -1107,6 +1142,7 @@ function fillPList(A) {
   el.innerHTML = html;
 }
 
+const WH_COLORS = ['#2F6FDB', '#1F9D6B', '#C26A12', '#8A5CD6'];   // アルフレッサ＝青、メディセオ＝緑、スズケン＝橙、そのほか＝紫
 // 卸業者ごとにまとめた発注の一覧（kind: 'ord' 発注済み / 'done' 納品済み）
 function orderGroups(list, kind) {
   if (kind === 'done') {   // 納品済みは卸業者で分けず、届いた順（新しい物が上）
@@ -1120,14 +1156,16 @@ function orderGroups(list, kind) {
   list.forEach(o => (groups[o.wid] = groups[o.wid] || []).push(o));
   let html = '';
   Object.keys(groups).sort().forEach(wid => {
-    const os = groups[wid];
-    html += `<section class="panel wgroup"><div class="panel-h"><h3>${esc(whOf(wid).name)} <span class="sub">${os.length}件</span></h3>
+    const os = groups[wid], nm = whOf(wid).name;
+    const col = WH_COLORS[Math.max(0, S.wholesalers.findIndex(w => w.id === wid)) % WH_COLORS.length];   // 卸ごとに色を変えて、ひと目で見分ける
+    html += `<section class="panel wgroup wh" style="--wc:${col}"><div class="panel-h"><h3>${esc(nm)}</h3><span class="wh-count">${os.length}件</span><span class="sp"></span>
       ${kind === 'ord' ? `<button class="btn sm" data-act="copyList" data-w="${wid}">発注リスト</button>` : ''}</div><div class="rows">`;
     os.forEach(o => {
       const p = prodOf(o.pid);
       if (kind === 'ord') {
-        html += `<div class="r with-acts" data-act="detail" data-id="${p.id}" style="cursor:pointer">${thumb(p, true)}<div class="t"><b>${esc(p.name)} <span class="num" style="display:inline;font-size:15px">× ${o.qty}${esc(p.unit)}</span></b><span>${mdJ(o.ordAt)} 発注（${esc(userOf(o.ordBy).name)}） ・ 届いた ${o.rec}／${o.qty}${esc(p.unit)} ${o.status === '一部納品' ? ostBadge(o) : ''}${o.note ? `<span class="note-chip">${esc(o.note)}</span>` : ''}</span></div>
-          <div class="end">${can.cancelOrd(o) ? `<button class="btn sm danger" data-act="cancelOrder" data-id="${o.id}">取り消し</button>` : ''}<button class="btn sm pri" data-act="recv" data-id="${o.id}">納品を登録</button></div></div>`;
+        // 写真（写真がない物は枠の中に品名）と発注日だけ。くわしくは「納品を登録」を押すと見える
+        html += `<div class="r ord-slim" data-act="recv" data-id="${o.id}" style="cursor:pointer" aria-label="${esc(p.name)}">${thumb(p, false, true)}<div class="t"><b class="ord-date">${mdJ(o.ordAt)}</b>${o.status === '一部納品' ? ostBadge(o) : ''}</div>
+          <div class="end"><button class="btn sm pri" data-act="recv" data-id="${o.id}">納品を登録</button></div></div>`;
       } else {
         html += `<div class="r" data-act="detail" data-id="${p.id}" style="cursor:pointer">${thumb(p, true)}<div class="t"><b>${esc(p.name)}</b><span>${o.qty}${esc(p.unit)} ・ ${o.doneAt ? mdJ(o.doneAt) + ' 納品' : ''} ・ 発注 ${esc(userOf(o.ordBy || o.reqBy).name)}</span></div><div class="end">${ostBadge(o)}</div></div>`;
       }
@@ -1626,7 +1664,7 @@ window.addEventListener('popstate', () => {
     navByPop = true; try { f(); } finally { navByPop = false; }
   } else { sheetDepth = 0; hideSheet(); }
 });
-const sheetProd = (p, A, extra, plain, low) => `<div class="sh-prod"><div style="position:relative;flex:none">${thumb(p)}${low ? `<span class="low-badge" aria-label="在庫が少ない" role="img">${svg('excl', 4)}</span>` : ''}</div><div class="sh-name"><b>${esc(p.name)}</b>${extra ?? `<div class="dt-meta"><span class="dt-stock"><span class="num">${A.prod[p.id] || 0}</span>${esc(p.unit)}</span></div>`}</div></div>`;
+const sheetProd = (p, A, extra, plain, low, kind) => `<div class="sh-prod"><div style="position:relative;flex:none">${thumb(p)}${low ? `<span class="low-badge" aria-label="在庫が少ない" role="img">${svg('excl', 4)}</span>` : ''}</div><div class="sh-name"><b>${esc(p.name)}</b>${extra ?? `<div class="dt-meta"><span class="dt-stock"><span class="num">${A.prod[p.id] || 0}</span>${esc(p.unit)}</span>${kind ? `<span class="dt-after" id="stockAfter" data-cur="${A.prod[p.id] || 0}" data-sign="${kind === 'use' ? -1 : 1}"><i aria-hidden="true">→</i><span class="num"></span>${esc(p.unit)}</span>` : ''}</div>`}</div></div>`;
 const stepper = (id, val, min) => `<div class="stepper"><button type="button" data-act="step" data-t="${id}" data-d="-1" aria-label="1つ減らす">－</button><input id="${id}" type="number" inputmode="numeric" min="${min ?? 1}" value="${val}"><button type="button" data-act="step" data-t="${id}" data-d="1" aria-label="1つ増やす">＋</button></div>`;
 
 function shDetail(pid) {
@@ -1667,13 +1705,20 @@ function shUse(pid) {
   const A = agg(), p = prodOf(pid);
   U.forceUse = false;
   openSheet('使用の登録', `
-    ${sheetProd(p, A)}
+    ${sheetProd(p, A, undefined, undefined, undefined, 'use')}
     <label class="field" for="useQty"><span>使った数（${esc(p.unit)}）</span></label>
     ${stepper('useQty', 1)}
     <div id="useWarn" class="warnbox" hidden></div>
     <p class="sub" style="margin:0">${p.track ? '使用期限の近い物から自動で減らします。' : ''}登録したあと数秒間は取り消せます。</p>
     <button class="btn big pri" id="useBtn" data-act="useSubmit" data-id="${pid}">使った分を登録する</button>`);
-  $('#sheet').dataset.kind = 'use';
+  $('#sheet').dataset.kind = 'use'; updStockAfter();
+}
+// 「－」「＋」で数を変えたとき、「いまの在庫 → 登録したあとの在庫」を見せる
+function updStockAfter() {
+  const el = $('#stockAfter'); if (!el) return;
+  const i = $('#useQty') || $('#recvQty'); const n = Math.max(0, parseInt(i?.value, 10) || 0);
+  const v = (+el.dataset.cur) + (+el.dataset.sign) * n;
+  el.querySelector('.num').textContent = v; el.classList.toggle('neg', v < 0);
 }
 
 function reqPriceText(p, n, wid) {
@@ -1699,15 +1744,16 @@ function shRecv(oid, pid) {
   const p = prodOf(o ? o.pid : pid);
   const rest = o ? Math.max(1, o.qty - o.rec) : 1;
   openSheet(o ? '納品の登録' : '入荷の登録', `
-    ${sheetProd(p, A)}
-    ${o ? `<div class="info-box">${mdJ(o.ordAt)}に ${esc(whOf(o.wid).name)} へ ${o.qty}${esc(p.unit)} 発注 ・ これまでに ${o.rec}${esc(p.unit)} 届いています</div>`
+    ${sheetProd(p, A, undefined, undefined, undefined, 'recv')}
+    ${o ? `<dl class="dl"><dt>発注日</dt><dd>${mdJ(o.ordAt)}（${esc(userOf(o.ordBy || o.reqBy).name)}）</dd><dt>卸業者</dt><dd>${esc(whOf(o.wid).name)}</dd><dt>発注数</dt><dd>${o.qty}${esc(p.unit)}（届いた ${o.rec}${esc(p.unit)}）</dd>${o.note && o.note !== 'AppSheetから引き継ぎ' ? `<dt>メモ</dt><dd>${esc(o.note)}</dd>` : ''}</dl>`
         : `<p class="sub" style="margin:0">サンプルなど、発注していない物が届いたときに使います。</p>`}
     <label class="field" for="recvQty"><span>届いた数（${esc(p.unit)}）</span></label>
     ${stepper('recvQty', rest)}
     ${p.track ? `<label class="field"><span>使用期限</span><input type="date" id="recvExp"><small>箱に書いてある日付を入れてください</small></label>` : ''}
     <div id="recvErr" class="err" hidden></div>
-    <button class="btn big pri" data-act="recvSubmit" data-id="${o ? o.id : ''}" data-p="${p.id}">届いた分を登録する</button>`);
-  $('#sheet').dataset.kind = 'recv';
+    <button class="btn big pri" data-act="recvSubmit" data-id="${o ? o.id : ''}" data-p="${p.id}">届いた分を登録する</button>
+    ${o && can.cancelOrd(o) ? `<button class="btn danger" data-act="cancelOrder" data-id="${o.id}" style="border-color:transparent">この発注を取り消す</button>` : ''}`);
+  $('#sheet').dataset.kind = 'recv'; updStockAfter();
 }
 
 function shPickRecv() {
@@ -1818,7 +1864,7 @@ function commitProd(id, newId, f) {
 
 function shConfirm(title, html, okLabel, onOk, danger) {
   pendingConfirm = onOk;
-  openSheet(title, `${html}<div class="btns"><button class="btn big" data-act="closeSheet">やめる</button><button class="btn big ${danger ? 'danger' : 'pri'}" data-act="confirmOk">${okLabel}</button></div>`);
+  openSheet(title, `${html}<div class="btns"><button class="btn big" data-act="sheetX">やめる</button><button class="btn big ${danger ? 'danger' : 'pri'}" data-act="confirmOk">${okLabel}</button></div>`);
 }
 let pendingConfirm = null;
 
@@ -2040,6 +2086,7 @@ const H = {
   },
   cancelOrder: d => {
     const o = orderOf(d.id), p = prodOf(o.pid);
+    if (!$('#sheetWrap').hidden && $('#shTitle')?.textContent === '納品の登録') pendingBack = () => shRecv(o.id);   // 「やめる」「‹」で納品の登録に戻る
     shConfirm('発注を取り消しますか', `<p style="margin:0">${esc(p.name)} ${o.qty}${esc(p.unit)}（${o.status}）を取り消します。記録は履歴に残ります。</p>`, '取り消す', () => {
       cancelOrder(o); save(); render(); toast('発注を取り消しました');
     }, true);
@@ -2177,6 +2224,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'pq') { U.q = t.value; fillPList(); }
   else if (t.id === 'reqQty') updReqPrice();
+  else if (t.id === 'useQty' || t.id === 'recvQty') updStockAfter();
   else if (t.id === 'hq') { U.hq = t.value; const pos = t.selectionStart; render(); const n = $('#hq'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} }
   else if (t.dataset.st) {
     U.st[t.dataset.st] = t.value;
