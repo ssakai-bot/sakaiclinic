@@ -61,7 +61,8 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
                     </Button>
                   </div>
                 </ItemMedia>
-                <ItemContent className="min-w-0">
+                {/* 文字は写真の上端にそろえ、そこから 10px 下げる（ぴったり上だと窮屈に見えるため） */}
+                <ItemContent className="min-w-0 self-start pt-2.5">
                   {/* 「一部納品」は品名のすぐ右に（納品済みと同じ置き方） */}
                   <ItemTitle className="max-w-full">
                     <span className="min-w-0 truncate">{r.product.name}</span>
