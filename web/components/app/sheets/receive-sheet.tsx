@@ -68,7 +68,13 @@ export function ReceiveSheet({ target }: { target: ReceiveTarget }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      <SheetProduct product={form.product} stock={form.stock} unit={form.unit} after={form.stock + (n ?? 0)} />
+      <SheetProduct
+        product={form.product}
+        stock={form.stock}
+        unit={form.unit}
+        after={form.stock + (n ?? 0)}
+        afterLabel={o ? "納品後" : "入荷後"}
+      />
 
       {o ? (
         <dl className="type-body grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5">

@@ -1,6 +1,6 @@
 // 作業のシート（使った・発注・納品・使用期限）の一番上に置く、写真といまの在庫。
 // 品名はシートの題に出すので、ここには出さない（写真の alt も空。題で読み上げる）。
-// 写真（64px）・いまの在庫。after を渡すと「いまの在庫 → 登録したあとの在庫」を見せる
+// 写真（64px）・いまの在庫。after を渡すと「いま 1箱 → 納品後 3箱」のように、登録したあとの在庫も見せる
 import { cn } from "cn"
 
 import type { ProductTile } from "@/lib/view/home"
@@ -12,12 +12,15 @@ export function SheetProduct({
   stock,
   unit,
   after,
+  afterLabel = "登録後",
 }: {
   product: ProductTile
   stock: number
   unit: string
   /** 登録したあとの在庫（数を変えるたびに変わる） */
   after?: number
+  /** after の前に「いま」と同じ形で出す言葉（納品後・入荷後・使用後） */
+  afterLabel?: string
 }) {
   return (
     <div className="flex items-center gap-3">
@@ -32,7 +35,7 @@ export function SheetProduct({
             // マイナスになるとき（アプリの在庫より多く使った）は赤
             <span className={cn(after < 0 && "text-status-low")}>
               <span aria-hidden="true">→ </span>
-              <span className="sr-only">登録すると</span>
+              {afterLabel}{" "}
               <span className={cn("type-num font-bold", after < 0 ? "text-status-low" : "text-foreground")}>{after}</span>
               {unit}
             </span>

@@ -59,7 +59,7 @@ export function UseSheet({ pid }: { pid: string }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
-      <SheetProduct product={tile} stock={stock} unit={p.unit} after={stock - (n ?? 0)} />
+      <SheetProduct product={tile} stock={stock} unit={p.unit} after={stock - (n ?? 0)} afterLabel="使用後" />
 
       <Field>
         <FieldLabel htmlFor="use-qty">使った数（{p.unit}）</FieldLabel>
