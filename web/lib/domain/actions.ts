@@ -205,7 +205,7 @@ export function cancelOrder(s: AppState, orderId: string, ctx: ActionContext): A
   }
 }
 
-/** 発注する数の最初の値：定数まで足りない分（少なくとも1）。定数がなければ、いつもの発注数（なければ1） */
+/** 発注する数の最初の値：定数まで足りない分（少なくとも1）。定数がなければ、通常の発注数（なければ1） */
 export function defaultOrderQty(par: number | null, usualQty: number | null, stock: number): number {
   return par != null ? Math.max(1, Math.ceil(par - stock)) : (usualQty ?? 1)
 }

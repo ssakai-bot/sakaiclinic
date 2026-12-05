@@ -47,7 +47,7 @@ export interface Product {
   quote: Record<string, number>
   /** 定数。この数を下回ったら「少ない」。null は目安なし */
   par: number | null
-  /** いつもの発注数 */
+  /** 通常の発注数 */
   oqd: number | null
   /** 使用期限を管理する物品か */
   track: boolean

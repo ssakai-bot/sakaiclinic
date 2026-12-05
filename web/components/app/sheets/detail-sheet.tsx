@@ -109,11 +109,11 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
             )}
           </Row>
         ) : null}
-        {/* いつもの発注数・メーカー・JAN・物品ID は、在庫担当・管理者にはいつも出す（開閉のボタンは置かない）。
-            いつもの発注数は発注のときに単価と一緒に見るので、単価のすぐ下 */}
+        {/* 通常の発注数・メーカー・JAN・物品ID は、在庫担当・管理者にはいつも出す（開閉のボタンは置かない）。
+            通常の発注数は発注のときに単価と一緒に見るので、単価のすぐ下 */}
         {isNurse ? null : (
           <>
-            <Row label="いつもの発注数">
+            <Row label="通常の発注数">
               {d.usualOrderQty == null ? (
                 "未設定"
               ) : (
