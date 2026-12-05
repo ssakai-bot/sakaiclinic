@@ -34,8 +34,8 @@ function MenuButton({ role }: { role: Role }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         {/* タブレット・PC では題から離れて右端にぽつんと立つので、外枠を付けてボタンだと分かるようにする
-            （outline の枠と同じ色。スマホは題のすぐ横なので枠なし） */}
-        <Button variant="ghost" size="icon-lg" aria-label="メニューを開く" className="md:border-border">
+            （白い背景で見える濃さの ring の色。スマホは題のすぐ横なので枠なし） */}
+        <Button variant="ghost" size="icon-lg" aria-label="メニューを開く" className="md:border-ring">
           <HugeiconsIcon icon={Menu01Icon} strokeWidth={2} className="size-6" />
         </Button>
       </DropdownMenuTrigger>

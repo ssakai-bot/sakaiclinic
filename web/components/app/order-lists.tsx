@@ -206,15 +206,19 @@ function expiryText(daysLeft: number) {
   return `あと${daysLeft}日`
 }
 
-/** 使用期限が近いロット。期限の近い順。7日以内（と期限切れ）は赤、それより先は琥珀 */
-export function ExpiringList({ rows }: { rows: ExpiringRow[] }) {
+/**
+ * 使用期限が近いロット。期限の近い順。7日以内（と期限切れ）は赤、それより先は琥珀。
+ * wide＝PC で画面の幅いっぱいに出すとき。行を横に並べる（2列、1280px〜 3列）。
+ * 横に並ぶと区切り線が列をまたいでずれるので、線は消して行の間を空ける
+ */
+export function ExpiringList({ rows, wide }: { rows: ExpiringRow[]; wide?: boolean }) {
   const { openOrder } = useSheets()
   return (
     <Card size="sm" className="py-1">
-      <ItemGroup className={ROWS_GAP}>
+      <ItemGroup className={cn(ROWS_GAP, wide && "lg:grid lg:grid-cols-2 lg:gap-x-(--page-gap) lg:gap-y-2 xl:grid-cols-3")}>
         {rows.map((r, i) => (
           <Fragment key={r.lotId}>
-            {i > 0 ? <ItemSeparator className="my-1" /> : null}
+            {i > 0 ? <ItemSeparator className={cn("my-1", wide && "lg:hidden")} /> : null}
             {/* 発注済みのカードと同じ形（写真・品名・日付の下にボタン） */}
             <ActionRow
               product={r.product}

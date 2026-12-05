@@ -46,10 +46,16 @@ type Panel = "low" | "ord" | "exp"
 const PANEL =
   "flex flex-col gap-3 data-[state=inactive]:hidden lg:data-[state=inactive]:flex"
 
-/** 区切りの見出し（左に題、右に短い補足）。いまは検索結果だけ（タブの中身は見出しを置かない） */
-function SectionHead({ title, note }: { title: string; note?: string }) {
+/** PC（タブが無い幅）だけで見せる */
+const PC_ONLY = "hidden lg:flex"
+
+/**
+ * 区切りの見出し（左に題、右に短い補足）。検索結果と、PC の3つの区切り
+ * （PC は要約タブが無いので、何の一覧かを見出しで示す。スマホ・タブレットはタブが見出しの代わりなので出さない）
+ */
+function SectionHead({ title, note, className }: { title: string; note?: string; className?: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 px-1">
+    <div className={cn("flex items-baseline justify-between gap-3 px-1", className)}>
       <h2 className="type-section">{title}</h2>
       {note ? <p className="type-caption">{note}</p> : null}
     </div>
@@ -230,12 +236,13 @@ export function HomeScreen({ now }: { now: string }) {
         </section>
       ) : (
         // スマホ・タブレット：上の要約タブで3つを切り替える。
-        // PC（1024px〜）：タブを消して、左に「少ない物」、右に「発注済み」「期限間近」を同時に出す。
+        // PC（1024px〜）：タブを消して3つを同時に出す。上の行は左に「定数以下」、右に「発注済み」（3:2）、
+        // その下の行に「期限間近」を全幅で（行は横に2〜3列並べる）。それぞれに見出しを付ける。
         // 3つとも常に描いておき（forceMount）、選んでいない物は PC 以外で隠す
         <Tabs
           value={panel}
           onValueChange={(v) => setPanel(v as Panel)}
-          className="gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-(--page-gap)"
+          className="gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-(--page-gap)"
         >
           {/* タブの間を少し空け、載せたときの薄い面が隣の（選んでいる）タブにくっつかないようにする */}
           <TabsList className="grid w-full grid-cols-3 gap-1 group-data-horizontal/tabs:h-auto lg:hidden">
@@ -262,8 +269,9 @@ export function HomeScreen({ now }: { now: string }) {
           <TabsContent
             value="low"
             forceMount
-            className={cn(PANEL, "lg:col-start-1 lg:row-span-2 lg:row-start-1")}
+            className={cn(PANEL, "lg:col-start-1 lg:row-start-1")}
           >
+            <SectionHead title="定数以下" note={`${view.low.length}品`} className={PC_ONLY} />
             {view.low.length ? (
               <TileGrid items={view.low} />
             ) : (
@@ -279,6 +287,7 @@ export function HomeScreen({ now }: { now: string }) {
             forceMount
             className={cn(PANEL, "lg:col-start-2 lg:row-start-1")}
           >
+            <SectionHead title="発注済み" note={`${view.orderedCount}件`} className={PC_ONLY} />
             {view.ordered.length ? (
               view.ordered.map((g) => (
                 <OrderedGroupCard key={g.wholesalerId} group={g} />
@@ -311,10 +320,11 @@ export function HomeScreen({ now }: { now: string }) {
           <TabsContent
             value="exp"
             forceMount
-            className={cn(PANEL, "lg:col-start-2 lg:row-start-2")}
+            className={cn(PANEL, "lg:col-span-2 lg:row-start-2")}
           >
+            <SectionHead title="期限間近" note={`${view.expiring.length}件`} className={PC_ONLY} />
             {view.expiring.length ? (
-              <ExpiringList rows={view.expiring} />
+              <ExpiringList rows={view.expiring} wide />
             ) : (
               <EmptyState
                 icon={CheckmarkCircle02Icon}
