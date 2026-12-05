@@ -355,3 +355,23 @@ input[type="search"]::-webkit-search-decoration {
     inset: -12px;
   }
 }
+
+/* 印刷（QRラベルの印刷）。A4・余白10mm。上の帯・サイドバー・トースト・print:hidden の部品は出さない。
+   写真の白い面や枠の色がそのまま出るよう、色の省略をさせない */
+@page {
+  size: A4;
+  margin: 10mm;
+}
+@media print {
+  body > header,
+  header[class*="sticky"],
+  [data-slot="sidebar"],
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
