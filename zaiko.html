@@ -496,6 +496,10 @@ textarea.copy{width:100%;min-height:220px;border:1px solid var(--line);border-ra
   #sheet:not(.show-more) .x{display:none}
   .more-toggle{display:block;width:100%;padding:8px;border:0;background:transparent;color:var(--accent);font-weight:700;font-size:14px}
 }
+/* シンプル表示：定数・在庫の数の管理はかくして、「選ぶ → 発注 → 発注中 → 入荷」だけにする（データは消さない） */
+body.simple .dt-stock,body.simple .dt-after,body.simple #sheet .sh-prod .dt-meta,body.simple .par-only{display:none!important}
+
+body.simple .kcard.t-low .n{color:var(--ink)}
 </style>
 
 <header class="top"><div class="top-in">
@@ -901,7 +905,7 @@ function syncMaster(s) {
   return s;
 }
 // 発注数の初期値：定数があれば定数まで戻す数（箱単位で切り上げ）、なければいつもの発注数
-const reqDefault = (p, q) => p.par != null ? Math.max(1, Math.ceil(p.par - q)) : (p.oqd || 1);
+const reqDefault = (p, q) => !isSimple() && p.par != null ? Math.max(1, Math.ceil(p.par - q)) : (p.oqd || 1);
 
 /* ---------- seed data (example) ---------- */
 function seed() {
@@ -974,6 +978,7 @@ const fefo = (a, b) => (a.exp === null) - (b.exp === null) || (a.exp || '').loca
 
 // 現場看護師：使った・発注・納品の登録と、発注済み／納品済み（直近14日）を見るだけ
 const isNurse = () => me().role === 'staff';
+const isSimple = () => S.settings.simple !== false;   // 管理 > 設定 で切り替え
 const oneScreen = () => true;   // ホームに「使った・発注・納品」をまとめる役割（看護師・在庫担当）
 const NURSE_DAYS = 14;
 const can = {
@@ -992,6 +997,7 @@ function agg() {
 function pstate(p, A) {
   const q = A.prod[p.id] || 0;
   if (openOrders(p.id).length) return { k:'req', t:'発注中' };
+  if (isSimple()) return { k:'none', t:'' };
   if (p.par == null) return { k:'none', t:'目安なし' };
   if (q < p.par) return { k:'low', t:'少ない' };
   return { k:'ok', t:'足りている' };
@@ -1064,19 +1070,22 @@ const ostBadge = o => {
 function render() {
   const A = agg();
   const u = me();
+  document.body.classList.toggle('simple', isSimple());
+  if (isSimple()) { if (U.more === 'stock' || U.more === 'qr') U.more = null; if (U.stView === 'par') U.stView = 'money'; }
   $('#whoBtn').innerHTML = `${svg('user')}<span>${esc(u.name)}</span><i>${ROLE[u.role]}</i>`;
   $('#whoBtn').setAttribute('aria-label', `使う人：${u.name}（${ROLE[u.role]}）。タップで切り替え`);
-  const tabs = isNurse() ? [['home','ホーム','home']]
-    : [['home','ホーム','home'],['more','その他','more']];   // 在庫担当・管理者
+  const tabs = isNurse() ? [['home','ホーム','home'],['fav','よく注文','star']]
+    : [['home','ホーム','home'],['fav','よく注文','star'],['more','その他','more']];   // 在庫担当・管理者
   if (!tabs.some(t => t[0] === U.tab)) { U.tab = tabs[0][0]; U.more = null; }
   if (isNurse() && U.oseg !== 'done') U.oseg = 'ord';
   $('#nav').innerHTML = tabs.map(([k,l,ic]) =>
     `<button data-act="tab" data-k="${k}" ${U.tab === k ? 'aria-current="page"' : ''}>${svg(ic)}<span>${l}</span></button>`).join('');
   const v = $('#view');
-  $('#nav').style.display = isNurse() ? 'none' : '';   // 看護師はタブなし（ホームだけ）
+  $('#nav').style.display = '';   // 看護師は「ホーム」「よく注文」の2つ
   if (U.tab === 'home') { v.innerHTML = vHome(A); if (oneScreen() && U.homeK === 'low') fillPList(A); }
   else if (U.tab === 'products') { v.innerHTML = vProducts(A); fillPList(A); }
   else if (U.tab === 'orders') v.innerHTML = vOrders(A);
+  else if (U.tab === 'fav') v.innerHTML = vFav();
   else { v.innerHTML = vMore(A); updStBar(); }
 }
 
@@ -1101,6 +1110,7 @@ function vHome(A) {
     ['ord','t-ord','発注済み（未納品）', d.ord.length, '件', '発注済み'],
     ['exp','t-exp',`期限が${d.days}日以内`, d.exp.length, '件', '期限間近']   // 最後は、スマホで出す4文字の短い名前
   ];
+  if (isSimple()) { cards[0] = ['low','t-low','物品を選んで発注', S.products.filter(p => p.active).length, '品', '物品']; cards[1] = ['ord','t-ord','発注中（未納品）', d.ord.length, '件', '発注中']; }
   let body = '';
   if (U.homeK === 'low') {
     body = `<div class="panel-h"><h3>定数を下回った物</h3><span class="sub hint">まだ発注していない物です</span></div>` +
@@ -1115,8 +1125,8 @@ function vHome(A) {
   } else {
     body = `<div class="panel-h"><h3>使用期限が${d.days}日以内</h3><span class="sub hint">先に使う物です</span></div>` +
       (d.exp.length ? `<div class="rows">${d.exp.map(l => { const p = prodOf(l.pid), dd = daysTo(l.exp); return `
-        <div class="r with-acts" data-act="detail" data-id="${p.id}" style="cursor:pointer">${thumb(p, true)}<div class="t"><b>${esc(p.name)}</b><span>期限 ${expJ(l.exp)} ・ 残り ${A.lot[l.id]}${esc(p.unit)}</span></div>
-        <div class="end"><span class="badge ${dd <= 7 ? 'b-low' : 'b-warn'}">${dd < 0 ? '期限切れ' : dd === 0 ? '今日まで' : `あと${dd}日`}</span>${openOrders(p.id).length ? '<span class="badge b-ok">発注中</span>' : `<button class="btn sm pri" data-act="req" data-id="${p.id}">発注</button>`}</div></div>`; }).join('')}</div>`
+        <div class="r with-acts" data-act="detail" data-id="${p.id}" style="cursor:pointer">${thumb(p, true)}<div class="t"><b>${esc(p.name)}</b><span>期限 ${expJ(l.exp)}${isSimple() ? '' : ` ・ 残り ${A.lot[l.id]}${esc(p.unit)}`}</span></div>
+        <div class="end"><span class="badge ${dd <= 7 ? 'b-low' : 'b-warn'}">${dd < 0 ? '期限切れ' : dd === 0 ? '今日まで' : `あと${dd}日`}</span>${openOrders(p.id).length ? '<span class="badge b-ok">発注中</span>' : `<button class="btn sm pri" data-act="req" data-id="${p.id}">発注</button>`}<button class="btn sm" data-act="expDone" data-id="${l.id}">なくなった</button></div></div>`; }).join('')}</div>`
       : `<div class="empty">期限が近い物はありません</div>`);
   }
   // 発注済みを選んだときは、卸業者ごとの一覧と、その下に納品済み（直近14日）を出す
@@ -1130,7 +1140,7 @@ function vHome(A) {
       (done.length ? orderGroups(done, 'done') : `<div class="panel empty">ありません</div>`);
   }
   return `<div class="stack">
-    <div class="hello"><h1>今日の在庫</h1><span class="sub">${now.getMonth()+1}月${now.getDate()}日（${wd}）</span><button class="btn pri scan-btn scan-mini" data-act="scanOpen" aria-label="QRを読んで使ったを登録">${svg('scan')}QRを読む</button></div>
+    <div class="hello"><h1>${isSimple() ? '発注と入荷' : '今日の在庫'}</h1><span class="sub">${now.getMonth()+1}月${now.getDate()}日（${wd}）</span>${isSimple() ? '' : `<button class="btn pri scan-btn scan-mini" data-act="scanOpen" aria-label="QRを読んで使ったを登録">${svg('scan')}QRを読む</button>`}</div>
     ${nurse ? searchBlock(true) : `<button class="fake-search" data-act="goSearch">${svg('search')}<span>物品を探して「使った」を登録</span></button>`}
     <div class="cards">${cards.map(([k,t,l,n,unit,ls]) => `
       <button class="kcard ${t}" data-act="homeK" data-k="${k}" aria-pressed="${U.homeK === k}">
@@ -1144,6 +1154,15 @@ function orderRowSimple(o, recvBtn) {
   const sub = `${mdJ(o.ordAt)} 発注 ・ ${o.qty}${esc(p.unit)}中 ${o.rec}${esc(p.unit)} 届いた`;
   return `<div class="r with-acts">${thumb(p, true)}<div class="t"><b>${esc(p.name)}</b><span>${o.qty}${esc(p.unit)} ・ ${esc(whOf(o.wid).name)} ・ ${sub}${o.note && o.note !== 'AppSheetから引き継ぎ' ? `<span class="note-chip">${esc(o.note)}</span>` : ''}</span></div>
     <div class="end">${recvBtn ? `<button class="btn sm pri" data-act="recv" data-id="${o.id}">納品を登録</button>` : ostBadge(o)}</div></div>`;
+}
+
+// よく注文：お気に入り（物品の詳細の☆）に入れた物だけを並べる
+function vFav() {
+  const list = S.products.filter(p => p.active && p.fav).sort((a, b) => catOf(a.cat).sort - catOf(b.cat).sort || a.id.localeCompare(b.id));
+  return `<div class="stack"><h1>よく注文</h1>
+    ${list.length ? `<p class="sub" style="margin:0">押すと詳細が開き、そこから発注できます。</p>
+      <div class="list">${list.map(p => `<article class="pcard" data-act="detail" data-id="${p.id}" aria-label="${esc(p.name)}">${thumb(p, false, true)}</article>`).join('')}</div>`
+      : '<div class="panel empty">まだありません。物品を開いて、右上の☆を押すと、ここに並びます。</div>'}</div>`;
 }
 
 function vProducts(A) { return `<div class="stack">${searchBlock()}${plistBlock()}</div>`; }
@@ -1167,7 +1186,7 @@ function fillPList(A) {
     (!q || (p.name + p.maker + p.spec + p.id + (p.jan || '')).toLowerCase().includes(q)));
   // ふだんは「少ない物」だけ。検索の文字を入れたときはすべての物品から探す
   // 検索を押して分類が出ているあいだは、全物品を分類ごとに並べて選べるようにする
-  const mode = q || U.cats.length || U.catOpen ? 'all' : U.pv;
+  const mode = isSimple() || q || U.cats.length || U.catOpen ? 'all' : U.pv;
   if (mode === 'low') list = list.filter(p => pstate(p, A).k === 'low');   // 発注した物は消える（発注済みの一覧へ）
   const el = $('#plist'); if (!el) return;
   if (!list.length) { el.innerHTML = `<div class="panel empty">${q ? '見つかりませんでした。品名の一部（例：「シリンジ」）で探してみてください' : mode === 'low' ? '少ない物はありません' : U.cats.length === 1 && U.cats[0] === 'fav' ? 'お気に入りはまだありません。物品の詳細から入れられます' : '該当する物はありません'}</div>`; return; }
@@ -1238,6 +1257,7 @@ function vOrders(A) {
 }
 
 function vMore(A) {
+  if (U.more === 'bywh') return vByWh();
   if (U.more === 'stock') return vStock(A);
   if (U.more === 'hist') return vHist(A);
   if (U.more === 'admin') return vAdmin(A);
@@ -1246,6 +1266,7 @@ function vMore(A) {
   if (U.more === 'import') return vImport();
   const items = [
     ['stock','count','棚卸し','数えた数を入れて、アプリの数を直します（在庫担当・管理者）', true],
+    ['bywh','truck','卸ごとの商品','どの卸から何を買っているかを一覧で見ます', true],
     ['hist','clock','履歴','いつ・誰が・何を・いくつ', true],
     ['qr','qr','QRラベルの印刷','物品ごとのQR（スマホで読むと「使った」を登録）を印刷します（在庫担当・管理者）', can.stock()],
     ['export','download','見積依頼データの出力','使っている物品の一覧を、卸業者に渡すCSVにします（管理者）', can.master()],
@@ -1255,9 +1276,9 @@ function vMore(A) {
     ['reset','reset','例のデータに戻す','この端末で登録した内容を消して、最初の状態に戻します（管理者）', can.master()]
   ];
   return `<div class="stack"><h1>その他</h1>
-    <section class="panel"><div class="menu">${items.map(([k,ic,t,s,ok]) => `<button data-act="${['switchUser','recvList','reset'].includes(k) ? k : 'more'}" data-k="${k}" ${ok ? '' : 'disabled'}>
+    <section class="panel"><div class="menu">${items.filter(i => !(isSimple() && ['stock','qr'].includes(i[0]))).map(([k,ic,t,s,ok]) => `<button data-act="${['switchUser','recvList','reset'].includes(k) ? k : 'more'}" data-k="${k}" ${ok ? '' : 'disabled'}>
       <span class="mi">${svg(ic)}</span><span><b>${t}</b><span>${ok ? s : k === 'export' ? '在庫担当・管理者が使えます' : '管理者だけが使えます'}</span></span></button>`).join('')}</div></section>
-    <div class="notice"><b>試作版です。</b> 物品・分類・卸業者・写真は、今の発注管理データベース（AppSheet）から取り込みました。<b>在庫数・使用期限は例の値</b>（定数は手書きの定数表から反映）なので、試すときは棚卸しで実際の数に直してください。登録した内容はこの端末のブラウザの中だけに保存され、ほかの人とは共有されません。</div>
+    <div class="notice par-only"><b>試作版です。</b> 物品・分類・卸業者・写真は、今の発注管理データベース（AppSheet）から取り込みました。<b>在庫数・使用期限は例の値</b>（定数は手書きの定数表から反映）なので、試すときは棚卸しで実際の数に直してください。登録した内容はこの端末のブラウザの中だけに保存され、ほかの人とは共有されません。</div>
     <div class="info-box">患者さんの名前・カルテ番号などは、メモ欄も含めてどこにも入力しないでください。</div>
   </div>`;
 }
@@ -1403,6 +1424,22 @@ function vImport() {
   return `<div class="stack">${backBar('見積の取り込み')}
     ${canM ? '' : `<div class="info-box">見積の取り込みは管理者ができます。今の使う人：${esc(me().name)}（${ROLE[me().role]}）</div>`}
     ${body}</div>`;
+}
+
+// 卸ごとの商品：物品の「卸業者」で分けて、分類の順に並べる（使っている物品だけ）
+function vByWh() {
+  const act = S.products.filter(p => p.active);
+  const whs = S.wholesalers.filter(w => w.active || act.some(p => p.wh === w.id));
+  const cur = whs.find(w => w.id === U.whView) || whs[0];
+  const mine = act.filter(p => p.wh === cur?.id);
+  return `<div class="stack">${backBar('卸ごとの商品')}
+    <div class="chips" role="group" aria-label="卸業者">${whs.map(w => `<button class="chip" data-act="whView" data-k="${w.id}" aria-pressed="${w.id === cur.id}">${esc(w.name)} ${act.filter(p => p.wh === w.id).length}</button>`).join('')}</div>
+    ${S.categories.slice().sort((a, b) => a.sort - b.sort).map(c => {
+      const ps = mine.filter(p => p.cat === c.id).sort((a, b) => a.id.localeCompare(b.id));
+      return ps.length ? `<section class="panel"><div class="panel-h"><h3>${esc(c.name)}</h3><span class="sub">${ps.length}品</span></div><div class="rows">${ps.map(p => `
+        <div class="r" data-act="detail" data-id="${p.id}" style="cursor:pointer">${thumb(p, true)}<div class="t"><b>${esc(p.name)}</b><span>${esc(p.spec)}</span></div>
+          <div class="end">${isNurse() ? '' : `<b class="num">${yen(priceOf(p))}</b>`}</div></div>`).join('')}</div></section>` : '';
+    }).join('') || '<div class="panel empty">この卸の物品はありません</div>'}</div>`;
 }
 
 function backBar(title) {
@@ -1555,7 +1592,7 @@ function vStats() {
   const total = sum(rows, r => r.amt);
   const agg = rs => { const o = {}; rs.filter(r => r.p).forEach(r => { const x = o[r.p.id] || (o[r.p.id] = { p:r.p, n:0, amt:0, ms:new Set() }); x.n += r.n; x.amt += r.amt || 0; x.ms.add(r.m); }); return o; };
   const cur = agg(rows);
-  const views = [['money','毎月いくら'], ['items','何を何個'], ['par','定数の参考'], ['wh','卸の分け方']];
+  const views = [['money','毎月いくら'], ['items','何を何個'], ['par','定数の参考'], ['wh','卸の分け方']].filter(v => !(isSimple() && v[0] === 'par'));
   const head = `<div class="chips" role="group" aria-label="年度">${fys.slice().reverse().map(y => `<button class="chip" data-act="stFy" data-k="${y}" aria-pressed="${fy === y}">${y}年度</button>`).join('')}</div>
     <p class="sub" style="margin:0 4px">${fy}年${9}月〜${fy + 1}年8月${have.length < 12 ? `（いま ${have.length}か月分のデータ）` : ''}</p>
     <div class="chips" role="group" aria-label="見たいこと">${views.map(([k, l]) => `<button class="chip" data-act="stView" data-k="${k}" aria-pressed="${view === k}">${l}</button>`).join('')}</div>`;
@@ -1637,7 +1674,7 @@ function vAdmin(A) {
   if (U.adm === 'p') {
     body = `<button class="btn pri" data-act="editProd" data-id="">＋ 物品を追加</button>
       <section class="panel"><div class="rows">${S.products.slice().sort((a, b) => a.id.localeCompare(b.id)).map(p => `
-        <div class="r with-acts" ${p.active ? '' : 'style="opacity:.55"'}>${thumb(p, true)}<div class="t"><b>${esc(p.name)}</b><span>${p.id} ・ ${esc(catOf(p.cat).name)} ・ 定数 ${p.par ?? '未設定'} ・ いつもの数 ${p.oqd ?? '未設定'}${p.active ? '' : ' ・ 使わない'}</span></div>
+        <div class="r with-acts" ${p.active ? '' : 'style="opacity:.55"'}>${thumb(p, true)}<div class="t"><b>${esc(p.name)}</b><span>${p.id} ・ ${esc(catOf(p.cat).name)}<span class="par-only"> ・ 定数 ${p.par ?? '未設定'}</span> ・ いつもの数 ${p.oqd ?? '未設定'}${p.active ? '' : ' ・ 使わない'}</span></div>
         <div class="end"><button class="btn sm" data-act="editProd" data-id="${p.id}">編集</button></div></div>`).join('')}</div></section>`;
   } else if (U.adm === 'a') {
     const uf = U.admUse || 'all', nAct = S.products.filter(p => p.active).length;
@@ -1702,7 +1739,8 @@ function vAdmin(A) {
         <label class="check"><input type="checkbox" data-bind="users:active:${u.id}" ${u.active ? 'checked' : ''} ${u.id === S.cur ? 'disabled' : ''}>使える</label></div>`).join('')}</div></section>
       <button class="btn" data-act="addUser">＋ 使う人を追加</button>`;
   } else {
-    body = `<section class="panel" style="padding:16px"><label class="field"><span>「期限が近い」とする日数</span>
+    body = `<section class="panel" style="padding:16px"><label class="check"><input type="checkbox" data-bind="settings:simple:" ${isSimple() ? 'checked' : ''}>シンプル表示（発注と入荷だけ）</label><p class="sub" style="margin:6px 0 0">はずすと、在庫の数・定数・使った・棚卸し・QRが戻ります。データは消えません。</p></section>
+      <section class="panel" style="padding:16px"><label class="field"><span>「期限が近い」とする日数</span>
       <input type="number" min="1" max="365" data-bind="settings:expiryDays:" value="${S.settings.expiryDays}"><small>ホームの「期限が○日以内」に使います</small></label></section>`;
   }
   return `<div class="stack">${backBar('管理')}
@@ -1757,7 +1795,7 @@ function shDetail(pid) {
     <div class="dt-hero">
       <div class="dt-photo">${thumb(p)}</div>
       <div class="dt-main"><b class="dt-name">${esc(p.name)}</b>
-        <div class="dt-meta"><span class="dt-stock"><span class="num">${A.prod[p.id] || 0}</span>${esc(p.unit)}</span>${badge(st)}</div></div>
+        <div class="dt-meta"><span class="dt-stock"><span class="num">${A.prod[p.id] || 0}</span>${esc(p.unit)}</span>${st.t ? badge(st) : ''}</div></div>
       <button class="dt-fav" data-act="favToggle" data-id="${pid}" aria-pressed="${!!p.fav}" aria-label="${p.fav ? 'お気に入りから外す' : 'お気に入りに入れる'}">${svg('star')}</button>
     </div>
     <dl class="dl">
@@ -1766,14 +1804,14 @@ function shDetail(pid) {
       <dt class="x">JANコード</dt><dd class="x num">${esc(p.jan) || '未登録'}</dd>
       <dt>卸業者</dt><dd>${esc(whOf(p.wh).name)}</dd>
       ${isNurse() ? '' : `<dt>仕入単価</dt>`}<dd ${isNurse() ? 'hidden' : ''}><b class="num">${yen(priceOf(p))}</b> ／${esc(p.unit)}${Object.keys(p.quote || {}).length ? `<span class="x"><br><span class="sub">${esc(quoteName())}：${S.wholesalers.filter(w => p.quote[w.id] != null).map(w => `${esc(w.name)} ${yen(p.quote[w.id])}`).join(' ・ ')}</span></span>` : '<br><span class="sub">見積の単価が未登録です</span>'}</dd>
-      <dt>定数</dt><dd>${p.par == null ? '未設定' : `${p.par}${esc(p.unit)}<span class="x">（この数を下回ったら「少ない」）</span>`}</dd>
+      <dt class="par-only">定数</dt><dd class="par-only">${p.par == null ? '未設定' : `${p.par}${esc(p.unit)}<span class="x">（この数を下回ったら「少ない」）</span>`}</dd>
       <dt class="x">いつもの発注数</dt><dd class="x">${p.oqd == null ? '未設定' : p.oqd + esc(p.unit)}</dd>
       <dt class="x">物品ID</dt><dd class="x num">${p.id}</dd>
     </dl>
-    <div class="btns" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn big pri" data-act="req" data-id="${pid}" style="grid-column:1/-1;min-height:50px;font-size:16px">発注</button>
-      <button class="btn big" data-act="use" data-id="${pid}" style="${isNurse() ? 'grid-column:1/-1;' : ''}min-height:50px;font-size:16px">使った</button>${isNurse() ? '' : `<button class="btn big" data-act="recvFree" data-id="${pid}" style="min-height:50px;font-size:16px">入荷を登録</button>`}</div>
+    <div class="btns" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${isSimple() ? `<button class="btn big pri" data-act="req" data-id="${pid}" style="grid-column:1/-1;min-height:50px;font-size:16px">発注</button></div>` : `<button class="btn big pri" data-act="req" data-id="${pid}" style="grid-column:1/-1;min-height:50px;font-size:16px">発注</button>
+      <button class="btn big" data-act="use" data-id="${pid}" style="${isNurse() ? 'grid-column:1/-1;' : ''}min-height:50px;font-size:16px">使った</button>${isNurse() ? '' : `<button class="btn big" data-act="recvFree" data-id="${pid}" style="min-height:50px;font-size:16px">入荷を登録</button>`}</div>`}
     ${p.track ? `<section class="panel" style="box-shadow:none;border:1px solid var(--line)"><div class="panel-h"><h3>期限ごとの数</h3></div><div class="rows">${lots.length ? lots.map(l => { const d = daysTo(l.exp || '9999-12-31'); return `
-      <div class="r"><span></span><div class="t"><b>${expJ(l.exp)}</b>${l.exp ? `<span>${d < 0 ? '期限切れ' : `あと${d}日`}</span>` : ''}</div><div class="end"><b class="num">${A.lot[l.id]}</b>${esc(p.unit)}</div></div>`; }).join('') : '<div class="empty">在庫はありません</div>'}</div></section>` : ''}
+      <div class="r"><span></span><div class="t"><b>${expJ(l.exp)}</b>${l.exp ? `<span>${d < 0 ? '期限切れ' : `あと${d}日`}</span>` : ''}</div><div class="end"><span class="par-only"><b class="num">${A.lot[l.id]}</b>${esc(p.unit)}</span></div></div>`; }).join('') : '<div class="empty">登録された期限はありません</div>'}</div></section>` : ''}
     ${oo.length ? `<section class="panel" style="box-shadow:none;border:1px solid var(--line)"><div class="panel-h"><h3>発注中</h3></div><div class="rows">${oo.map(o => orderRowSimple(o, true)).join('')}</div></section>` : ''}
     ${isNurse() ? '' : `<button class="more-toggle" type="button" data-act="moreInfo">くわしく見る ▾</button>
     <section class="panel x" style="box-shadow:none;border:1px solid var(--line)"><div class="panel-h"><h3>最近の履歴</h3></div><div class="rows">${recent.map(e => `
@@ -1897,7 +1935,7 @@ function shEditProd(pid) {
       <label class="field"><span>いつもの卸業者</span><select id="e_wh">${S.wholesalers.map(w => `<option value="${w.id}" ${w.id === p.wh ? 'selected' : ''}>${esc(w.name)}</option>`).join('')}</select></label></div>
     <div class="grid2"><label class="field"><span>数える単位</span><input id="e_unit" value="${esc(p.unit)}" placeholder="箱・本・袋"></label>
       <label class="field"><span>物品ID</span><input value="${esc(p.id || nextId)}" disabled></label></div>
-    <div class="grid2"><label class="field"><span>定数</span><input id="e_par" type="number" min="0" step="0.5" value="${p.par ?? ''}" placeholder="未設定"><small>この数を下回ったら「少ない」</small></label>
+    <div class="grid2"><label class="field par-only"><span>定数</span><input id="e_par" type="number" min="0" step="0.5" value="${p.par ?? ''}" placeholder="未設定"><small>この数を下回ったら「少ない」</small></label>
       <label class="field"><span>いつもの発注数</span><input id="e_oqd" type="number" min="1" value="${p.oqd ?? ''}" placeholder="未設定"></label></div>
     <div class="field"><span>見積単価（円 ／ ${esc(p.unit)}）</span><div class="grid2">${S.wholesalers.filter(w => w.active || p.quote?.[w.id] != null).map(w => `
       <label class="field"><span class="sub">${esc(w.name)}</span><input data-q="${w.id}" type="number" min="0" inputmode="numeric" value="${p.quote?.[w.id] ?? ''}" placeholder="未登録"></label>`).join('')}</div>
@@ -2086,7 +2124,11 @@ const H = {
   qrMode: d => { U.qrMode = d.k; render(); },
   qrPrint: () => { if (qrAddrOk()) window.print(); },
   tab: d => { U.tab = d.k; U.more = null; U.catOpen = false; render(); window.scrollTo(0, 0); },
-  homeK: d => { U.homeK = d.k; if (d.k !== 'low') U.catOpen = false; render(); },
+  homeK: d => {
+    U.homeK = d.k; if (d.k !== 'low') U.catOpen = false;
+    if (isSimple() && d.k === 'low') { U.catOpen = false; render(); window.scrollTo(0, 0); $('#pq')?.focus(); return; }   // 「物品」を押したら、検索欄と分類を開く
+    render();
+  },
   goSearch: () => { U.tab = 'products'; U.cats = []; U.q = ''; if (U.pv === 'all') U.pv = 'low'; U.catOpen = true; render(); setTimeout(() => $('#pq')?.focus(), 30); },
   goOrders: d => { U.tab = 'orders'; U.oseg = d.k; render(); window.scrollTo(0, 0); },
   // 分類は押すたびに入り切り（複数選べる）。「すべて」を押すと選択を外して全物品
@@ -2122,6 +2164,14 @@ const H = {
     const g = doUse(p.id, n); save(); closeSheet(); render();
     toast(`${p.name} ${n}${p.unit} 使用を登録しました`, () => cancelGroup(g));
   },
+  // 期限間近の物を使い切ったら、その期限の分を0にする（取り消せる）
+  expDone: d => {
+    const l = S.lots.find(x => x.id === d.id), q = agg().lot[d.id] || 0;
+    if (!l || q <= 0) return;
+    const g = newId('G');
+    addMove({ pid:l.pid, lotId:l.id, type:'棚卸し調整', qty:-q, g, note:'使い切り（期限）' }); save(); render();
+    toast(`${prodOf(l.pid).name}（期限 ${expJ(l.exp)}）を一覧から消しました`, () => cancelGroup(g));
+  },
   reqSubmit: d => {
     const p = prodOf(d.id), n = parseInt($('#reqQty').value, 10);
     if (!(n >= 1)) return;
@@ -2132,7 +2182,7 @@ const H = {
   },
   recvSubmit: d => {
     const p = prodOf(d.p), n = parseInt($('#recvQty').value, 10), err = $('#recvErr');
-    const exp = p.track ? $('#recvExp').value : null;
+    const exp = $('#recvExp')?.value || null;
     if (!(n >= 1)) { err.hidden = false; err.textContent = '届いた数を1以上で入れてください'; return; }
     if (p.track && !exp) { err.hidden = false; err.textContent = '使用期限を入れてください（箱に書いてある日付）'; return; }
     const g = doReceive(p.id, n, exp, d.id || null); save(); closeSheet(); render();
@@ -2179,6 +2229,7 @@ const H = {
     try { navigator.clipboard.writeText(t.value).then(() => toast('コピーしました'), fallback); } catch (e) { fallback(); }
   },
   confirmOk: () => { const f = pendingConfirm; pendingConfirm = null; closeSheet(); if (f) f(); },
+  whView: d => { U.whView = d.k; render(); },
   more: d => { U.more = d.k || null; render(); window.scrollTo(0, 0); },
   stCat: d => { U.stCat = d.k; render(); },
   stConfirm: () => {
@@ -2349,6 +2400,7 @@ try {
     const p = prodOf(id);
     if (!p) openSheet('QRを読み取りました', `<div class="warnbox">この物品（${esc(id)}）は登録されていません。</div><button class="btn big" data-act="closeSheet">閉じる</button>`);
     else if (!p.active) openSheet('QRを読み取りました', `<div class="warnbox">${esc(p.name)} は「使っていない」物品になっています。</div><button class="btn big" data-act="closeSheet">閉じる</button>`);
+    else if (isSimple()) shDetail(p.id);
     else {
       const g = doUse(p.id, 1); save(); render();
       useDone = g;
