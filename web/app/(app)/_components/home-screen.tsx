@@ -213,7 +213,7 @@ function CategoryChips({
 
 /**
  * 検索の文字・分類の札で探した結果。少ない物を先に。
- * 文字を入れていないで札を2つ以上選んだときは、「少ない物」と分類ごとの見出しで分ける（元のアプリと同じ）
+ * 文字を入れていないで札を2つ以上選んだときは、少ない物のまとまり（見出しなし。写真の「少ない」で分かる）のあとを分類ごとの見出しで分ける
  */
 function FilteredResults({
   items,
@@ -260,7 +260,8 @@ function FilteredResults({
       ) : grouped ? (
         groups.map((g) => (
           <div key={g.key} className="flex flex-col gap-2">
-            <h3 className={cn("type-body px-1 text-muted-foreground", g.key === "low" && "text-status-low")}>{g.name}</h3>
+            {/* 少ない物は写真に「少ない」が付くので、見出しは出さない（重ねて書かない） */}
+            {g.key === "low" ? null : <h3 className="type-body px-1 text-muted-foreground">{g.name}</h3>}
             <TileGrid items={g.rows} showLow wide />
           </div>
         ))
