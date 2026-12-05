@@ -2,6 +2,8 @@
 
 // 発注・納品・使用期限の行。ホームと発注の画面で同じ物を使う
 import { Fragment } from "react"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { Task01Icon } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
 
 import { Badge } from "@/components/ui/badge"
@@ -35,7 +37,9 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
           </span>
         </CardTitle>
         <CardAction>
-          <Button variant="outline" size="sm" onClick={() => notYet("発注リスト")}>
+          {/* 外枠のないボタン。何を開くかはアイコン（発注リスト＝書類の束）で示す */}
+          <Button variant="ghost" size="sm" onClick={() => notYet("発注リスト")}>
+            <HugeiconsIcon icon={Task01Icon} strokeWidth={2} data-icon="inline-start" />
             発注リスト
           </Button>
         </CardAction>
