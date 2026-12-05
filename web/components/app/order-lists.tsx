@@ -14,18 +14,18 @@ import { notYet } from "./not-yet"
 import { ProductThumb } from "./product-thumb"
 
 // Tailwind はクラス名を文字のまま探すので、番号から組み立てずに全部書いておく
-const TONE: Record<OrderedGroup["tone"], { bar: string; text: string }> = {
-  1: { bar: "before:bg-tone-1", text: "text-tone-1" },
-  2: { bar: "before:bg-tone-2", text: "text-tone-2" },
-  3: { bar: "before:bg-tone-3", text: "text-tone-3" },
-  4: { bar: "before:bg-tone-4", text: "text-tone-4" },
+const TONE: Record<OrderedGroup["tone"], { ring: string; text: string }> = {
+  1: { ring: "ring-tone-1", text: "text-tone-1" },
+  2: { ring: "ring-tone-2", text: "text-tone-2" },
+  3: { ring: "ring-tone-3", text: "text-tone-3" },
+  4: { ring: "ring-tone-4", text: "text-tone-4" },
 }
 
-/** 卸業者ごとの「発注済み（未納品）」。左の色の帯と名前の色で卸業者を見分ける */
+/** 卸業者ごとの「発注済み（未納品）」。カードの外枠（2px）と名前の色で卸業者を見分ける */
 export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
   const tone = TONE[group.tone]
   return (
-    <Card size="sm" className={cn("relative pl-1 before:absolute before:inset-y-0 before:left-0 before:w-1", tone.bar)}>
+    <Card size="sm" className={cn("ring-2", tone.ring)}>
       <CardHeader>
         {/* 件数は卸業者名のすぐ右に、本文より控えめな色で */}
         <CardTitle className="flex min-w-0 items-baseline gap-1.5">
