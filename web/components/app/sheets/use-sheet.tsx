@@ -5,7 +5,7 @@
 // アプリの在庫より多いときは止めずに注意を出し、もう一度押すと登録する（棚の数とずれているだけのことが多いので）
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { Alert02Icon } from "@hugeicons/core-free-icons"
+import { Alert02Icon, PackageMinusIcon } from "@hugeicons/core-free-icons"
 import { toast } from "sonner"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -81,6 +81,8 @@ export function UseSheet({ pid }: { pid: string }) {
       ) : null}
 
       <Button type="submit" size="lg" className="w-full" disabled={n == null}>
+        {/* 詳細の「使った」と同じアイコン（入荷の登録ボタンの箱の矢印と対） */}
+        <HugeiconsIcon icon={PackageMinusIcon} strokeWidth={2} data-icon="inline-start" />
         {warn ? "このまま登録する" : "使った分を登録する"}
       </Button>
     </form>

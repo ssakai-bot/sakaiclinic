@@ -7,7 +7,7 @@ import {
   Alert02Icon,
   Calendar03Icon,
   DeliveryTruck01Icon,
-  MinusSignIcon,
+  PackageMinusIcon,
   Moon02Icon,
   PackageOpenIcon,
   PlusSignIcon,
@@ -323,7 +323,7 @@ export default function DesignSystemPage() {
             states={["default", "hover", "focus", "disabled"]}
             render={(variant, state) => (
               <Button variant={variant} {...previewState(state)}>
-                <Icon icon={variant === "use" ? MinusSignIcon : PlusSignIcon} data-icon="inline-start" />
+                <Icon icon={variant === "use" ? PackageMinusIcon : PlusSignIcon} data-icon="inline-start" />
                 {variant === "use" ? "使った" : "入荷"}
               </Button>
             )}
@@ -564,7 +564,7 @@ export default function DesignSystemPage() {
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="use">
-                <Icon icon={MinusSignIcon} data-icon="inline-start" />
+                <Icon icon={PackageMinusIcon} data-icon="inline-start" />
                 使った（Sheet を開く）
               </Button>
             </SheetTrigger>
@@ -692,7 +692,7 @@ export default function DesignSystemPage() {
           <Separator />
           <div className="grid grid-cols-2 gap-2">
             <Button variant="use">
-              <Icon icon={MinusSignIcon} data-icon="inline-start" />
+              <Icon icon={PackageMinusIcon} data-icon="inline-start" />
               使った
             </Button>
             <Button variant="receive">

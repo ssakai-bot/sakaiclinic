@@ -8,7 +8,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import {
   Building03Icon,
   Calendar03Icon,
-  MinusSignIcon,
+  PackageMinusIcon,
   PackageReceiveIcon,
   ShoppingCart01Icon,
 } from "@hugeicons/core-free-icons"
@@ -77,7 +77,7 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
           発注
         </Button>
         <Button variant="use" size="lg" className={cn(isNurse && "col-span-2")} onClick={() => openUse(pid, "detail")}>
-          <HugeiconsIcon icon={MinusSignIcon} strokeWidth={2} data-icon="inline-start" />
+          <HugeiconsIcon icon={PackageMinusIcon} strokeWidth={2} data-icon="inline-start" />
           使った
         </Button>
         {isNurse ? null : (
