@@ -25,11 +25,15 @@ export interface OrderedRow {
   unit: string
 }
 
-/** 卸業者ごとのまとまり。tone は見分けるための色の番号（1〜4） */
+/** 卸業者を見分ける色の番号（globals.css の tone-1〜5）。卸業者は多くても4〜5社 */
+export type Tone = 1 | 2 | 3 | 4 | 5
+const TONE_COUNT = 5
+
+/** 卸業者ごとのまとまり */
 export interface OrderedGroup {
   wholesalerId: string
   name: string
-  tone: 1 | 2 | 3 | 4
+  tone: Tone
   rows: OrderedRow[]
 }
 
@@ -41,6 +45,8 @@ export interface DeliveredRow {
   qty: number
   unit: string
   wholesaler: string
+  /** 卸業者の色（発注済みのカードと同じ番号） */
+  wholesalerTone: Tone
   orderedBy: string
 }
 
@@ -86,6 +92,8 @@ export function buildHomeView(s: AppState, now: Date): HomeView {
   const productOf = new Map(s.products.map((p) => [p.id, p]))
   const userName = (id: string) => s.users.find((u) => u.id === id)?.name ?? "不明"
   const whName = (id: string) => s.wholesalers.find((w) => w.id === id)?.name ?? "未設定"
+  // 卸業者の色はここだけで決める：卸業者の一覧の並び順（n 番目 → tone-(n%5+1)）。どの画面でも同じ社は同じ色
+  const whTone = (id: string): Tone => ((Math.max(0, s.wholesalers.findIndex((w) => w.id === id)) % TONE_COUNT) + 1) as Tone
 
   const isLow = (p: Product) => stockState(p, byProduct.get(p.id) ?? 0, openPids.has(p.id)) === "low"
   const tile = (p: Product): ProductTile => ({
@@ -103,11 +111,10 @@ export function buildHomeView(s: AppState, now: Date): HomeView {
   // 発注済み（未納品）を卸業者ごとに。色は卸業者の並び順で決める（ひと目で見分ける）
   const open = s.orders.filter(isOpen)
   const ordered: OrderedGroup[] = [...new Set(open.map((o) => o.wid))].sort().map((wid) => {
-    const idx = Math.max(0, s.wholesalers.findIndex((w) => w.id === wid))
     return {
       wholesalerId: wid,
       name: whName(wid),
-      tone: ((idx % 4) + 1) as OrderedGroup["tone"],
+      tone: whTone(wid),
       rows: open
         .filter((o) => o.wid === wid)
         .flatMap((o) => {
@@ -124,7 +131,7 @@ export function buildHomeView(s: AppState, now: Date): HomeView {
     .flatMap((o) => {
       const p = productOf.get(o.pid)
       if (!p || !o.doneAt) return []
-      return [{ orderId: o.id, product: tile(p), deliveredOn: monthDayJa(o.doneAt), qty: o.qty, unit: p.unit, wholesaler: whName(o.wid), orderedBy: userName(o.ordBy || o.reqBy) }]
+      return [{ orderId: o.id, product: tile(p), deliveredOn: monthDayJa(o.doneAt), qty: o.qty, unit: p.unit, wholesaler: whName(o.wid), wholesalerTone: whTone(o.wid), orderedBy: userName(o.ordBy || o.reqBy) }]
     })
 
   const days = s.settings.expiryDays

@@ -230,6 +230,15 @@ export default function DesignSystemPage() {
             <ColorPair name="期限が近い・使った" background="status-warn-soft" foreground="status-warn" />
           </div>
         </Block>
+        <Block title="卸業者の色（追加した色）" when="卸業者の名前（と建物のアイコン）・発注済みカードの外枠だけに使う。緑は使わない。どの画面でも同じ社は同じ色。">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+            <ColorPair name="1 青" background="card" foreground="tone-1" />
+            <ColorPair name="2 紫" background="card" foreground="tone-2" />
+            <ColorPair name="3 橙" background="card" foreground="tone-3" />
+            <ColorPair name="4 桃" background="card" foreground="tone-4" />
+            <ColorPair name="5 青緑" background="card" foreground="tone-5" />
+          </div>
+        </Block>
         <Block title="文字の段" when="書体は Noto Sans JP 1つ。和文は詰まって見えるので行間は 1.6 以上。">
           <Table>
             <TableHeader>

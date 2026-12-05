@@ -14,14 +14,8 @@ import type { DeliveredRow, ExpiringRow, OrderedGroup } from "@/lib/view/home"
 
 import { notYet } from "./not-yet"
 import { ProductThumb } from "./product-thumb"
+import { TONE } from "./wholesaler-tone"
 
-// Tailwind はクラス名を文字のまま探すので、番号から組み立てずに全部書いておく
-const TONE: Record<OrderedGroup["tone"], { ring: string; text: string }> = {
-  1: { ring: "ring-tone-1", text: "text-tone-1" },
-  2: { ring: "ring-tone-2", text: "text-tone-2" },
-  3: { ring: "ring-tone-3", text: "text-tone-3" },
-  4: { ring: "ring-tone-4", text: "text-tone-4" },
-}
 
 // 行と行の間。既定（行の間 10px＋区切り線の上下 8px）だと行が離れすぎるので、区切り線の上下 4px だけにする
 // （行そのものの上下 10px は残す）。発注・納品・期限の3つの一覧で同じ間隔
@@ -31,9 +25,18 @@ const ROWS_GAP = "gap-0 has-data-[size=sm]:gap-0"
  * 行の説明（小さな文字）の中で、項目の種類を示すアイコンと文字をひとまとまりにする。
  * 暦＝いつ、建物＝卸業者、人＝発注した人。改行してもアイコンと文字が離れないようにする（3つの一覧で共通）
  */
-function Meta({ icon, children }: { icon: typeof Calendar03Icon; children: React.ReactNode }) {
+function Meta({
+  icon,
+  className,
+  children,
+}: {
+  icon: typeof Calendar03Icon
+  /** 文字とアイコンの色を変えるとき（卸業者の色など） */
+  className?: string
+  children: React.ReactNode
+}) {
   return (
-    <span className="whitespace-nowrap">
+    <span className={cn("whitespace-nowrap", className)}>
       <HugeiconsIcon
         icon={icon}
         strokeWidth={2}
@@ -142,7 +145,9 @@ export function DeliveredList({ rows }: { rows: DeliveredRow[] }) {
                   </ItemTitle>
                   <ItemDescription>
                     <Meta icon={Calendar03Icon}>{r.deliveredOn} 納品</Meta> ・ <span className="type-num">{r.qty}</span>
-                    {r.unit} ・ <Meta icon={Building03Icon}>{r.wholesaler}</Meta> ・{" "}
+                    {r.unit} ・ <Meta icon={Building03Icon} className={TONE[r.wholesalerTone].text}>
+                      {r.wholesaler}
+                    </Meta> ・{" "}
                     <Meta icon={UserIcon}>発注 {r.orderedBy}</Meta>
                   </ItemDescription>
                 </ItemContent>
