@@ -15,7 +15,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { SidebarTrigger } from "@/components/ui/sidebar"
 import type { Role } from "@/lib/domain/types"
 
 import { allowedFor, MORE_MENU } from "./more-menu"
@@ -24,17 +23,17 @@ import { useSheets } from "./sheets/sheets-context"
 import { useMoreAction } from "./use-more-action"
 
 /**
- * スマホだけのメニューボタン（右端）。押すとボタンの下に小さな一覧（ドロップダウン）が出る。
+ * メニューボタン（右端、どの幅でも）。押すとボタンの下に小さな一覧（ドロップダウン）が出る。
  * 中身：ホーム ＋「その他」の中身（その人が使える物だけ）。「その他」という入口は挟まない
  */
-function MobileMenuButton({ role }: { role: Role }) {
+function MenuButton({ role }: { role: Role }) {
   const pathname = usePathname()
   const onHome = pathname === "/"
   const run = useMoreAction()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-lg" className="md:hidden" aria-label="メニューを開く">
+        <Button variant="ghost" size="icon-lg" aria-label="メニューを開く">
           <HugeiconsIcon icon={Menu01Icon} strokeWidth={2} className="size-6" />
         </Button>
       </DropdownMenuTrigger>
@@ -82,32 +81,29 @@ function UserSwitchButton() {
 export function AppHeader({
   title,
   actions,
-  withSidebar,
+  hasMenu,
   role,
 }: {
   title: string
   /** 右端に置くボタン（例：ホームの検索ボタン） */
   actions?: React.ReactNode
-  /** 左のサイドバーがある人か。あれば、タブレット・PC で開け閉めのボタンを出す */
-  withSidebar: boolean
+  /** 画面を切り替えるメニューがある人か（在庫担当・管理者）。ない人（現場看護師）は使う人の切り替えボタン */
+  hasMenu: boolean
   /** 使う人の役割。スマホのメニューに出す「その他」の項目を絞る */
   role: Role
 }) {
   return (
     <header className="sticky top-0 z-30 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur supports-backdrop-filter:bg-background/80">
       <div className={cn(PAGE_WIDTH, "flex min-h-16 items-center gap-2 py-2")}>
-        {withSidebar ? (
-          <SidebarTrigger aria-label="サイドバーを開く・閉じる" className="-ml-2 hidden md:inline-flex" />
-        ) : null}
         <div className="flex min-w-0 flex-1 flex-col">
           {/* 題の上に小さく、どの医院の在庫か */}
           <p className="type-caption truncate">さいとう内科クリニック</p>
           <h1 className="type-title truncate">{title}</h1>
         </div>
-        {/* 右端：画面ごとのボタン、スマホはその右にメニューボタン（現場看護師は使う人の切り替え） */}
+        {/* 右端：画面ごとのボタン、その右にメニューボタン（現場看護師は使う人の切り替え） */}
         <div className="-mr-2 flex shrink-0 items-center gap-1">
           {actions}
-          {withSidebar ? <MobileMenuButton role={role} /> : <UserSwitchButton />}
+          {hasMenu ? <MenuButton role={role} /> : <UserSwitchButton />}
         </div>
       </div>
     </header>

@@ -22,7 +22,7 @@ export function AppPage({
   const hasNav = me.role !== "staff"
   return (
     <>
-      <AppHeader title={title} actions={actions} withSidebar={hasNav} role={me.role} />
+      <AppHeader title={title} actions={actions} hasMenu={hasNav} role={me.role} />
       <main
         className={cn(
           PAGE_WIDTH,

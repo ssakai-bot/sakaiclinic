@@ -171,12 +171,13 @@ export function HomeScreen({ now }: { now: string }) {
 
   return (
     <>
-      {/* スマホはふだん隠し、帯の虫眼鏡ボタンで出す。タブレット・PC はいつも出し、横に伸びすぎないよう 576px まで */}
+      {/* スマホはふだん隠し、帯の虫眼鏡ボタンで出す。タブレット・PC はいつも出す。
+          幅は下の列にそろえる：タブレットは本文いっぱい、PC は左の列（少ない物、3:2 の 3）と同じ幅 */}
       <form
         id={HOME_SEARCH_ID}
         role="search"
         onSubmit={(e) => e.preventDefault()}
-        className={cn("md:block md:max-w-xl", !searchOpen && "hidden")}
+        className={cn("md:block lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-8", !searchOpen && "hidden")}
       >
         <InputGroup size="lg">
           <InputGroupAddon>
