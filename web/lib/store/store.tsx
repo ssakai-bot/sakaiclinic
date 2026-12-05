@@ -53,6 +53,8 @@ interface Store {
    * 中身の計算は lib/domain/master.ts の関数を渡す。newId は分類・使う人を足すときの ID
    */
   edit: (recipe: (s: AppState, newId: (prefix: string) => string) => AppState) => void
+  /** この端末に保存した中身を読み終えたか（読む前に記録すると、読んだ中身で消えてしまう） */
+  loaded: boolean
 }
 
 /** 保存する場所の名前。形を変えたら番号を上げる（古い保存は読まずに例のデータから始める） */
@@ -248,6 +250,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       addStocktake,
       saveProduct,
       edit,
+      loaded,
     }),
     [
       state,
@@ -264,6 +267,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       addStocktake,
       saveProduct,
       edit,
+      loaded,
     ]
   )
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>

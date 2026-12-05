@@ -31,6 +31,7 @@ import { ProductEditSheet } from "./product-edit-sheet"
 import { ReceiveSheet } from "./receive-sheet"
 import { SheetsContext, type ConfirmOptions, type OpenedFrom, type ReceiveTarget, type Sheets } from "./sheets-context"
 import { UseSheet } from "./use-sheet"
+import { UsedByQrSheet } from "./used-by-qr-sheet"
 import { UsersSheet } from "./users-sheet"
 
 /** 積み重ねたシート1枚分。openedAt は開いた時刻（中身を作り直す key と、「あと○日」の基準に使う） */
@@ -41,6 +42,7 @@ type Entry = { openedAt: number } & (
   | { kind: "receive"; target: ReceiveTarget }
   | { kind: "pick" }
   | { kind: "orderList"; wid: string }
+  | { kind: "usedByQr"; pid: string; group: string }
 )
 
 /**
@@ -71,6 +73,8 @@ function titleOf(e: Entry, productName: (pid: string) => string | undefined, ord
       return "使う人の切り替え"
     case "editProduct":
       return (e.pid && productName(e.pid)) || "物品の追加"
+    case "usedByQr":
+      return productName(e.pid) ?? "使用を登録しました"
   }
 }
 
@@ -98,6 +102,7 @@ export function SheetsProvider({ children }: { children: React.ReactNode }) {
       openExpiry: (pid, from) => push({ kind: "expiry", pid, openedAt: Date.now() }, from),
       openUsers: () => push({ kind: "users", openedAt: Date.now() }),
       openEditProduct: (pid, from) => push({ kind: "editProduct", pid, openedAt: Date.now() }, from),
+      openUsedByQr: (pid, group) => push({ kind: "usedByQr", pid, group, openedAt: Date.now() }),
       confirm: (c) => {
         setConfirmOptions(c)
         setConfirmOpen(true)
@@ -163,6 +168,8 @@ function SheetBody({ entry }: { entry: Entry }) {
       return <UsersSheet />
     case "editProduct":
       return <ProductEditSheet pid={entry.pid} />
+    case "usedByQr":
+      return <UsedByQrSheet pid={entry.pid} group={entry.group} />
   }
 }
 

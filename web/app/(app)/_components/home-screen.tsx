@@ -15,7 +15,7 @@ import {
 import { cn } from "cn"
 
 import { categoryIcon } from "@/components/app/category-icon"
-import { notYet } from "@/components/app/not-yet"
+import { QrScanner } from "@/components/app/qr-scanner"
 import {
   DeliveredList,
   ExpiringList,
@@ -269,6 +269,7 @@ export function HomeScreen({ now }: { now: string }) {
   // 使った・発注などでデータが変わるたびに作り直す
   const view = React.useMemo(() => buildHomeView(state, new Date(now)), [state, now])
   const [panel, setPanel] = React.useState<Panel>("low")
+  const [scanOpen, setScanOpen] = React.useState(false)
   const { open: searchOpen, query, setQuery, cats, setCats, inputRef } = useHomeSearch()
 
   // 検索の文字を入れるか分類の札を選んだら、少ない物だけでなく、使っている物品すべてから探す
@@ -323,13 +324,14 @@ export function HomeScreen({ now }: { now: string }) {
               </InputGroupButton>
             ) : null}
             {/* 物品のQRを読んで「使った」を登録する入口。検索欄の中にアイコンだけで小さく置く */}
-            <InputGroupButton size="icon-sm" aria-label="QRを読む" onClick={() => notYet("QRを読む")}>
+            <InputGroupButton size="icon-sm" aria-label="QRを読む" onClick={() => setScanOpen(true)}>
               {/* 左の虫眼鏡（大きい検索欄で 18px）と同じ大きさ */}
               <HugeiconsIcon icon={QrCodeIcon} strokeWidth={2} className="size-4.5" />
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
       </form>
+      <QrScanner open={scanOpen} onOpenChange={setScanOpen} />
 
       {/* サイドバー（PC）。スマホ・タブレットでは、分類の札（検索欄と一緒に出し入れ）→ 要約タブ の順に並ぶだけ。
           PC では2行ぶん（検索欄の行から）の高さを持ち、画面に止めておく。並びは 要約 → 分類。

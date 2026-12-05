@@ -31,6 +31,8 @@ export interface Sheets {
   openUsers: () => void
   /** 物品の編集（pid）・追加（null）。管理者だけ */
   openEditProduct: (pid: string | null, from?: OpenedFrom) => void
+  /** QR を読んで「使った」を登録したあとの知らせ（取り消せる）。group は取り消しの単位 */
+  openUsedByQr: (pid: string, group: string) => void
   /** 取り返しのつかない操作の前の確認（AlertDialog）。シートの上にも出せる */
   confirm: (c: ConfirmOptions) => void
   close: () => void

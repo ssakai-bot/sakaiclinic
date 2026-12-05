@@ -7,7 +7,6 @@ import { toast } from "sonner"
 
 import { useStore } from "@/lib/store/store"
 
-import { notYet } from "./not-yet"
 import { useSheets } from "./sheets/sheets-context"
 
 export function useMoreAction() {
@@ -40,8 +39,6 @@ export function useMoreAction() {
               },
             })
             return
-          default:
-            notYet(m.title)
         }
       }, 0)
     },
