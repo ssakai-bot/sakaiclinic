@@ -58,7 +58,14 @@ export function OrderSheet({ pid }: { pid: string }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
-      <SheetProduct product={form.product} stock={form.stock} unit={form.unit} />
+      {/* 届いたあとの在庫（いま＋発注する数）。ほかのシートと同じ「いま → ○○後」の形 */}
+      <SheetProduct
+        product={form.product}
+        stock={form.stock}
+        unit={form.unit}
+        after={form.stock + (n ?? 0)}
+        afterLabel="発注後"
+      />
 
       {form.pending.length ? (
         <Alert variant="warn">
