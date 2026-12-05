@@ -102,7 +102,6 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
             <>
               <span className="type-num">{d.par}</span>
               {d.unit}
-              <span className="text-muted-foreground">（この数を下回ったら「少ない」）</span>
             </>
           )}
         </Row>
