@@ -3,7 +3,7 @@
 // 発注・納品・使用期限の行。ホームと発注の画面で同じ物を使う
 import { Fragment } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { PackageReceiveIcon, Task01Icon } from "@hugeicons/core-free-icons"
+import { Calendar03Icon, PackageReceiveIcon, Task01Icon } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
 
 import { Badge } from "@/components/ui/badge"
@@ -74,6 +74,13 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
                     ) : null}
                   </ItemTitle>
                   <ItemDescription>
+                    {/* 日付の前に小さな暦のアイコン。行の中で「いつ」がすぐ目に入るように */}
+                    <HugeiconsIcon
+                      icon={Calendar03Icon}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                      className="mr-1 inline-block size-3.5 align-[-2px]"
+                    />
                     {r.orderedOn} 発注 ・ <span className="type-num">{r.qty}</span>
                     {r.unit}
                     {r.received > 0 ? (
