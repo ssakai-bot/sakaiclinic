@@ -77,12 +77,13 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
           <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} data-icon="inline-start" />
           発注
         </Button>
-        <Button variant="use" size="lg" className={cn("h-12 touch:h-16", isNurse && "col-span-2")} onClick={() => openUse(pid, "detail")}>
+        {/* 主な操作の「発注」だけ高さ 1.5 倍。使った・入荷は補助なので lg のまま */}
+        <Button variant="use" size="lg" className={cn(isNurse && "col-span-2")} onClick={() => openUse(pid, "detail")}>
           <HugeiconsIcon icon={PackageMinusIcon} strokeWidth={2} data-icon="inline-start" />
           使った
         </Button>
         {isNurse ? null : (
-          <Button variant="receive" size="lg" className="h-12 touch:h-16" onClick={() => openReceive({ pid }, "detail")}>
+          <Button variant="receive" size="lg" onClick={() => openReceive({ pid }, "detail")}>
             <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
             入荷を登録
           </Button>
