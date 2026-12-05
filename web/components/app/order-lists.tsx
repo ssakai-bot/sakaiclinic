@@ -3,7 +3,7 @@
 // 発注・納品・使用期限の行。ホームと発注の画面で同じ物を使う
 import { Fragment } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { Calendar03Icon, PackageReceiveIcon, Task01Icon } from "@hugeicons/core-free-icons"
+import { Building03Icon, Calendar03Icon, PackageReceiveIcon, Task01Icon, UserIcon } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
 
 import { Badge } from "@/components/ui/badge"
@@ -23,15 +23,21 @@ const TONE: Record<OrderedGroup["tone"], { ring: string; text: string }> = {
   4: { ring: "ring-tone-4", text: "text-tone-4" },
 }
 
-/** 日付の前に置く小さな暦のアイコン。行の中で「いつ」がすぐ目に入るように（発注・納品・期限の3つの一覧で共通） */
-function DateIcon() {
+/**
+ * 行の説明（小さな文字）の中で、項目の種類を示すアイコンと文字をひとまとまりにする。
+ * 暦＝いつ、建物＝卸業者、人＝発注した人。改行してもアイコンと文字が離れないようにする（3つの一覧で共通）
+ */
+function Meta({ icon, children }: { icon: typeof Calendar03Icon; children: React.ReactNode }) {
   return (
-    <HugeiconsIcon
-      icon={Calendar03Icon}
-      strokeWidth={2}
-      aria-hidden="true"
-      className="mr-1 inline-block size-3.5 align-[-2px]"
-    />
+    <span className="whitespace-nowrap">
+      <HugeiconsIcon
+        icon={icon}
+        strokeWidth={2}
+        aria-hidden="true"
+        className="mr-1 inline-block size-3.5 align-[-2px]"
+      />
+      {children}
+    </span>
   )
 }
 
@@ -43,7 +49,11 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
       <CardHeader>
         {/* 件数は卸業者名のすぐ右に、本文より控えめな色で。卸業者名は 16px、件数は一段小さい 14px */}
         <CardTitle className="flex min-w-0 items-baseline gap-2.5 text-base">
-          <span className={cn("truncate font-bold", tone.text)}>{group.name}</span>
+          {/* 卸業者（会社）だと分かるように、名前の前に建物のアイコン（名前と同じ色） */}
+          <span className={cn("flex min-w-0 items-center gap-1.5 font-bold", tone.text)}>
+            <HugeiconsIcon icon={Building03Icon} strokeWidth={2} aria-hidden="true" className="size-4.5 shrink-0" />
+            <span className="truncate">{group.name}</span>
+          </span>
           <span className="shrink-0 text-sm font-normal text-muted-foreground">
             <span className="type-num">{group.rows.length}</span>件
           </span>
@@ -86,8 +96,7 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
                     ) : null}
                   </ItemTitle>
                   <ItemDescription>
-                    <DateIcon />
-                    {r.orderedOn} 発注 ・ <span className="type-num">{r.qty}</span>
+                    <Meta icon={Calendar03Icon}>{r.orderedOn} 発注</Meta> ・ <span className="type-num">{r.qty}</span>
                     {r.unit}
                     {r.received > 0 ? (
                       <>
@@ -128,9 +137,9 @@ export function DeliveredList({ rows }: { rows: DeliveredRow[] }) {
                     </Badge>
                   </ItemTitle>
                   <ItemDescription>
-                    <DateIcon />
-                    {r.deliveredOn} 納品 ・ <span className="type-num">{r.qty}</span>
-                    {r.unit} ・ {r.wholesaler} ・ 発注 {r.orderedBy}
+                    <Meta icon={Calendar03Icon}>{r.deliveredOn} 納品</Meta> ・ <span className="type-num">{r.qty}</span>
+                    {r.unit} ・ <Meta icon={Building03Icon}>{r.wholesaler}</Meta> ・{" "}
+                    <Meta icon={UserIcon}>発注 {r.orderedBy}</Meta>
                   </ItemDescription>
                 </ItemContent>
               </button>
@@ -169,8 +178,10 @@ export function ExpiringList({ rows }: { rows: ExpiringRow[] }) {
                   </Badge>
                 </ItemTitle>
                 <ItemDescription>
-                  <DateIcon />
-                  期限 <span className="type-num">{r.expiry}</span> ・ 残り <span className="type-num">{r.remaining}</span>
+                  <Meta icon={Calendar03Icon}>
+                    期限 <span className="type-num">{r.expiry}</span>
+                  </Meta>{" "}
+                  ・ 残り <span className="type-num">{r.remaining}</span>
                   {r.unit}
                 </ItemDescription>
               </ItemContent>
