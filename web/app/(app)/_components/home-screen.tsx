@@ -192,7 +192,11 @@ function CategoryChips({
           key={c.id}
           value={c.id}
           aria-label={c.name}
-          className="h-8 rounded-full bg-card px-3 text-sm data-[state=on]:border-primary/40 data-[state=on]:bg-primary/10 data-[state=on]:font-bold data-[state=on]:text-primary"
+          className={cn(
+            "h-8 rounded-full bg-card px-3 text-sm data-[state=on]:border-primary/40 data-[state=on]:bg-primary/10 data-[state=on]:font-bold data-[state=on]:text-primary",
+            // ★の札は外枠なし（選んでいるときも）
+            c.iconOnly && "border-transparent data-[state=on]:border-transparent"
+          )}
         >
           <HugeiconsIcon
             icon={c.icon}
