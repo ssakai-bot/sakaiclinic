@@ -134,31 +134,35 @@ export function ReceiveSheet({ target }: { target: ReceiveTarget }) {
         ) : null}
       </FieldGroup>
 
-      {/* 主な操作は塗りの default（緑）。ホームの「納品登録」と同じ色 */}
-      <Button type="submit" size="lg" className="w-full">
-        <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
-        届いた分を登録する
-      </Button>
-
-      {o?.canCancel ? (
-        <Button
-          type="button"
-          variant="destructive"
-          size="lg"
-          className="w-full"
-          onClick={() =>
-            confirm({
-              title: "発注を取り消しますか",
-              description: `${name} ${o.qty}${form.unit}（${o.received > 0 ? "一部納品" : "発注済み"}）を取り消します。記録は履歴に残ります。`,
-              okLabel: "取り消す",
-              danger: true,
-              onOk: cancelThisOrder,
-            })
-          }
-        >
-          この発注を取り消す
+      {/* 主な操作は塗りの default（緑）。ホームの「納品登録」と同じ色。
+          高さは lg の 1.5 倍（PC 32→48px、タッチ 44→64px）で、このシートの一番の操作だと分かるようにする。
+          取り消しのボタンはすぐ下に 8px で添える */}
+      <div className="flex flex-col gap-2">
+        <Button type="submit" size="lg" className="h-12 w-full touch:h-16">
+          <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
+          届いた分を登録する
         </Button>
-      ) : null}
+
+        {o?.canCancel ? (
+          <Button
+            type="button"
+            variant="destructive"
+            size="lg"
+            className="w-full"
+            onClick={() =>
+              confirm({
+                title: "発注を取り消しますか",
+                description: `${name} ${o.qty}${form.unit}（${o.received > 0 ? "一部納品" : "発注済み"}）を取り消します。記録は履歴に残ります。`,
+                okLabel: "取り消す",
+                danger: true,
+                onOk: cancelThisOrder,
+              })
+            }
+          >
+            この発注を取り消す
+          </Button>
+        ) : null}
+      </div>
     </form>
   )
 }
