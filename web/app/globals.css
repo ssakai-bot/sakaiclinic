@@ -267,13 +267,32 @@ input[type="search"]::-webkit-search-decoration {
     [data-slot="dropdown-menu-item"],
     [data-slot="dropdown-menu-checkbox-item"],
     [data-slot="dropdown-menu-radio-item"],
-    [data-slot="dropdown-menu-sub-trigger"]
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="sidebar-menu-button"]
   ) {
     min-height: 44px;
   }
   /* アイコンだけのボタン・トグルは幅も 44px */
-  :is([data-slot="button"][data-size^="icon"], [data-slot="toggle"], [data-slot="toggle-group-item"]) {
+  :is(
+    [data-slot="button"][data-size^="icon"],
+    [data-slot="toggle"],
+    [data-slot="toggle-group-item"],
+    [data-slot="sidebar-trigger"]
+  ) {
     min-width: 44px;
+    min-height: 44px;
+  }
+  /* サイドバーを縮めたとき（タブレット）のアイコンも 44px。shadcn は size-8! で 32px に固定するので min で広げ、
+     縮めた幅は 48px → 64px（左右の余白 8px×2 ＋ 44px が入る幅）。幅は SidebarProvider が style で書くので !important */
+  [data-slot="sidebar-wrapper"] {
+    --sidebar-width-icon: 4rem !important;
+  }
+  [data-collapsible="icon"] [data-slot="sidebar-menu-button"] {
+    min-width: 44px;
+    justify-content: center;
+  }
+  [data-slot="sidebar-menu-button"] {
+    font-size: 14px;
   }
   [data-slot="tabs-list"]:not([data-orientation="vertical"]) {
     min-height: 44px;

@@ -15,20 +15,33 @@ import type { HomeView, ProductTile } from "@/lib/view/home"
 
 type Panel = "low" | "ord" | "exp"
 
-/** 区切りの見出し（左に題、右に短い補足） */
-function SectionHead({ title, note }: { title: string; note?: string }) {
+/** 要約タブの中身。選んでいない物は隠し、PC（タブが無い）では全部出す */
+const PANEL = "flex flex-col gap-3 data-[state=inactive]:hidden lg:data-[state=inactive]:flex"
+
+/**
+ * 区切りの見出し（左に題、右に短い補足）。
+ * count は PC だけ題の横に出す（スマホ・タブレットは上の要約タブに数が出ているので）
+ */
+function SectionHead({ title, note, count }: { title: string; note?: string; count?: { value: string; tone: string } }) {
   return (
     <div className="flex items-baseline justify-between gap-3 px-1">
-      <h2 className="type-section">{title}</h2>
+      <h2 className="type-section">
+        {title}
+        {count ? <span className={cn("ml-2 hidden lg:inline", count.tone)}>{count.value}</span> : null}
+      </h2>
       {note ? <p className="type-caption">{note}</p> : null}
     </div>
   )
 }
 
-/** 写真の枠を3列に並べる。押すと物品の詳細 */
-function TileGrid({ items, showLow }: { items: ProductTile[]; showLow?: boolean }) {
+/**
+ * 写真の枠を並べる。押すと物品の詳細。
+ * 列の数：スマホ 3／タブレット 5／PC は左の段（幅の 3/5）で 4、とても広い画面（1536px〜）で 5。
+ * wide＝検索結果など画面の幅いっぱいに出すとき（PC で 6）
+ */
+function TileGrid({ items, showLow, wide }: { items: ProductTile[]; showLow?: boolean; wide?: boolean }) {
   return (
-    <ul className="grid grid-cols-3 gap-2">
+    <ul className={cn("grid grid-cols-3 gap-2 md:grid-cols-5 md:gap-3", wide ? "lg:grid-cols-6" : "lg:grid-cols-4 2xl:grid-cols-5")}>
       {items.map((p) => (
         <li key={p.id}>
           <button
@@ -85,7 +98,8 @@ export function HomeScreen({ view }: { view: HomeView }) {
 
   return (
     <>
-      <form role="search" onSubmit={(e) => e.preventDefault()}>
+      {/* 広い画面で検索欄が横に伸びすぎないよう、タブレット・PC は 576px まで */}
+      <form role="search" onSubmit={(e) => e.preventDefault()} className="md:max-w-xl">
         <InputGroup>
           <InputGroupAddon>
             <HugeiconsIcon icon={Search01Icon} strokeWidth={2} />
@@ -117,21 +131,36 @@ export function HomeScreen({ view }: { view: HomeView }) {
         <section className="flex flex-col gap-3" aria-live="polite">
           <SectionHead title="探した結果" note={`${results.length}品`} />
           {results.length ? (
-            <TileGrid items={results} showLow />
+            <TileGrid items={results} showLow wide />
           ) : (
             <EmptyState icon={Search01Icon} title="見つかりませんでした" description="品名の一部（例：「シリンジ」）で探してみてください" />
           )}
         </section>
       ) : (
-        <Tabs value={panel} onValueChange={(v) => setPanel(v as Panel)} className="gap-4">
-          <TabsList className="grid w-full grid-cols-3 group-data-horizontal/tabs:h-auto">
+        // スマホ・タブレット：上の要約タブで3つを切り替える。
+        // PC（1024px〜）：タブを消して、左に「少ない物」、右に「発注済み」「期限間近」を同時に出す。
+        // 3つとも常に描いておき（forceMount）、選んでいない物は PC 以外で隠す
+        <Tabs
+          value={panel}
+          onValueChange={(v) => setPanel(v as Panel)}
+          className="gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-8"
+        >
+          <TabsList className="grid w-full grid-cols-3 group-data-horizontal/tabs:h-auto lg:hidden">
             <SummaryTrigger value="low" count={view.low.length} unit="品" label="定数以下" tone="text-status-low" />
             <SummaryTrigger value="ord" count={view.orderedCount} unit="件" label="発注済み" tone="text-status-req" />
             <SummaryTrigger value="exp" count={view.expiring.length} unit="件" label="期限間近" tone="text-status-warn" />
           </TabsList>
 
-          <TabsContent value="low" className="flex flex-col gap-3">
-            <SectionHead title="少ない物" note="まだ発注していない物です" />
+          <TabsContent
+            value="low"
+            forceMount
+            className={cn(PANEL, "lg:col-start-1 lg:row-span-2 lg:row-start-1")}
+          >
+            <SectionHead
+              title="少ない物"
+              note="まだ発注していない物です"
+              count={{ value: `${view.low.length}品`, tone: "text-status-low" }}
+            />
             {view.low.length ? (
               <TileGrid items={view.low} />
             ) : (
@@ -139,8 +168,11 @@ export function HomeScreen({ view }: { view: HomeView }) {
             )}
           </TabsContent>
 
-          <TabsContent value="ord" className="flex flex-col gap-3">
-            <SectionHead title="発注済み（未納品）" />
+          <TabsContent value="ord" forceMount className={cn(PANEL, "lg:col-start-2 lg:row-start-1")}>
+            <SectionHead
+              title="発注済み（未納品）"
+              count={{ value: `${view.orderedCount}件`, tone: "text-status-req" }}
+            />
             {view.ordered.length ? (
               view.ordered.map((g) => <OrderedGroupCard key={g.wholesalerId} group={g} />)
             ) : (
@@ -154,8 +186,12 @@ export function HomeScreen({ view }: { view: HomeView }) {
             )}
           </TabsContent>
 
-          <TabsContent value="exp" className="flex flex-col gap-3">
-            <SectionHead title={`使用期限が${view.expiryDays}日以内`} note="先に使う物です" />
+          <TabsContent value="exp" forceMount className={cn(PANEL, "lg:col-start-2 lg:row-start-2")}>
+            <SectionHead
+              title={`使用期限が${view.expiryDays}日以内`}
+              note="先に使う物です"
+              count={{ value: `${view.expiring.length}件`, tone: "text-status-warn" }}
+            />
             {view.expiring.length ? (
               <ExpiringList rows={view.expiring} />
             ) : (

@@ -3,10 +3,14 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 import { UserIcon } from "@hugeicons/core-free-icons"
 
+import { cn } from "cn"
+
 import { Button } from "@/components/ui/button"
+import { SidebarTrigger } from "@/components/ui/sidebar"
 import type { Role } from "@/lib/domain/types"
 
 import { notYet } from "./not-yet"
+import { PAGE_WIDTH } from "./page-width"
 
 export const ROLE_LABEL: Record<Role, string> = {
   staff: "現場看護師",
@@ -23,16 +27,22 @@ export function AppHeader({
   subtitle,
   userName,
   role,
+  withSidebar,
 }: {
   title: string
   subtitle?: string
   userName: string
   role: Role
+  /** 左のサイドバーがある人か。あれば、タブレット・PC で開け閉めのボタンを出す */
+  withSidebar: boolean
 }) {
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur supports-backdrop-filter:bg-background/80">
-      <div className="mx-auto flex min-h-16 w-full max-w-lg items-center justify-between gap-2 px-4 py-2">
-        <div className="flex min-w-0 flex-col">
+      <div className={cn(PAGE_WIDTH, "flex min-h-16 items-center gap-2 py-2")}>
+        {withSidebar ? (
+          <SidebarTrigger aria-label="サイドバーを開く・閉じる" className="-ml-2 hidden md:inline-flex" />
+        ) : null}
+        <div className="flex min-w-0 flex-1 flex-col">
           <h1 className="type-title truncate">{title}</h1>
           {subtitle ? <p className="type-caption truncate">{subtitle}</p> : null}
         </div>

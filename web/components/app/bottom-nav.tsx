@@ -3,29 +3,20 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { Home01Icon, MoreHorizontalCircle01Icon } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
 
-const ITEMS = [
-  { href: "/", label: "ホーム", icon: Home01Icon },
-  { href: "/more", label: "その他", icon: MoreHorizontalCircle01Icon },
-] as const
-
-/** いまの画面がどのタブの下にあるか（/more/stock は「その他」） */
-function isCurrent(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
-}
+import { isCurrentNav as isCurrent, NAV_ITEMS as ITEMS } from "./nav-items"
 
 /**
- * 画面下のタブ。在庫担当・管理者だけ（現場看護師はホーム1画面なので出さない）。
- * 指で押す物なので、PC でもタッチと同じ大きさ（高さ 56px）にする。
+ * 画面下のタブ。スマホ（768px 未満）だけ。それより広い画面は左のサイドバー（AppSidebar）。
+ * 在庫担当・管理者だけ（現場看護師はホーム1画面なので出さない）。高さ 56px。
  */
 export function BottomNav() {
   const pathname = usePathname()
   return (
     <nav
       aria-label="画面の切り替え"
-      className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-backdrop-filter:bg-background/80"
+      className="fixed inset-x-0 bottom-0 z-30 border-t md:hidden bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-backdrop-filter:bg-background/80"
     >
       <ul className="mx-auto grid h-14 w-full max-w-lg grid-cols-2">
         {ITEMS.map((item) => {
