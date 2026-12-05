@@ -281,56 +281,66 @@ export function HomeScreen({ now }: { now: string }) {
 
   return (
     // スマホ・タブレット：上から 検索欄・分類の札（スマホは虫眼鏡で出す）→ 要約タブ → 選んだ一覧（または探した結果）。
-    // PC（1024px〜）：左に止めたサイドバー（検索欄 → 要約 → 分類）、右の本文は1列で、選んだ一覧1つ（または探した結果）だけ。
+    // PC（1024px〜）：左に止めた細いサイドバー（要約 → 分類）、右の本文は1列で、上に検索欄、その下に選んだ一覧1つ（または探した結果）だけ。
+    // 検索欄の幅は本文（一覧）にそろえる
     // 探しているあいだは要約のどれも選ばない（value=""）。要約を押すと探すのをやめてその一覧へ
     <Tabs
       value={filtering ? "" : panel}
       onValueChange={showPanel}
-      className="gap-(--page-gap) lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:items-start"
+      className="gap-(--page-gap) lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start"
     >
-      <aside className="flex min-w-0 flex-col gap-(--page-gap) lg:sticky lg:top-20 lg:col-start-1 lg:row-start-1 lg:gap-6">
-        {/* 検索欄と分類の札。スマホはふだん隠し、帯の虫眼鏡ボタンで出す。タブレット・PC はいつも出す。
-            PC ではこの箱を解いて（contents）、検索欄・要約・分類の順に並べ替える */}
-        <div className={cn("flex min-w-0 flex-col gap-2 md:flex lg:contents", !searchOpen && "hidden")}>
-          <form id={HOME_SEARCH_ID} role="search" onSubmit={(e) => e.preventDefault()} className="lg:order-1">
-            <InputGroup size="lg">
-              <InputGroupAddon>
-                <HugeiconsIcon icon={Search01Icon} strokeWidth={2} />
-              </InputGroupAddon>
-              <InputGroupInput
-                type="search"
-                enterKeyHint="search"
-                placeholder="品名・メーカー・JANで探す"
-                aria-label="物品を探す"
-                ref={inputRef}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <InputGroupAddon align="inline-end">
-                {query ? (
-                  <InputGroupButton size="icon-xs" aria-label="検索の文字を消す" onClick={() => setQuery("")}>
-                    <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-                  </InputGroupButton>
-                ) : null}
-                {/* 物品のQRを読んで「使った」を登録する入口。検索欄の中にアイコンだけで小さく置く */}
-                <InputGroupButton size="icon-sm" aria-label="QRを読む" onClick={() => notYet("QRを読む")}>
-                  {/* 左の虫眼鏡（大きい検索欄で 18px）と同じ大きさ */}
-                  <HugeiconsIcon icon={QrCodeIcon} strokeWidth={2} className="size-4.5" />
-                </InputGroupButton>
-              </InputGroupAddon>
-            </InputGroup>
-          </form>
-          <div className="flex min-w-0 flex-col gap-2 lg:order-3">
-            <p className="type-caption hidden px-1 lg:block">分類で絞り込む</p>
-            <CategoryChips categories={view.categories} value={cats} onChange={setCats} />
-          </div>
+      {/* 検索欄。スマホはふだん隠し、帯の虫眼鏡ボタンで出す。タブレット・PC はいつも出す */}
+      <form
+        id={HOME_SEARCH_ID}
+        role="search"
+        onSubmit={(e) => e.preventDefault()}
+        className={cn(
+          // スマホ・タブレットでは、すぐ下の分類の札との間を 8px に（ほかのまとまりの間は --page-gap）
+          "md:block max-lg:-mb-[calc(var(--page-gap)-0.5rem)] lg:col-start-2 lg:row-start-1",
+          !searchOpen && "hidden"
+        )}
+      >
+        <InputGroup size="lg">
+          <InputGroupAddon>
+            <HugeiconsIcon icon={Search01Icon} strokeWidth={2} />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            enterKeyHint="search"
+            placeholder="品名・メーカー・JANで探す"
+            aria-label="物品を探す"
+            ref={inputRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <InputGroupAddon align="inline-end">
+            {query ? (
+              <InputGroupButton size="icon-xs" aria-label="検索の文字を消す" onClick={() => setQuery("")}>
+                <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+              </InputGroupButton>
+            ) : null}
+            {/* 物品のQRを読んで「使った」を登録する入口。検索欄の中にアイコンだけで小さく置く */}
+            <InputGroupButton size="icon-sm" aria-label="QRを読む" onClick={() => notYet("QRを読む")}>
+              {/* 左の虫眼鏡（大きい検索欄で 18px）と同じ大きさ */}
+              <HugeiconsIcon icon={QrCodeIcon} strokeWidth={2} className="size-4.5" />
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      </form>
+
+      {/* サイドバー（PC）。スマホ・タブレットでは、分類の札（検索欄と一緒に出し入れ）→ 要約タブ の順に並ぶだけ。
+          PC では2行ぶん（検索欄の行から）の高さを持ち、画面に止めておく。並びは 要約 → 分類 */}
+      <aside className="flex min-w-0 flex-col gap-(--page-gap) lg:sticky lg:top-20 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:gap-6">
+        <div className={cn("flex min-w-0 flex-col gap-2 md:flex lg:order-2", !searchOpen && "hidden")}>
+          <p className="type-caption hidden px-1 lg:block">分類で絞り込む</p>
+          <CategoryChips categories={view.categories} value={cats} onChange={setCats} />
         </div>
 
         {/* 要約タブ。スマホ・タブレットは横に3つ（探しているあいだは隠す）、PC はサイドバーの縦の一覧。
             タブの間を少し空け、載せたときの薄い面が隣の（選んでいる）タブにくっつかないようにする */}
         <TabsList
           className={cn(
-            "grid w-full grid-cols-3 gap-1 group-data-horizontal/tabs:h-auto lg:order-2 lg:flex lg:flex-col lg:items-stretch lg:bg-transparent lg:p-0",
+            "grid w-full grid-cols-3 gap-1 group-data-horizontal/tabs:h-auto lg:order-1 lg:flex lg:flex-col lg:items-stretch lg:bg-transparent lg:p-0",
             filtering && "max-lg:hidden"
           )}
         >
@@ -340,7 +350,7 @@ export function HomeScreen({ now }: { now: string }) {
         </TabsList>
       </aside>
 
-      <div className="flex min-w-0 flex-col gap-(--page-gap) lg:col-start-2 lg:row-start-1">
+      <div className="flex min-w-0 flex-col gap-(--page-gap) lg:col-start-2 lg:row-start-2">
         {filtering ? (
           <FilteredResults items={view.search} categories={view.categories} query={q} cats={cats} />
         ) : (
