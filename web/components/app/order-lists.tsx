@@ -78,7 +78,7 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
                   {/* shadcn の Button をそのまま（塗りの default＝緑）。押せる物と一目で分かるように */}
                   <Button size="lg" onClick={() => notYet("納品の登録")}>
                     <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
-                    納品を登録
+                    納品登録
                   </Button>
                 </ItemActions>
               </Item>
