@@ -329,8 +329,10 @@ export function HomeScreen({ now }: { now: string }) {
       </form>
 
       {/* サイドバー（PC）。スマホ・タブレットでは、分類の札（検索欄と一緒に出し入れ）→ 要約タブ の順に並ぶだけ。
-          PC では2行ぶん（検索欄の行から）の高さを持ち、画面に止めておく。並びは 要約 → 分類 */}
-      <aside className="flex min-w-0 flex-col gap-(--page-gap) lg:sticky lg:top-20 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:gap-6">
+          PC では2行ぶん（検索欄の行から）の高さを持ち、画面に止めておく。並びは 要約 → 分類。
+          止める位置は、上の帯（64px＋安全領域）＋本文の上の余白（8px）＝もともとの位置。
+          これより大きいと、スクロールしていなくても押し下げられて、右の検索欄と上の端がずれる */}
+      <aside className="flex min-w-0 flex-col gap-(--page-gap) lg:sticky lg:top-[calc(4.5rem+env(safe-area-inset-top))] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:gap-6">
         <div className={cn("flex min-w-0 flex-col gap-2 md:flex lg:order-2", !searchOpen && "hidden")}>
           <p className="type-caption hidden px-1 lg:block">分類で絞り込む</p>
           <CategoryChips categories={view.categories} value={cats} onChange={setCats} />
