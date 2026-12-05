@@ -27,7 +27,7 @@ import {
 import { ROLE_LABEL, type AppState, type Role } from "@/lib/domain/types"
 import { useStore } from "@/lib/store/store"
 
-import { AdminNote, RowCard } from "./admin-products"
+import { AdminNote, RowCard } from "@/components/app/list-rows"
 
 const saved = () => toast("保存しました")
 

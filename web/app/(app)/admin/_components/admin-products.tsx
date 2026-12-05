@@ -3,99 +3,26 @@
 // 管理 > 物品・使う物品・期限の対象・期限の一覧（物品を分類ごとに並べる4つの画面）
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { InformationCircleIcon, PencilEdit02Icon, PlusSignIcon } from "@hugeicons/core-free-icons"
+import { PencilEdit02Icon, PlusSignIcon } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
 import { toast } from "sonner"
 
 import { CHIP, CHIP_ROW } from "@/components/app/chip"
-import { ProductThumb } from "@/components/app/product-thumb"
+import { AdminNote, AdminProductRow, RowCard } from "@/components/app/list-rows"
 import { SectionHead } from "@/components/app/section-head"
 import { useSheets } from "@/components/app/sheets/sheets-context"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from "@/components/ui/item"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { toYmd } from "@/lib/domain/dates"
 import { patchProducts } from "@/lib/domain/master"
 import type { Product } from "@/lib/domain/types"
 import { useStore } from "@/lib/store/store"
 import { expiryListRows, groupByCategory } from "@/lib/view/admin"
-import type { ProductTile } from "@/lib/view/home"
 import { productTile } from "@/lib/view/product-image"
-
-/** 画面の上の説明（元のアプリの info-box） */
-export function AdminNote({ children }: { children: React.ReactNode }) {
-  return (
-    <Alert>
-      <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />
-      <AlertDescription>{children}</AlertDescription>
-    </Alert>
-  )
-}
-
-/** 物品の1行：写真・品名・説明・右端（バッジやボタン）。onClick があれば行ごと押せる */
-export function AdminProductRow({
-  product,
-  description,
-  end,
-  dim = false,
-  onClick,
-}: {
-  product: ProductTile
-  description: React.ReactNode
-  end?: React.ReactNode
-  /** 使わない物品は薄く */
-  dim?: boolean
-  onClick?: () => void
-}) {
-  const body = (
-    <>
-      <ItemMedia>
-        <ProductThumb product={product} variant="row" />
-      </ItemMedia>
-      <ItemContent className="min-w-0">
-        <ItemTitle className="max-w-full">
-          <span className="min-w-0 truncate">{product.name}</span>
-        </ItemTitle>
-        <ItemDescription>{description}</ItemDescription>
-      </ItemContent>
-      {end ? <ItemActions>{end}</ItemActions> : null}
-    </>
-  )
-  if (onClick)
-    return (
-      <Item size="sm" asChild className={cn(dim && "opacity-55")}>
-        <button type="button" onClick={onClick} className="w-full text-left">
-          {body}
-        </button>
-      </Item>
-    )
-  return (
-    <Item size="sm" className={cn(dim && "opacity-55")}>
-      {body}
-    </Item>
-  )
-}
-
-/** 物品の行を並べる面（行の間に線） */
-export function RowCard({ children }: { children: React.ReactNode[] }) {
-  return (
-    <Card size="sm" className="py-1">
-      <ItemGroup className="gap-0 has-data-[size=sm]:gap-0">
-        {children.map((c, i) => (
-          <React.Fragment key={i}>
-            {i > 0 ? <ItemSeparator className="my-1" /> : null}
-            {c}
-          </React.Fragment>
-        ))}
-      </ItemGroup>
-    </Card>
-  )
-}
 
 function NothingHere({ title }: { title: string }) {
   return (

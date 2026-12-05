@@ -29,7 +29,7 @@ import {
   type ParJudge,
 } from "@/lib/view/stats"
 
-import { AdminNote, AdminProductRow, RowCard } from "./admin-products"
+import { AdminNote, AdminProductRow, RowCard } from "@/components/app/list-rows"
 
 export type StatsKind = "money" | "items" | "par" | "wh"
 
