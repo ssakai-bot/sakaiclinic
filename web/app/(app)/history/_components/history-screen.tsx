@@ -201,13 +201,13 @@ function HistoryRow({ entry: e, onCancel }: { entry: HistoryEntry; onCancel: () 
         <ProductThumb product={e.product} variant="row" />
       </ItemMedia>
       <ItemContent className="min-w-0">
-        {/* 種類のバッジ → 品名（長いと省略）→ 数と単位（必ず見せる）。
+        {/* 種類のバッジ → 品名（長くても省略しない・折り返す）→ 数と単位（必ず見せる）。
             数は詳細の「最近の出入り」と同じく、増える＝緑・減る＝琥珀、取り消した記録と発注は色なし */}
-        <ItemTitle className={cn("max-w-full", e.cancelled && "line-through")}>
+        <ItemTitle className={cn("line-clamp-none max-w-full items-start", e.cancelled && "line-through")}>
           <Badge variant={KIND_BADGE[e.kind]} className="shrink-0">
             {e.kind}
           </Badge>
-          <span className="min-w-0 truncate">{e.product.name}</span>
+          <span className="min-w-0 wrap-anywhere">{e.product.name}</span>
           <span className="shrink-0">
             <span
               className={cn(
@@ -221,7 +221,8 @@ function HistoryRow({ entry: e, onCancel }: { entry: HistoryEntry; onCancel: () 
             {e.unit}
           </span>
         </ItemTitle>
-        <ItemDescription>
+        {/* 期限・取り消した元の操作・メモも省略しない */}
+        <ItemDescription className="line-clamp-none">
           <Meta icon={Calendar03Icon}>{e.at}</Meta>
           {e.user ? (
             <>
