@@ -43,17 +43,31 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
 
   return (
     <>
-      {/* 写真・在庫（品名はシートの題に出す）。横は在庫の数だけなので、写真の縦の真ん中にそろえる */}
+      {/* 写真・在庫・定数（品名はシートの題に出す）。写真の縦の真ん中にそろえる。
+          定数は在庫と見比べる数なので、下の情報の表ではなく在庫のすぐ下に置く */}
       <div className="flex items-center gap-4">
         <div className="w-28 shrink-0">
           <ProductThumb product={d.product} variant="tile" />
         </div>
-        <p className={cn("min-w-0", STATE_TEXT[d.state])}>
-          <span className="type-figure">{d.stock}</span>
-          <span className="type-label">{d.unit}</span>
-          {/* 色だけでは伝わらない人のために、状態の名前を読み上げには残す */}
-          <span className="sr-only">（{d.stateLabel}）</span>
-        </p>
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className={STATE_TEXT[d.state]}>
+            <span className="type-figure">{d.stock}</span>
+            <span className="type-label">{d.unit}</span>
+            {/* 色だけでは伝わらない人のために、状態の名前を読み上げには残す */}
+            <span className="sr-only">（{d.stateLabel}）</span>
+          </p>
+          <p className="type-body text-muted-foreground">
+            定数{" "}
+            {d.par == null ? (
+              "未設定"
+            ) : (
+              <>
+                <span className="type-num text-foreground">{d.par}</span>
+                <span className="text-foreground">{d.unit}</span>
+              </>
+            )}
+          </p>
+        </div>
       </div>
 
       {/* 操作。色で取り違えを防ぐ：発注＝青、使った＝琥珀（減る）、入荷＝緑（増える）。現場看護師は入荷なし */}
@@ -95,16 +109,6 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
             )}
           </Row>
         ) : null}
-        <Row label="定数">
-          {d.par == null ? (
-            "未設定"
-          ) : (
-            <>
-              <span className="type-num">{d.par}</span>
-              {d.unit}
-            </>
-          )}
-        </Row>
         {/* メーカー・JAN・物品ID などは、在庫担当・管理者にはいつも出す（開閉のボタンは置かない） */}
         {isNurse ? null : (
           <>
