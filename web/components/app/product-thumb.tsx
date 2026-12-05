@@ -1,5 +1,6 @@
 import Image from "next/image"
 import { HugeiconsIcon } from "@hugeicons/react"
+import { Alert02Icon } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
 
 import { Badge } from "@/components/ui/badge"
@@ -92,7 +93,9 @@ export function ProductThumb({
         </div>
       )}
       {withBadge ? (
-        <Badge variant="low" className="absolute right-1 bottom-1">
+        // 注意の「!」（ほかの注意書きと同じ Alert02Icon）。バッジ既定の 10px では読めないので 12px
+        <Badge variant="low" className="absolute right-1 bottom-1 [&>svg]:size-3!">
+          <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} data-icon="inline-start" aria-hidden="true" />
           少ない
         </Badge>
       ) : null}
