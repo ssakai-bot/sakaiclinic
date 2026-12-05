@@ -12,6 +12,7 @@ import {
   recordExpiryOps,
   recordReceive,
   recordUse,
+  toggleFavorite,
   type ActionContext,
   type ExpiryOp,
 } from "@/lib/domain/actions"
@@ -34,6 +35,8 @@ interface Store {
   addReceive: (r: { pid: string; n: number; exp: string | null; orderId: string | null }) => string
   /** 使用期限の登録（棚卸し調整として記録）。戻り値は取り消しに使う操作の番号 */
   addExpiryEdit: (pid: string, ops: ExpiryOp[]) => string
+  /** お気に入りに入れる・外す */
+  toggleFav: (pid: string) => void
   /** 使う人を切り替える（試作用。本番ではログインした人） */
   setUser: (userId: string) => void
   /** 例のデータに戻す（この画面で登録した内容を消す。使っている人はそのまま） */
@@ -117,6 +120,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [context]
   )
 
+  const toggleFav = React.useCallback((pid: string) => setState((s) => toggleFavorite(s, pid)), [])
+
   const setUser = React.useCallback((id: string) => {
     userRef.current = id
     setUserId(id)
@@ -139,10 +144,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       cancelOrder: cancelOrderById,
       addReceive,
       addExpiryEdit,
+      toggleFav,
       setUser,
       reset,
     }),
-    [state, me, addUse, cancel, addOrder, cancelOrderById, addReceive, addExpiryEdit, setUser, reset]
+    [state, me, addUse, cancel, addOrder, cancelOrderById, addReceive, addExpiryEdit, toggleFav, setUser, reset]
   )
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

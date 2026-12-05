@@ -42,6 +42,8 @@ export interface HistoryRow {
 
 export interface ProductDetail {
   product: ProductTile
+  /** お気に入りに入っているか */
+  fav: boolean
   unit: string
   stock: number
   state: StockStateKey
@@ -143,6 +145,7 @@ export function buildProductDetail(s: AppState, pid: string, now: Date, role: Ro
       cat: p.cat,
       low: state === "low",
     },
+    fav: !!p.fav,
     unit: p.unit,
     stock,
     state,

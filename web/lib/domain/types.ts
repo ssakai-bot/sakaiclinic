@@ -56,6 +56,8 @@ export interface Product {
   note: string
   /** 写真のパス（"img/P-001.jpg"）。ないときは空文字 */
   img: string
+  /** お気に入り（ホームの「お気に入り」で絞り込める）。元のデータには無いことがある */
+  fav?: boolean
 }
 
 /** 同じ物品・同じ使用期限の在庫のまとまり */

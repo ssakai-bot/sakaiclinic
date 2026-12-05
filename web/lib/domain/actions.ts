@@ -12,6 +12,11 @@ export interface ActionContext {
   newId: (prefix: string) => string
 }
 
+/** お気に入りに入れる・外す（在庫は動かさないので、記録や取り消しは無い） */
+export function toggleFavorite(s: AppState, pid: string): AppState {
+  return { ...s, products: s.products.map((p) => (p.id === pid ? { ...p, fav: !p.fav } : p)) }
+}
+
 /** 使用期限の近い順（期限なしは最後） */
 export function byExpiry(a: Lot, b: Lot): number {
   return Number(a.exp === null) - Number(b.exp === null) || (a.exp ?? "").localeCompare(b.exp ?? "")

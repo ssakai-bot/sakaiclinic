@@ -5,13 +5,17 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import {
   Cancel01Icon,
   CheckmarkCircle02Icon,
+  DashboardSquare01Icon,
   DeliveryTruck01Icon,
+  FilterIcon,
   PackageReceiveIcon,
   QrCodeIcon,
   Search01Icon,
+  StarIcon,
 } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
 
+import { categoryIcon } from "@/components/app/category-icon"
 import { notYet } from "@/components/app/not-yet"
 import {
   DeliveredList,
@@ -34,9 +38,10 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useSheets } from "@/components/app/sheets/sheets-context"
 import { useStore } from "@/lib/store/store"
-import { buildHomeView, type ProductTile } from "@/lib/view/home"
+import { buildHomeView, type CategoryChip, type ProductTile, type SearchItem } from "@/lib/view/home"
 
 import { HOME_SEARCH_ID, useHomeSearch } from "./home-search"
 
@@ -154,6 +159,113 @@ function SummaryTrigger({
   )
 }
 
+/**
+ * 検索欄の下の分類の札（元のアプリの「すべて・お気に入り・分類」）。いくつでも選べる。
+ * 「すべて」は使っている物品を全部出す札なので、選ぶとほかの札を外し、ほかを選ぶと「すべて」を外す。
+ * スマホは横に流して1行、タブレット・PC は折り返して全部見せる
+ */
+function CategoryChips({
+  categories,
+  value,
+  onChange,
+}: {
+  categories: CategoryChip[]
+  value: string[]
+  onChange: (v: string[]) => void
+}) {
+  const chips = [
+    { id: "all", name: "すべて", icon: DashboardSquare01Icon },
+    { id: "fav", name: "お気に入り", icon: StarIcon },
+    ...categories.map((c) => ({ ...c, icon: categoryIcon(c.id) })),
+  ]
+  return (
+    <ToggleGroup
+      type="multiple"
+      variant="outline"
+      aria-label="分類で絞り込み"
+      value={value}
+      onValueChange={(next) => {
+        const added = next.find((k) => !value.includes(k))
+        onChange(added === "all" ? ["all"] : next.filter((k) => k !== "all"))
+      }}
+      // 横に流すとき、端の札がページの余白で切れて見えるよう、左右にはみ出させる
+      className="-mx-(--page-gap) w-auto flex-nowrap overflow-x-auto px-(--page-gap) py-0.5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0"
+    >
+      {chips.map((c) => (
+        <ToggleGroupItem
+          key={c.id}
+          value={c.id}
+          aria-label={c.name}
+          className="h-8 rounded-full bg-card px-3 text-sm data-[state=on]:border-primary/40 data-[state=on]:bg-primary/10 data-[state=on]:font-bold data-[state=on]:text-primary"
+        >
+          <HugeiconsIcon icon={c.icon} strokeWidth={2} data-icon="inline-start" className={cn(c.id === "fav" && "group-data-[state=on]/toggle:fill-current")} />
+          {c.name}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  )
+}
+
+/**
+ * 検索の文字・分類の札で探した結果。少ない物を先に。
+ * 文字を入れていないで「すべて」か札を2つ以上選んだときは、「少ない物」と分類ごとの見出しで分ける（元のアプリと同じ）
+ */
+function FilteredResults({
+  items,
+  categories,
+  query,
+  cats,
+}: {
+  items: SearchItem[]
+  categories: CategoryChip[]
+  query: string
+  cats: string[]
+}) {
+  const results = React.useMemo(() => {
+    const all = cats.length === 0 || cats.includes("all")
+    return items
+      .filter((p) => all || cats.some((k) => (k === "fav" ? p.fav : p.cat === k)))
+      .filter((p) => !query || p.haystack.includes(query))
+      .sort((a, b) => Number(b.low) - Number(a.low))
+  }, [items, query, cats])
+
+  const chipName = (k: string) =>
+    k === "all" ? "すべての物品" : k === "fav" ? "お気に入り" : (categories.find((c) => c.id === k)?.name ?? "")
+  const title = query ? "探した結果" : cats.length === 1 ? chipName(cats[0]) : "絞り込みの結果"
+  const grouped = !query && (cats.includes("all") || cats.length > 1)
+  const groups = grouped
+    ? [
+        { key: "low", name: "少ない物", rows: results.filter((p) => p.low) },
+        ...categories.map((c) => ({ key: c.id, name: c.name, rows: results.filter((p) => !p.low && p.cat === c.id) })),
+      ].filter((g) => g.rows.length)
+    : []
+  const onlyFav = !query && cats.length === 1 && cats[0] === "fav"
+
+  return (
+    <section className="flex flex-col gap-3" aria-live="polite">
+      <SectionHead title={title} note={`${results.length}品`} />
+      {!results.length ? (
+        query ? (
+          <EmptyState icon={Search01Icon} title="見つかりませんでした" description="品名の一部（例：「シリンジ」）で探してみてください" />
+        ) : onlyFav ? (
+          <EmptyState icon={StarIcon} title="お気に入りはまだありません" description="物品の詳細の ★ から入れられます" />
+        ) : (
+          <EmptyState icon={FilterIcon} title="該当する物はありません" />
+        )
+      ) : grouped ? (
+        groups.map((g) => (
+          <div key={g.key} className="flex flex-col gap-2">
+            <h3 className={cn("type-body px-1 text-muted-foreground", g.key === "low" && "text-status-low")}>{g.name}</h3>
+            <TileGrid items={g.rows} showLow wide />
+          </div>
+        ))
+      ) : (
+        <TileGrid items={results} showLow wide />
+      )}
+    </section>
+  )
+}
+
 /** now：ページを開いた時刻（ISO）。「今日」「あと○日」の基準 */
 export function HomeScreen({ now }: { now: string }) {
   const { state, me } = useStore()
@@ -161,19 +273,11 @@ export function HomeScreen({ now }: { now: string }) {
   // 使った・発注などでデータが変わるたびに作り直す
   const view = React.useMemo(() => buildHomeView(state, new Date(now)), [state, now])
   const [panel, setPanel] = React.useState<Panel>("low")
-  const { open: searchOpen, query, setQuery, inputRef } = useHomeSearch()
+  const { open: searchOpen, query, setQuery, cats, setCats, inputRef } = useHomeSearch()
 
+  // 検索の文字を入れるか分類の札を選んだら、少ない物だけでなく、使っている物品すべてから探す
   const q = query.trim().toLowerCase()
-  // 検索の文字を入れたら、少ない物だけでなく、使っている物品すべてから探す。少ない物を先に
-  const results = React.useMemo(
-    () =>
-      q
-        ? view.search
-            .filter((p) => p.haystack.includes(q))
-            .sort((a, b) => Number(b.low) - Number(a.low))
-        : [],
-    [q, view.search]
-  )
+  const filtering = q !== "" || cats.length > 0
 
   return (
     <>
@@ -185,55 +289,47 @@ export function HomeScreen({ now }: { now: string }) {
         onSubmit={(e) => e.preventDefault()}
         className={cn("md:block lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-(--page-gap)", !searchOpen && "hidden")}
       >
-        <InputGroup size="lg">
-          <InputGroupAddon>
-            <HugeiconsIcon icon={Search01Icon} strokeWidth={2} />
-          </InputGroupAddon>
-          <InputGroupInput
-            type="search"
-            enterKeyHint="search"
-            placeholder="品名・メーカー・JANで探す"
-            aria-label="物品を探す"
-            ref={inputRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <InputGroupAddon align="inline-end">
-            {query ? (
+        <div className="flex min-w-0 flex-col gap-2">
+          <InputGroup size="lg">
+            <InputGroupAddon>
+              <HugeiconsIcon icon={Search01Icon} strokeWidth={2} />
+            </InputGroupAddon>
+            <InputGroupInput
+              type="search"
+              enterKeyHint="search"
+              placeholder="品名・メーカー・JANで探す"
+              aria-label="物品を探す"
+              ref={inputRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <InputGroupAddon align="inline-end">
+              {query ? (
+                <InputGroupButton
+                  size="icon-xs"
+                  aria-label="検索の文字を消す"
+                  onClick={() => setQuery("")}
+                >
+                  <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+                </InputGroupButton>
+              ) : null}
+              {/* 物品のQRを読んで「使った」を登録する入口。検索欄の中にアイコンだけで小さく置く */}
               <InputGroupButton
-                size="icon-xs"
-                aria-label="検索の文字を消す"
-                onClick={() => setQuery("")}
+                size="icon-sm"
+                aria-label="QRを読む"
+                onClick={() => notYet("QRを読む")}
               >
-                <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+                {/* 左の虫眼鏡（大きい検索欄で 18px）と同じ大きさ */}
+                <HugeiconsIcon icon={QrCodeIcon} strokeWidth={2} className="size-4.5" />
               </InputGroupButton>
-            ) : null}
-            {/* 物品のQRを読んで「使った」を登録する入口。検索欄の中にアイコンだけで小さく置く */}
-            <InputGroupButton
-              size="icon-sm"
-              aria-label="QRを読む"
-              onClick={() => notYet("QRを読む")}
-            >
-              {/* 左の虫眼鏡（大きい検索欄で 18px）と同じ大きさ */}
-              <HugeiconsIcon icon={QrCodeIcon} strokeWidth={2} className="size-4.5" />
-            </InputGroupButton>
-          </InputGroupAddon>
-        </InputGroup>
+            </InputGroupAddon>
+          </InputGroup>
+          <CategoryChips categories={view.categories} value={cats} onChange={setCats} />
+        </div>
       </form>
 
-      {q ? (
-        <section className="flex flex-col gap-3" aria-live="polite">
-          <SectionHead title="探した結果" note={`${results.length}品`} />
-          {results.length ? (
-            <TileGrid items={results} showLow wide />
-          ) : (
-            <EmptyState
-              icon={Search01Icon}
-              title="見つかりませんでした"
-              description="品名の一部（例：「シリンジ」）で探してみてください"
-            />
-          )}
-        </section>
+      {filtering ? (
+        <FilteredResults items={view.search} categories={view.categories} query={q} cats={cats} />
       ) : (
         // スマホ・タブレット：上の要約タブで3つを切り替える。
         // PC（1024px〜）：タブを消して3つを同時に出す。上の行は左に「定数以下」、右に「発注済み」（3:2）、

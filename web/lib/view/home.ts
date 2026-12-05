@@ -83,6 +83,13 @@ export interface ExpiringRow {
 /** 検索で絞り込むための1品（文字はすべて小文字にしてつないである） */
 export interface SearchItem extends ProductTile {
   haystack: string
+  fav: boolean
+}
+
+/** ホームの絞り込みの分類（使っている物品がある分類だけ、並び順どおり） */
+export interface CategoryChip {
+  id: string
+  name: string
 }
 
 export interface HomeView {
@@ -95,7 +102,9 @@ export interface HomeView {
   delivered: DeliveredRow[]
   recentDays: number
   expiring: ExpiringRow[]
+  /** 使っている物品すべて（分類の並び順・物品ID順） */
   search: SearchItem[]
+  categories: CategoryChip[]
 }
 
 /** 看護師にも見せる、納品済みの期間（日） */
@@ -168,6 +177,10 @@ export function buildHomeView(s: AppState, now: Date): HomeView {
     delivered,
     recentDays: RECENT_DAYS,
     expiring,
-    search: active.map((p) => ({ ...tile(p), haystack: [p.name, p.maker, p.spec, p.id, p.jan].join(" ").toLowerCase() })),
+    search: active.map((p) => ({ ...tile(p), fav: !!p.fav, haystack: [p.name, p.maker, p.spec, p.id, p.jan].join(" ").toLowerCase() })),
+    categories: [...s.categories]
+      .sort((a, b) => a.sort - b.sort)
+      .filter((c) => active.some((p) => p.cat === c.id))
+      .map((c) => ({ id: c.id, name: c.name })),
   }
 }

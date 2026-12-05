@@ -11,11 +11,14 @@ import {
   PackageMinusIcon,
   PackageReceiveIcon,
   ShoppingCart01Icon,
+  StarIcon,
 } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
+import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Toggle } from "@/components/ui/toggle"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from "@/components/ui/item"
 import { useStore } from "@/lib/store/store"
 import { buildProductDetail, type ProductDetail } from "@/lib/view/product"
@@ -31,7 +34,7 @@ const yen = new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" 
 const STATE_TEXT = { low: "text-status-low", ok: "text-status-ok", req: "text-status-req", none: "" } as const
 
 export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }) {
-  const { state, me } = useStore()
+  const { state, me, toggleFav } = useStore()
   const { openUse, openOrder, openReceive, openExpiry } = useSheets()
   // 「あと○日」は開いた時点の日付で数える
   const d = React.useMemo(() => buildProductDetail(state, pid, new Date(openedAt), me.role), [state, pid, openedAt, me.role])
@@ -69,6 +72,22 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
             )}
           </p>
         </div>
+        {/* お気に入り（ホームの「お気に入り」で絞り込める）。入っているときは琥珀色の★を塗る */}
+        <Toggle
+          pressed={d.fav}
+          onPressedChange={(on) => {
+            toggleFav(pid)
+            toast(on ? "お気に入りに入れました" : "お気に入りから外しました")
+          }}
+          aria-label={d.fav ? "お気に入りから外す" : "お気に入りに入れる"}
+          className="ml-auto size-11 shrink-0 self-start rounded-full bg-muted text-muted-foreground data-[state=on]:bg-status-warn/15 data-[state=on]:text-status-warn"
+        >
+          <HugeiconsIcon
+            icon={StarIcon}
+            strokeWidth={2}
+            className="size-5.5 group-data-[state=on]/toggle:fill-current"
+          />
+        </Toggle>
       </div>
 
       {/* 操作。色で取り違えを防ぐ：発注＝青、使った＝琥珀（減る）、入荷＝緑（増える）。現場看護師は入荷なし */}
