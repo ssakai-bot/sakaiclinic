@@ -4,7 +4,7 @@ import { daysBetween, expiryLabel, monthDayJa, toYmd } from "@/lib/domain/dates"
 import { isOpen, stockState, STOCK_STATE_LABEL, totals, type StockStateKey } from "@/lib/domain/stock"
 import type { AppState, MoveType, Role } from "@/lib/domain/types"
 
-import { wholesalerTone, type ProductTile, type Tone } from "./home"
+import { expiryBadge, wholesalerTone, type ProductTile, type Tone } from "./home"
 
 export interface LotRow {
   lotId: string
@@ -12,6 +12,8 @@ export interface LotRow {
   expiry: string
   /** 負なら期限切れ。期限なしは null */
   daysLeft: number | null
+  /** 残り日数のバッジの色（expiryBadge） */
+  badge: "low" | "warn" | "outline"
   qty: number
 }
 
@@ -89,6 +91,7 @@ export function buildProductDetail(s: AppState, pid: string, now: Date, role: Ro
       lotId: l.id,
       expiry: expiryLabel(l.exp),
       daysLeft: l.exp ? daysBetween(today, l.exp) : null,
+      badge: l.exp ? expiryBadge(daysBetween(today, l.exp), s.settings.expiryDays) : "outline",
       qty: byLot.get(l.id) ?? 0,
     }))
 

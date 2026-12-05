@@ -35,6 +35,15 @@ export function wholesalerTone(s: Pick<AppState, "wholesalers">, wid: string): T
 }
 
 /** 卸業者ごとのまとまり */
+/**
+ * 使用期限の残り日数 → バッジの色。7日以内・期限切れは赤（low）、ホームの「期限間近」の範囲（設定の日数）は琥珀（warn）、
+ * それより先は色を付けない（outline）。先の期限まで琥珀にすると、どれも「注意」に見えて本当に近い物が埋もれる
+ */
+export function expiryBadge(daysLeft: number, expiryDays: number): "low" | "warn" | "outline" {
+  if (daysLeft <= 7) return "low"
+  return daysLeft <= expiryDays ? "warn" : "outline"
+}
+
 export interface OrderedGroup {
   wholesalerId: string
   name: string

@@ -18,7 +18,7 @@ import { cn } from "cn"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from "@/components/ui/item"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from "@/components/ui/item"
 import { useStore } from "@/lib/store/store"
 import { buildProductDetail, type ProductDetail } from "@/lib/view/product"
 
@@ -146,7 +146,7 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
                       <ItemTitle className="max-w-full">
                         <span className="type-num">{l.expiry}</span>
                         {l.daysLeft != null ? (
-                          <Badge variant={l.daysLeft <= 7 ? "low" : "warn"} className="shrink-0">
+                          <Badge variant={l.badge} className="shrink-0">
                             {l.daysLeft < 0 ? "期限切れ" : l.daysLeft === 0 ? "今日まで" : `あと${l.daysLeft}日`}
                           </Badge>
                         ) : null}
@@ -200,6 +200,13 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
                       </span>
                     </ItemDescription>
                   </ItemContent>
+                  {/* 届いたらここからも登録できる（ホームの発注済みカードの「納品登録」と同じ。‹ で詳細に戻る） */}
+                  <ItemActions>
+                    <Button onClick={() => openReceive({ orderId: o.orderId }, "detail")}>
+                      <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
+                      納品登録
+                    </Button>
+                  </ItemActions>
                 </Item>
               </React.Fragment>
             ))}
