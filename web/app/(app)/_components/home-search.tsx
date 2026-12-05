@@ -3,7 +3,7 @@
 import * as React from "react"
 import { flushSync } from "react-dom"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { QrCode01Icon, Search01Icon } from "@hugeicons/core-free-icons"
+import { QrCodeIcon, Search01Icon } from "@hugeicons/core-free-icons"
 
 import { notYet } from "@/components/app/not-yet"
 import { Button } from "@/components/ui/button"
@@ -96,7 +96,7 @@ export function HomeQrButton() {
       aria-label="QRを読む"
       onClick={() => notYet("QRを読む")}
     >
-      <HugeiconsIcon icon={QrCode01Icon} strokeWidth={2} className="size-6" />
+      <HugeiconsIcon icon={QrCodeIcon} strokeWidth={2} className="size-6" />
     </Button>
   )
 }

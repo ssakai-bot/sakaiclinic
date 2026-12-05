@@ -5,7 +5,7 @@ import {
   ArrowRight01Icon,
   Clock01Icon,
   Download04Icon,
-  QrCode01Icon,
+  QrCodeIcon,
   RefreshIcon,
   Settings01Icon,
   TaskDone01Icon,
@@ -57,7 +57,7 @@ const MENU: {
     key: "qr",
     title: "QRラベルの印刷",
     description: "物品ごとのQR（スマホで読むと「使った」を登録）を印刷します",
-    icon: QrCode01Icon,
+    icon: QrCodeIcon,
     who: "stock",
   },
   {
