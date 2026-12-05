@@ -2,12 +2,10 @@
 
 // 物品の詳細（元のアプリの shDetail と同じ中身）。
 // 題：品名。上：写真・在庫・状態 → 操作（発注・使った・入荷） → 基本の情報 → 期限ごとの数 → 発注中。
-// 「くわしく見る」で、メーカー・JAN・物品ID・最近の出入りを出す（現場看護師には出さない）
+// メーカー・JAN・物品ID・最近の出入りは開閉せずいつも出す（現場看護師には出さない）
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
-  ArrowDown01Icon,
-  ArrowUp01Icon,
   Building03Icon,
   Calendar03Icon,
   MinusSignIcon,
@@ -35,7 +33,6 @@ const STATE_TEXT = { low: "text-status-low", ok: "text-status-ok", req: "text-st
 export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }) {
   const { state, me } = useStore()
   const { openUse, openOrder, openReceive, openExpiry } = useSheets()
-  const [more, setMore] = React.useState(false)
   // 「あと○日」は開いた時点の日付で数える
   const d = React.useMemo(() => buildProductDetail(state, pid, new Date(openedAt), me.role), [state, pid, openedAt, me.role])
 
@@ -109,7 +106,8 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
             </>
           )}
         </Row>
-        {more ? (
+        {/* メーカー・JAN・物品ID などは、在庫担当・管理者にはいつも出す（開閉のボタンは置かない） */}
+        {isNurse ? null : (
           <>
             <Row label="メーカー">{d.maker || "未登録"}</Row>
             <Row label="JANコード">{d.jan ? <span className="type-num">{d.jan}</span> : "未登録"}</Row>
@@ -127,7 +125,7 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
               <span className="type-num">{d.product.id}</span>
             </Row>
           </>
-        ) : null}
+        )}
       </dl>
 
       {d.track ? (
@@ -210,14 +208,7 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
         </Section>
       ) : null}
 
-      {more && !isNurse ? <HistorySection d={d} /> : null}
-
-      {isNurse ? null : (
-        <Button variant="ghost" className="self-center" aria-expanded={more} onClick={() => setMore((v) => !v)}>
-          {more ? "閉じる" : "くわしく見る"}
-          <HugeiconsIcon icon={more ? ArrowUp01Icon : ArrowDown01Icon} strokeWidth={2} data-icon="inline-end" />
-        </Button>
-      )}
+      {isNurse ? null : <HistorySection d={d} />}
 
       {me.role === "admin" ? (
         <Button variant="outline" onClick={() => notYet("物品の編集")}>
