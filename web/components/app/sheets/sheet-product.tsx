@@ -1,5 +1,6 @@
-// 作業のシート（使った・発注・納品）の一番上に置く、どの物品の話かの見出し。
-// 写真（64px）・品名・いまの在庫。after を渡すと「いまの在庫 → 登録したあとの在庫」を見せる
+// 作業のシート（使った・発注・納品・使用期限）の一番上に置く、写真といまの在庫。
+// 品名はシートの題に出すので、ここには出さない（写真の alt も空。題で読み上げる）。
+// 写真（64px）・いまの在庫。after を渡すと「いまの在庫 → 登録したあとの在庫」を見せる
 import { cn } from "cn"
 
 import type { ProductTile } from "@/lib/view/home"
@@ -22,7 +23,6 @@ export function SheetProduct({
     <div className="flex items-center gap-3">
       <ProductThumb product={product} variant="row" />
       <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="type-body line-clamp-2 font-bold">{product.name}</p>
         <p className="type-body flex items-baseline gap-1.5 text-muted-foreground">
           <span>
             いま <span className="type-num font-bold text-foreground">{stock}</span>

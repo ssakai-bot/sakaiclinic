@@ -41,24 +41,30 @@ type Entry = { openedAt: number } & (
   | { kind: "orderList"; wid: string }
 )
 
-/** productName：物品の詳細の題は「物品の詳細」ではなく品名そのもの（中身の写真の横に品名を重ねて出さない） */
-function titleOf(e: Entry, productName: (pid: string) => string | undefined): string {
+/**
+ * シートの題。1つの物品についてのシート（詳細・使った・発注・納品／入荷・使用期限）は、
+ * 「使用の登録」などの作業名ではなく品名そのものを題にする（中身の上に品名を重ねて出さない。
+ * 何の作業かは、中身の一番下の色付きのボタンで分かる）。品名が見つからないときだけ作業名
+ */
+function titleOf(e: Entry, productName: (pid: string) => string | undefined, orderPid: (orderId: string) => string | undefined): string {
   switch (e.kind) {
     case "detail":
       return productName(e.pid) ?? "物品の詳細"
     case "use":
-      return "使用の登録"
+      return productName(e.pid) ?? "使用の登録"
     case "order":
-      return "発注"
-    case "receive":
+      return productName(e.pid) ?? "発注"
+    case "receive": {
+      const pid = "orderId" in e.target ? orderPid(e.target.orderId) : e.target.pid
       // 発注から届いた物は「納品」、発注によらない物（サンプルなど）は「入荷」
-      return "orderId" in e.target ? "納品の登録" : "入荷の登録"
+      return (pid && productName(pid)) ?? ("orderId" in e.target ? "納品の登録" : "入荷の登録")
+    }
     case "pick":
       return "物品を選ぶ"
     case "orderList":
       return "発注リスト"
     case "expiry":
-      return "使用期限の登録"
+      return productName(e.pid) ?? "使用期限の登録"
     case "users":
       return "使う人の切り替え"
   }
@@ -99,13 +105,14 @@ export function SheetsProvider({ children }: { children: React.ReactNode }) {
   const top = stack.at(-1)
   const { state } = useStore()
   const productName = (pid: string) => state.products.find((p) => p.id === pid)?.name
+  const orderPid = (orderId: string) => state.orders.find((o) => o.id === orderId)?.pid
 
   return (
     <SheetsContext.Provider value={sheets}>
       {children}
       <Sheet open={open} onOpenChange={setOpen}>
         {top ? (
-          <SheetFrame title={titleOf(top, productName)} onBack={stack.length > 1 ? back : undefined}>
+          <SheetFrame title={titleOf(top, productName, orderPid)} onBack={stack.length > 1 ? back : undefined}>
             <SheetBody key={top.openedAt} entry={top} />
           </SheetFrame>
         ) : null}
