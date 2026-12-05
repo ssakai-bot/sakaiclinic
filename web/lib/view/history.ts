@@ -5,6 +5,7 @@ import type { AppState, Move, Role } from "@/lib/domain/types"
 
 import type { ProductTile } from "./home"
 import { personName, visibleNote } from "./user-name"
+import { productImageSrc } from "./product-image"
 
 /** 行の種類（画面の札と同じ言葉。元のデータの名前は MoveType） */
 export type HistoryKind = "使った" | "入荷" | "棚卸し" | "取り消し" | "発注依頼" | "発注" | "発注取り消し"
@@ -59,7 +60,7 @@ export function buildHistory(s: AppState, me: { id: string; role: Role }): Histo
   const whName = (id: string) => s.wholesalers.find((w) => w.id === id)?.name ?? "未設定"
   const tile = (pid: string): ProductTile | null => {
     const p = productOf.get(pid)
-    return p ? { id: p.id, name: p.name, img: p.img ? `/${p.img}` : null, cat: p.cat, low: false } : null
+    return p ? { id: p.id, name: p.name, img: productImageSrc(p.img), cat: p.cat, low: false } : null
   }
   const join = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(" ・ ")
 

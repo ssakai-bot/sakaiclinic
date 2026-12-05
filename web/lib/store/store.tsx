@@ -1,8 +1,8 @@
 "use client"
 
-// 画面のメモリに置いた在庫のデータ（デザインの段階の仮の置き場所）。
-// 例のデータ（demoState）から始まり、「使った」などの操作で中身が変わる。読み込み直すと例のデータに戻る。
-// のちに localStorage → Supabase に置き換えるときは、このファイルの中だけを変える（画面は useStore を使うだけ）
+// 在庫のデータの置き場所。例のデータ（demoState）から始まり、「使った」などの操作で中身が変わる。
+// 中身はこの端末のブラウザ（localStorage）に保存し、読み込み直しても残る（元のアプリと同じ。ほかの人とは共有しない）。
+// 「例のデータに戻す」で最初の状態に戻る。のちに Supabase に置き換えるときは、このファイルの中だけを変える（画面は useStore を使うだけ）
 import * as React from "react"
 
 import {
@@ -13,9 +13,12 @@ import {
   recordReceive,
   recordUse,
   toggleFavorite,
+  recordStocktake,
   type ActionContext,
   type ExpiryOp,
+  type StocktakeChange,
 } from "@/lib/domain/actions"
+import { saveProduct as saveProductTo, type ProductFields } from "@/lib/domain/master"
 import type { AppState, User } from "@/lib/domain/types"
 import { demoCurrentUserId, demoState } from "@/lib/demo/state"
 
@@ -41,6 +44,36 @@ interface Store {
   setUser: (userId: string) => void
   /** 例のデータに戻す（この画面で登録した内容を消す。使っている人はそのまま） */
   reset: () => void
+  /** 棚卸しを確定する（ずれを「棚卸し調整」として物品ごとに記録）。戻り値は記録した物品の数 */
+  addStocktake: (changes: StocktakeChange[]) => number
+  /** 物品を保存する（id が null なら追加）。戻り値は物品の ID */
+  saveProduct: (r: { id: string | null; newId: string; fields: ProductFields; photo: string | null }) => string
+  /**
+   * マスタ（物品の使う・使わない、分類・卸業者・使う人・設定、見積）を直す。
+   * 中身の計算は lib/domain/master.ts の関数を渡す。newId は分類・使う人を足すときの ID
+   */
+  edit: (recipe: (s: AppState, newId: (prefix: string) => string) => AppState) => void
+}
+
+/** 保存する場所の名前。形を変えたら番号を上げる（古い保存は読まずに例のデータから始める） */
+const STORAGE_KEY = "saito-zaiko-web"
+const STORAGE_VERSION = 1
+
+interface Saved {
+  v: number
+  state: AppState
+  userId: string
+}
+
+function loadSaved(): Saved | null {
+  try {
+    const text = window.localStorage.getItem(STORAGE_KEY)
+    if (!text) return null
+    const saved = JSON.parse(text) as Saved
+    return saved?.v === STORAGE_VERSION && saved.state ? saved : null
+  } catch {
+    return null
+  }
 }
 
 const StoreContext = React.createContext<Store | null>(null)
@@ -53,6 +86,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const userRef = React.useRef(userId)
   // 新しい ID の通し番号。元のデータの ID（M12 など）と重ならないよう、時刻を混ぜる
   const seq = React.useRef(0)
+  // 保存した中身を読み終えたか。読む前に書くと、保存した中身を例のデータで上書きしてしまう
+  const [loaded, setLoaded] = React.useState(false)
+
+  // 開いたときに、この端末に保存した中身を読む。サーバーで描いた最初の画面（例のデータ）と食い違わないよう、
+  // 描いたあと（effect）で読み込む。読み込みは外の保存場所との同期なので、ここで state を入れ替える
+  React.useEffect(() => {
+    const saved = loadSaved()
+    if (saved) {
+      /* eslint-disable react-hooks/set-state-in-effect -- 外の保存場所（localStorage）から一度だけ読み込む */
+      setState(saved.state)
+      if (saved.state.users.some((u) => u.id === saved.userId)) {
+        userRef.current = saved.userId
+        setUserId(saved.userId)
+      }
+    }
+    setLoaded(true)
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [])
+
+  // 中身が変わるたびに保存する（写真が多くて入りきらないときは保存をあきらめ、画面はそのまま使える）
+  React.useEffect(() => {
+    if (!loaded) return
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: STORAGE_VERSION, state, userId } satisfies Saved))
+    } catch {
+      // 容量いっぱいなど。保存できなくても操作は続けられる
+    }
+  }, [loaded, state, userId])
 
   const context = React.useCallback(
     (): ActionContext => ({
@@ -129,6 +190,43 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const reset = React.useCallback(() => setState(demoState), [])
 
+  const addStocktake = React.useCallback(
+    (changes: StocktakeChange[]) => {
+      const ctx = context()
+      // 物品ごとに取り消しの単位を作る（履歴で物品ごとに1行・物品ごとに取り消せる）
+      const groups = new Map<string, string>()
+      const groupOf = (pid: string) => {
+        let g = groups.get(pid)
+        if (!g) {
+          g = ctx.newId("G")
+          groups.set(pid, g)
+        }
+        return g
+      }
+      for (const c of changes) if (c.diff) groupOf(c.pid)
+      setState((s) => recordStocktake(s, changes, groupOf, ctx))
+      return groups.size
+    },
+    [context]
+  )
+
+  const saveProduct = React.useCallback(
+    (r: { id: string | null; newId: string; fields: ProductFields; photo: string | null }) => {
+      const now = new Date().toISOString()
+      setState((s) => saveProductTo(s, { ...r, now }))
+      return r.id ?? r.newId
+    },
+    []
+  )
+
+  const edit = React.useCallback(
+    (recipe: (s: AppState, newId: (prefix: string) => string) => AppState) => {
+      const ctx = context()
+      setState((s) => recipe(s, ctx.newId))
+    },
+    [context]
+  )
+
   const me = React.useMemo(
     () => state.users.find((u) => u.id === userId) ?? state.users[0],
     [state.users, userId]
@@ -147,8 +245,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       toggleFav,
       setUser,
       reset,
+      addStocktake,
+      saveProduct,
+      edit,
     }),
-    [state, me, addUse, cancel, addOrder, cancelOrderById, addReceive, addExpiryEdit, toggleFav, setUser, reset]
+    [
+      state,
+      me,
+      addUse,
+      cancel,
+      addOrder,
+      cancelOrderById,
+      addReceive,
+      addExpiryEdit,
+      toggleFav,
+      setUser,
+      reset,
+      addStocktake,
+      saveProduct,
+      edit,
+    ]
   )
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

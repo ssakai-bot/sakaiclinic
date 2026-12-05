@@ -5,6 +5,7 @@ import { isOpen, stockState, totals } from "@/lib/domain/stock"
 import type { AppState, Product } from "@/lib/domain/types"
 
 import { personName } from "./user-name"
+import { productImageSrc } from "./product-image"
 
 /** 写真の枠に出す1品 */
 export interface ProductTile {
@@ -123,7 +124,7 @@ export function buildHomeView(s: AppState, now: Date): HomeView {
   const tile = (p: Product): ProductTile => ({
     id: p.id,
     name: p.name,
-    img: p.img ? `/${p.img}` : null,
+    img: productImageSrc(p.img),
     cat: p.cat,
     low: isLow(p),
   })

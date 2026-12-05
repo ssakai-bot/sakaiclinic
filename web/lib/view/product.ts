@@ -6,6 +6,7 @@ import type { AppState, MoveType, Role } from "@/lib/domain/types"
 
 import { expiryBadge, wholesalerTone, type ProductTile, type Tone } from "./home"
 import { personName, visibleNote } from "./user-name"
+import { productImageSrc } from "./product-image"
 
 export interface LotRow {
   lotId: string
@@ -141,7 +142,7 @@ export function buildProductDetail(s: AppState, pid: string, now: Date, role: Ro
     product: {
       id: p.id,
       name: p.name,
-      img: p.img ? `/${p.img}` : null,
+      img: productImageSrc(p.img),
       cat: p.cat,
       low: state === "low",
     },
@@ -201,7 +202,7 @@ export function buildOrderForm(s: AppState, pid: string, role: Role): OrderForm 
     .filter((w) => w.active)
     .map((w) => ({ id: w.id, name: w.name, tone: wholesalerTone(s, w.id), price: showPrice ? (p.quote[w.id] ?? null) : null }))
   return {
-    product: { id: p.id, name: p.name, img: p.img ? `/${p.img}` : null, cat: p.cat, low: false },
+    product: { id: p.id, name: p.name, img: productImageSrc(p.img), cat: p.cat, low: false },
     unit: p.unit,
     stock,
     defaultQty: defaultOrderQty(p.par, p.oqd, stock),
@@ -257,7 +258,7 @@ export function buildReceiveForm(
   if (!p) return null
   const { byProduct } = totals(s.moves)
   return {
-    product: { id: p.id, name: p.name, img: p.img ? `/${p.img}` : null, cat: p.cat, low: false },
+    product: { id: p.id, name: p.name, img: productImageSrc(p.img), cat: p.cat, low: false },
     unit: p.unit,
     stock: byProduct.get(pid) ?? 0,
     track: p.track,
@@ -285,7 +286,7 @@ export function buildPickProducts(s: AppState, query: string): { product: Produc
     .filter((p) => p.active && (!q || p.name.toLowerCase().includes(q)))
     .slice(0, 40)
     .map((p) => ({
-      product: { id: p.id, name: p.name, img: p.img ? `/${p.img}` : null, cat: p.cat, low: false },
+      product: { id: p.id, name: p.name, img: productImageSrc(p.img), cat: p.cat, low: false },
       spec: p.spec,
     }))
 }
@@ -331,7 +332,7 @@ export function buildExpiryForm(s: AppState, pid: string, now: Date): ExpiryForm
   const { byLot, byProduct } = totals(s.moves)
   const today = toYmd(now)
   return {
-    product: { id: p.id, name: p.name, img: p.img ? `/${p.img}` : null, cat: p.cat, low: false },
+    product: { id: p.id, name: p.name, img: productImageSrc(p.img), cat: p.cat, low: false },
     unit: p.unit,
     spec: p.spec,
     stock: byProduct.get(pid) ?? 0,

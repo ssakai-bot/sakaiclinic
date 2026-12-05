@@ -17,6 +17,7 @@ import { useStore } from "@/lib/store/store"
 import { parseQty, QtyStepper } from "./qty-stepper"
 import { SheetProduct } from "./sheet-product"
 import { useSheets } from "./sheets-context"
+import { productImageSrc } from "@/lib/view/product-image"
 
 export function UseSheet({ pid }: { pid: string }) {
   const { state, addUse, cancel } = useStore()
@@ -55,7 +56,7 @@ export function UseSheet({ pid }: { pid: string }) {
     })
   }
 
-  const tile = { id: p.id, name: p.name, img: p.img ? `/${p.img}` : null, cat: p.cat, low: false }
+  const tile = { id: p.id, name: p.name, img: productImageSrc(p.img), cat: p.cat, low: false }
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">

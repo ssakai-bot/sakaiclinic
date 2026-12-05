@@ -30,6 +30,7 @@ export const MORE_MENU: {
     description: "数えた数を入れて、アプリの数を直します",
     icon: TaskDone01Icon,
     who: "stock",
+    href: "/stocktake",
   },
   {
     key: "hist",
@@ -45,6 +46,7 @@ export const MORE_MENU: {
     description: "物品ごとのQR（スマホで読むと「使った」を登録）を印刷します",
     icon: QrCodeIcon,
     who: "stock",
+    href: "/qr",
   },
   {
     key: "export",
@@ -52,6 +54,7 @@ export const MORE_MENU: {
     description: "使っている物品の一覧を、卸業者に渡すCSVにします",
     icon: Download04Icon,
     who: "admin",
+    href: "/export",
   },
   {
     key: "import",
@@ -60,6 +63,7 @@ export const MORE_MENU: {
       "卸業者から返ってきたCSVを読み、単価と発注先（最安）を更新します",
     icon: Upload04Icon,
     who: "admin",
+    href: "/import",
   },
   {
     key: "admin",
@@ -67,6 +71,7 @@ export const MORE_MENU: {
     description: "物品・分類・卸業者・使う人の追加と編集",
     icon: Settings01Icon,
     who: "admin",
+    href: "/admin",
   },
   {
     key: "user",

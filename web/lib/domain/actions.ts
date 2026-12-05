@@ -214,3 +214,43 @@ export function cancelOrder(s: AppState, orderId: string, ctx: ActionContext): A
 export function defaultOrderQty(par: number | null, usualQty: number | null, stock: number): number {
   return par != null ? Math.max(1, Math.ceil(par - stock)) : (usualQty ?? 1)
 }
+
+/** 棚卸しで見つかったずれ（元のアプリの stChanges の1件） */
+export interface StocktakeChange {
+  pid: string
+  /** 今あるロットのずれ。新しく見つかった期限の分は null */
+  lotId: string | null
+  /** 新しく見つかった期限（lotId が null のとき。期限不明は null） */
+  exp: string | null
+  /** 増えたら正 */
+  diff: number
+}
+
+/**
+ * 棚卸しを確定する：ずれた分を「棚卸し調整」として記録する。
+ * 取り消しの単位（group）は物品ごと（履歴で物品ごとに1行・物品ごとに取り消せる）。groupOf は呼ぶ側が作る
+ */
+export function recordStocktake(
+  s: AppState,
+  changes: readonly StocktakeChange[],
+  groupOf: (pid: string) => string,
+  ctx: ActionContext
+): AppState {
+  let lots = s.lots
+  const added: Move[] = []
+  for (const c of changes) {
+    if (!c.diff) continue
+    let lotId = c.lotId
+    if (!lotId) {
+      const found = lots.find((l) => l.pid === c.pid && l.exp === c.exp)
+      if (found) lotId = found.id
+      else {
+        const lot: Lot = { id: ctx.newId("L"), pid: c.pid, exp: c.exp }
+        lots = [...lots, lot]
+        lotId = lot.id
+      }
+    }
+    added.push(makeMove(ctx, { pid: c.pid, lotId, type: "棚卸し調整", qty: c.diff, g: groupOf(c.pid) }))
+  }
+  return { ...s, lots, moves: [...s.moves, ...added] }
+}

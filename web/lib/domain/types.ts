@@ -58,6 +58,8 @@ export interface Product {
   img: string
   /** お気に入り（ホームの「お気に入り」で絞り込める）。元のデータには無いことがある */
   fav?: boolean
+  /** アプリで追加した日時（見積依頼の「新規」に使う）。元のデータの物品には無い */
+  addedAt?: string
 }
 
 /** 同じ物品・同じ使用期限の在庫のまとまり */
@@ -111,6 +113,18 @@ export interface Order {
 export interface Settings {
   /** ホームの「期限が○日以内」 */
   expiryDays: number
+  /** QRラベルに入れるアプリのアドレス。無いときは、いま開いているアドレス */
+  appUrl?: string
+}
+
+/** 見積の取り込みの記録（その他 > 見積の取り込み の「これまでの取り込み」） */
+export interface QuoteLogEntry {
+  name: string
+  at: string
+  /** User.id */
+  by: string
+  items: number
+  whChanged: number
 }
 
 export interface AppState {
@@ -122,4 +136,9 @@ export interface AppState {
   lots: Lot[]
   moves: Move[]
   orders: Order[]
+  /** 見積依頼データを出力した日時（出力先ごと。"all" は3社まとめて） */
+  lastExport?: Record<string, string>
+  /** いまの見積単価の名前（「2026年 内科見積」など） */
+  quoteName?: string
+  quoteLog?: QuoteLogEntry[]
 }
