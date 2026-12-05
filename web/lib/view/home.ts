@@ -4,6 +4,8 @@ import { addDays, daysBetween, expiryLabel, monthDayJa, toYmd } from "@/lib/doma
 import { isOpen, stockState, totals } from "@/lib/domain/stock"
 import type { AppState, Product } from "@/lib/domain/types"
 
+import { personName } from "./user-name"
+
 /** 写真の枠に出す1品 */
 export interface ProductTile {
   id: string
@@ -61,7 +63,8 @@ export interface DeliveredRow {
   wholesaler: string
   /** 卸業者の色（発注済みのカードと同じ番号） */
   wholesalerTone: Tone
-  orderedBy: string
+  /** 発注した人。引き継ぎ（AppSheet）の記録は null（名前を出さない） */
+  orderedBy: string | null
 }
 
 export interface ExpiringRow {
@@ -104,7 +107,6 @@ export function buildHomeView(s: AppState, now: Date): HomeView {
   const openPids = new Set(s.orders.filter(isOpen).map((o) => o.pid))
   const catSort = new Map(s.categories.map((c) => [c.id, c.sort]))
   const productOf = new Map(s.products.map((p) => [p.id, p]))
-  const userName = (id: string) => s.users.find((u) => u.id === id)?.name ?? "不明"
   const whName = (id: string) => s.wholesalers.find((w) => w.id === id)?.name ?? "未設定"
   const whTone = (id: string) => wholesalerTone(s, id)
 
@@ -144,7 +146,7 @@ export function buildHomeView(s: AppState, now: Date): HomeView {
     .flatMap((o) => {
       const p = productOf.get(o.pid)
       if (!p || !o.doneAt) return []
-      return [{ orderId: o.id, product: tile(p), deliveredOn: monthDayJa(o.doneAt), qty: o.qty, unit: p.unit, wholesaler: whName(o.wid), wholesalerTone: whTone(o.wid), orderedBy: userName(o.ordBy || o.reqBy) }]
+      return [{ orderId: o.id, product: tile(p), deliveredOn: monthDayJa(o.doneAt), qty: o.qty, unit: p.unit, wholesaler: whName(o.wid), wholesalerTone: whTone(o.wid), orderedBy: personName(s, o.ordBy || o.reqBy) }]
     })
 
   const days = s.settings.expiryDays

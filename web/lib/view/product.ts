@@ -5,6 +5,7 @@ import { isOpen, stockState, STOCK_STATE_LABEL, totals, type StockStateKey } fro
 import type { AppState, MoveType, Role } from "@/lib/domain/types"
 
 import { expiryBadge, wholesalerTone, type ProductTile, type Tone } from "./home"
+import { personName } from "./user-name"
 
 export interface LotRow {
   lotId: string
@@ -34,7 +35,8 @@ export interface HistoryRow {
   qty: number
   /** "12月3日 14:05" */
   at: string
-  user: string
+  /** 記録した人。引き継ぎ（AppSheet）の記録は null */
+  user: string | null
   cancelled: boolean
 }
 
@@ -81,7 +83,6 @@ export function buildProductDetail(s: AppState, pid: string, now: Date, role: Ro
   const hasOpen = s.orders.some((o) => o.pid === pid && isOpen(o))
   const state = stockState(p, stock, hasOpen)
   const whName = (id: string) => s.wholesalers.find((w) => w.id === id)?.name ?? "未設定"
-  const userName = (id: string) => s.users.find((u) => u.id === id)?.name ?? "不明"
   const isNurse = role === "staff"
 
   const lots: LotRow[] = s.lots
@@ -123,7 +124,7 @@ export function buildProductDetail(s: AppState, pid: string, now: Date, role: Ro
           qty: m.qty,
           iso: m.at,
           at: `${monthDayJa(m.at)} ${timeFormat.format(new Date(m.at))}`,
-          user: userName(m.user),
+          user: personName(s, m.user),
           cancelled: cancelled.has(m.id),
         })
       }
@@ -183,7 +184,7 @@ export interface OrderForm {
   wholesalers: OrderWholesaler[]
   showPrice: boolean
   /** まだ届いていない同じ物品の発注（二重発注の注意に使う） */
-  pending: { orderId: string; orderedOn: string; by: string; qty: number; received: number }[]
+  pending: { orderId: string; orderedOn: string; by: string | null; qty: number; received: number }[]
 }
 
 export function buildOrderForm(s: AppState, pid: string, role: Role): OrderForm | null {
@@ -196,7 +197,6 @@ export function buildOrderForm(s: AppState, pid: string, role: Role): OrderForm 
   const wholesalers = s.wholesalers
     .filter((w) => w.active)
     .map((w) => ({ id: w.id, name: w.name, tone: wholesalerTone(s, w.id), price: showPrice ? (p.quote[w.id] ?? null) : null }))
-  const userName = (id: string) => s.users.find((u) => u.id === id)?.name ?? "不明"
   return {
     product: { id: p.id, name: p.name, img: p.img ? `/${p.img}` : null, cat: p.cat, low: false },
     unit: p.unit,
@@ -208,7 +208,7 @@ export function buildOrderForm(s: AppState, pid: string, role: Role): OrderForm 
     pending: pending.map((o) => ({
       orderId: o.id,
       orderedOn: monthDayJa(o.ordAt),
-      by: userName(o.ordBy || o.reqBy),
+      by: personName(s, o.ordBy || o.reqBy),
       qty: o.qty,
       received: o.rec,
     })),
@@ -228,7 +228,8 @@ export interface ReceiveForm {
   order: {
     id: string
     orderedOn: string
-    by: string
+    /** 発注した人。引き継ぎ（AppSheet）の記録は null */
+    by: string | null
     wholesaler: string
     wholesalerTone: Tone
     qty: number
@@ -254,7 +255,6 @@ export function buildReceiveForm(
   const p = s.products.find((x) => x.id === pid)
   if (!p) return null
   const { byProduct } = totals(s.moves)
-  const userName = (id: string) => s.users.find((u) => u.id === id)?.name ?? "不明"
   return {
     product: { id: p.id, name: p.name, img: p.img ? `/${p.img}` : null, cat: p.cat, low: false },
     unit: p.unit,
@@ -265,7 +265,7 @@ export function buildReceiveForm(
       ? {
           id: o.id,
           orderedOn: monthDayJa(o.ordAt),
-          by: userName(o.ordBy || o.reqBy),
+          by: personName(s, o.ordBy || o.reqBy),
           wholesaler: s.wholesalers.find((w) => w.id === o.wid)?.name ?? "未設定",
           wholesalerTone: wholesalerTone(s, o.wid),
           qty: o.qty,

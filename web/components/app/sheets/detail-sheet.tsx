@@ -267,7 +267,8 @@ function HistorySection({ d }: { d: ProductDetail }) {
                     {d.unit}
                   </ItemTitle>
                   <ItemDescription>
-                    {h.at} ・ {h.user}
+                    {h.at}
+                    {h.user ? ` ・ ${h.user}` : null}
                     {h.cancelled ? " ・ 取り消し済み" : ""}
                   </ItemDescription>
                 </ItemContent>

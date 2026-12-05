@@ -1,6 +1,6 @@
 // 作業のシート（使った・発注・納品・使用期限）の一番上に置く、写真といまの在庫。
 // 品名はシートの題に出すので、ここには出さない（写真の alt も空。題で読み上げる）。
-// 写真（64px）・いまの在庫。after を渡すと「いま 1箱 → 納品後 3箱」のように、登録したあとの在庫も見せる
+// 写真（80px）・いまの在庫。after を渡すと「いま 1箱 → 納品後 3箱」のように、登録したあとの在庫も見せる
 import { cn } from "cn"
 
 import type { ProductTile } from "@/lib/view/home"
@@ -22,9 +22,10 @@ export function SheetProduct({
   /** after の前に「いま」と同じ形で出す言葉（納品後・入荷後・使用後） */
   afterLabel?: string
 }) {
+  // 写真は 80px（行の既定 64px では箱の文字が読めない）。写真の白い余白があるので、文字との間は 8px に詰める
   return (
-    <div className="flex items-center gap-3">
-      <ProductThumb product={product} variant="row" />
+    <div className="flex items-center gap-2">
+      <ProductThumb product={product} variant="row" className="size-20" />
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="type-body flex items-baseline gap-1.5 text-muted-foreground">
           <span>

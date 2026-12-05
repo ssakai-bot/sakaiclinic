@@ -67,8 +67,8 @@ export function OrderSheet({ pid }: { pid: string }) {
           <AlertDescription>
             {form.pending.map((o) => (
               <p key={o.orderId}>
-                {o.orderedOn}に {o.by} さんが {o.qty}
-                {form.unit} 発注済みです（届いた {o.received}
+                {o.orderedOn}に {o.by ? `${o.by} さんが ` : ""}{o.qty}
+                {form.unit} 発注済みです（納品済み {o.received}
                 {form.unit}）
               </p>
             ))}

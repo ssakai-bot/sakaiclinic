@@ -72,7 +72,7 @@ export function MoreScreen() {
         <Alert>
           <AlertTitle>試作版です</AlertTitle>
           <AlertDescription>
-            物品・分類・卸業者・写真は、今の発注管理データベース（AppSheet）から取り込みました。在庫数・使用期限は例の値です。
+            物品・分類・卸業者・写真は、今の発注管理データベースから取り込みました。在庫数・使用期限は例の値です。
           </AlertDescription>
         </Alert>
         <Alert>

@@ -80,7 +80,8 @@ export function ReceiveSheet({ target }: { target: ReceiveTarget }) {
         <dl className="type-body grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5">
           <dt className="text-muted-foreground">発注日</dt>
           <dd>
-            {o.orderedOn}（{o.by}）
+            {o.orderedOn}
+            {o.by ? `（${o.by}）` : null}
           </dd>
           <dt className="text-muted-foreground">卸業者</dt>
           <dd>
@@ -92,7 +93,7 @@ export function ReceiveSheet({ target }: { target: ReceiveTarget }) {
           <dt className="text-muted-foreground">発注数</dt>
           <dd>
             <span className="type-num">{o.qty}</span>
-            {form.unit}（届いた <span className="type-num">{o.received}</span>
+            {form.unit}（納品済み <span className="type-num">{o.received}</span>
             {form.unit}）
           </dd>
           {o.note ? (

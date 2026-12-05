@@ -140,7 +140,7 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
                     {r.received > 0 ? (
                       <>
                         中 <span className="type-num">{r.received}</span>
-                        {r.unit} 届いた
+                        {r.unit} 納品済み
                       </>
                     ) : null}
                   </>
@@ -187,8 +187,13 @@ export function DeliveredList({ rows }: { rows: DeliveredRow[] }) {
                     <Meta icon={Calendar03Icon}>{r.deliveredOn} 納品</Meta> ・ <span className="type-num">{r.qty}</span>
                     {r.unit} ・ <Meta icon={Building03Icon} className={TONE[r.wholesalerTone].text}>
                       {r.wholesaler}
-                    </Meta> ・{" "}
-                    <Meta icon={UserIcon}>発注 {r.orderedBy}</Meta>
+                    </Meta>
+                    {r.orderedBy ? (
+                      <>
+                        {" "}
+                        ・ <Meta icon={UserIcon}>発注 {r.orderedBy}</Meta>
+                      </>
+                    ) : null}
                   </ItemDescription>
                 </ItemContent>
               </button>
