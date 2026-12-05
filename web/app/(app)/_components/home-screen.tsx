@@ -159,8 +159,8 @@ function SummaryTrigger({
 }
 
 /**
- * 検索欄の下の分類の札（元のアプリの「すべて・お気に入り・分類」）。いくつでも選べる。
- * 「すべて」は使っている物品を全部出す札なので、選ぶとほかの札を外し、ほかを選ぶと「すべて」を外す。
+ * 検索欄の下の分類の札（お気に入り・分類）。いくつでも選べる。
+ * 「すべて」の札は置かない：何も選んでいないときが「すべて」（検索の文字はすべての物品から探す）。
  * スマホは横に流して1行、タブレット・PC は折り返して全部見せる
  */
 function CategoryChips({
@@ -172,9 +172,8 @@ function CategoryChips({
   value: string[]
   onChange: (v: string[]) => void
 }) {
-  // すべて＝文字だけ、お気に入り＝★だけ（名前は読み上げ用の aria-label に残す）、分類＝アイコン＋名前
-  const chips: { id: string; name: string; icon: typeof StarIcon | null; iconOnly?: boolean }[] = [
-    { id: "all", name: "すべて", icon: null },
+  // お気に入り＝★だけ（名前は読み上げ用の aria-label に残す）、分類＝アイコン＋名前
+  const chips: { id: string; name: string; icon: typeof StarIcon; iconOnly?: boolean }[] = [
     { id: "fav", name: "お気に入り", icon: StarIcon, iconOnly: true },
     ...categories.map((c) => ({ ...c, icon: categoryIcon(c.id) })),
   ]
@@ -184,10 +183,7 @@ function CategoryChips({
       variant="outline"
       aria-label="分類で絞り込み"
       value={value}
-      onValueChange={(next) => {
-        const added = next.find((k) => !value.includes(k))
-        onChange(added === "all" ? ["all"] : next.filter((k) => k !== "all"))
-      }}
+      onValueChange={onChange}
       // 横に流すとき、端の札がページの余白で切れて見えるよう、左右にはみ出させる
       className="-mx-(--page-gap) w-auto flex-nowrap overflow-x-auto px-(--page-gap) py-0.5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0"
     >
@@ -198,14 +194,12 @@ function CategoryChips({
           aria-label={c.name}
           className="h-8 rounded-full bg-card px-3 text-sm data-[state=on]:border-primary/40 data-[state=on]:bg-primary/10 data-[state=on]:font-bold data-[state=on]:text-primary"
         >
-          {c.icon ? (
-            <HugeiconsIcon
-              icon={c.icon}
-              strokeWidth={2}
-              data-icon={c.iconOnly ? undefined : "inline-start"}
-              className={cn(c.id === "fav" && "group-data-[state=on]/toggle:fill-current")}
-            />
-          ) : null}
+          <HugeiconsIcon
+            icon={c.icon}
+            strokeWidth={2}
+            data-icon={c.iconOnly ? undefined : "inline-start"}
+            className={cn(c.id === "fav" && "group-data-[state=on]/toggle:fill-current")}
+          />
           {c.iconOnly ? null : c.name}
         </ToggleGroupItem>
       ))}
@@ -215,7 +209,7 @@ function CategoryChips({
 
 /**
  * 検索の文字・分類の札で探した結果。少ない物を先に。
- * 文字を入れていないで「すべて」か札を2つ以上選んだときは、「少ない物」と分類ごとの見出しで分ける（元のアプリと同じ）
+ * 文字を入れていないで札を2つ以上選んだときは、「少ない物」と分類ごとの見出しで分ける（元のアプリと同じ）
  */
 function FilteredResults({
   items,
@@ -229,7 +223,7 @@ function FilteredResults({
   cats: string[]
 }) {
   const results = React.useMemo(() => {
-    const all = cats.length === 0 || cats.includes("all")
+    const all = cats.length === 0
     return items
       .filter((p) => all || cats.some((k) => (k === "fav" ? p.fav : p.cat === k)))
       .filter((p) => !query || p.haystack.includes(query))
@@ -237,9 +231,9 @@ function FilteredResults({
   }, [items, query, cats])
 
   const chipName = (k: string) =>
-    k === "all" ? "すべての物品" : k === "fav" ? "お気に入り" : (categories.find((c) => c.id === k)?.name ?? "")
+    k === "fav" ? "お気に入り" : (categories.find((c) => c.id === k)?.name ?? "")
   const title = query ? "探した結果" : cats.length === 1 ? chipName(cats[0]) : "絞り込みの結果"
-  const grouped = !query && (cats.includes("all") || cats.length > 1)
+  const grouped = !query && cats.length > 1
   const groups = grouped
     ? [
         { key: "low", name: "少ない物", rows: results.filter((p) => p.low) },

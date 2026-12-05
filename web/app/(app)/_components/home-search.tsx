@@ -11,14 +11,14 @@ import { Button } from "@/components/ui/button"
  * ホームの検索。上の帯のボタン（HomeSearchButton）と、中身の検索欄（HomeScreen）で状態を分け合う。
  * スマホ：検索欄はふだん隠し、帯の虫眼鏡ボタンで出し入れする。
  * タブレット・PC：検索欄はいつも出す（虫眼鏡ボタンは出さない）。
- * 検索欄の下の分類の札（すべて・お気に入り・分類）も、検索欄と一緒に出し入れする。
+ * 検索欄の下の分類の札（お気に入り・分類）も、検索欄と一緒に出し入れする。
  */
 interface HomeSearchState {
   /** スマホで検索欄を出しているか */
   open: boolean
   query: string
   setQuery: (q: string) => void
-  /** 選んでいる分類の札（"all"＝すべて、"fav"＝お気に入り、ほかは Category.id）。複数選べる */
+  /** 選んでいる分類の札（"fav"＝お気に入り、ほかは Category.id）。複数選べる。空＝すべて */
   cats: string[]
   setCats: (cats: string[]) => void
   toggle: () => void
