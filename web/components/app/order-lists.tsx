@@ -54,7 +54,15 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
                   <ProductThumb product={r.product} variant="row" />
                 </ItemMedia>
                 <ItemContent className="min-w-0">
-                  <ItemTitle>{r.product.name}</ItemTitle>
+                  {/* 「一部納品」は品名のすぐ右に（納品済みと同じ置き方） */}
+                  <ItemTitle className="max-w-full">
+                    <span className="min-w-0 truncate">{r.product.name}</span>
+                    {r.received > 0 ? (
+                      <Badge variant="warn" className="shrink-0">
+                        一部納品
+                      </Badge>
+                    ) : null}
+                  </ItemTitle>
                   <ItemDescription>
                     {r.orderedOn} 発注 ・ <span className="type-num">{r.qty}</span>
                     {r.unit}
@@ -65,11 +73,6 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
                       </>
                     ) : null}
                   </ItemDescription>
-                  {r.received > 0 ? (
-                    <Badge variant="warn" className="w-fit">
-                      一部納品
-                    </Badge>
-                  ) : null}
                 </ItemContent>
                 <ItemActions>
                   <Button variant="receive" size="sm" onClick={() => notYet("納品の登録")}>
