@@ -1,6 +1,8 @@
+"use client"
+
 import { cn } from "cn"
 
-import { demoCurrentUser } from "@/lib/demo/state"
+import { useStore } from "@/lib/store/store"
 
 import { AppHeader } from "./app-header"
 import { PAGE_WIDTH } from "./page-width"
@@ -15,8 +17,8 @@ export function AppPage({
   actions?: React.ReactNode
   children: React.ReactNode
 }) {
-  // いまはデザイン確認用の例のデータ。ログインを作るときに差し替える
-  const me = demoCurrentUser()
+  // いま使っている人（試作では「使う人の切り替え」で変わる。ログインを作るときに差し替える）
+  const { me } = useStore()
   const hasNav = me.role !== "staff"
   return (
     <>

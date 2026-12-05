@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { Home01Icon, Menu01Icon } from "@hugeicons/core-free-icons"
+import { Home01Icon, Menu01Icon, UserSwitchIcon } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
@@ -19,8 +19,9 @@ import { SidebarTrigger } from "@/components/ui/sidebar"
 import type { Role } from "@/lib/domain/types"
 
 import { allowedFor, MORE_MENU } from "./more-menu"
-import { notYet } from "./not-yet"
 import { PAGE_WIDTH } from "./page-width"
+import { useSheets } from "./sheets/sheets-context"
+import { useMoreAction } from "./use-more-action"
 
 /**
  * スマホだけのメニューボタン（右端）。押すとボタンの下に小さな一覧（ドロップダウン）が出る。
@@ -29,6 +30,7 @@ import { PAGE_WIDTH } from "./page-width"
 function MobileMenuButton({ role }: { role: Role }) {
   const pathname = usePathname()
   const onHome = pathname === "/"
+  const run = useMoreAction()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -48,7 +50,7 @@ function MobileMenuButton({ role }: { role: Role }) {
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           {MORE_MENU.filter((m) => allowedFor(m.who, role)).map((m) => (
-            <DropdownMenuItem key={m.key} onSelect={() => notYet(m.title)}>
+            <DropdownMenuItem key={m.key} onSelect={() => run(m)}>
               <HugeiconsIcon icon={m.icon} strokeWidth={1.8} />
               {m.title}
             </DropdownMenuItem>
@@ -60,9 +62,22 @@ function MobileMenuButton({ role }: { role: Role }) {
 }
 
 /**
+ * 現場看護師（画面を切り替えるメニューがない人）だけに出す、使う人の切り替えのボタン（試作用）。
+ * これがないと、看護師に切り替えたあと戻れない。本番（ログイン）では消す
+ */
+function UserSwitchButton() {
+  const { openUsers } = useSheets()
+  return (
+    <Button variant="ghost" size="icon-lg" aria-label="使う人の切り替え（試作用）" onClick={openUsers}>
+      <HugeiconsIcon icon={UserSwitchIcon} strokeWidth={2} className="size-6" />
+    </Button>
+  )
+}
+
+/**
  * 画面上の帯。医院の名前（小さく）とその画面の題（h1）、右に画面ごとのボタン（actions）。
  * 題とボタンは画面ごとに違うので、レイアウトではなく各画面（AppPage）から渡す。
- * 使う人の切り替えは「その他」のメニューから（帯には名前を出さない）。
+ * 使う人の切り替えは「その他」のメニューから（帯には名前を出さない）。メニューのない現場看護師だけ、帯の右端にボタン。
  */
 export function AppHeader({
   title,
@@ -89,13 +104,11 @@ export function AppHeader({
           <p className="type-caption truncate">さいとう内科クリニック</p>
           <h1 className="type-title truncate">{title}</h1>
         </div>
-        {/* 右端：画面ごとのボタン、スマホはその右にメニューボタン */}
-        {actions || withSidebar ? (
-          <div className="-mr-2 flex shrink-0 items-center gap-1">
-            {actions}
-            {withSidebar ? <MobileMenuButton role={role} /> : null}
-          </div>
-        ) : null}
+        {/* 右端：画面ごとのボタン、スマホはその右にメニューボタン（現場看護師は使う人の切り替え） */}
+        <div className="-mr-2 flex shrink-0 items-center gap-1">
+          {actions}
+          {withSidebar ? <MobileMenuButton role={role} /> : <UserSwitchButton />}
+        </div>
       </div>
     </header>
   )

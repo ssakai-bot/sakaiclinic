@@ -4,7 +4,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
 
 import { allowedFor, MORE_MENU } from "@/components/app/more-menu"
-import { notYet } from "@/components/app/not-yet"
+import { useMoreAction } from "@/components/app/use-more-action"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import {
@@ -17,10 +17,13 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@/components/ui/item"
-import type { Role } from "@/lib/domain/types"
+import { useStore } from "@/lib/store/store"
 import { Fragment } from "react"
 
-export function MoreScreen({ role }: { role: Role }) {
+export function MoreScreen() {
+  const { me } = useStore()
+  const role = me.role
+  const run = useMoreAction()
   return (
     // スマホ・タブレットは1列。PC はホームと同じ 3:2 の2段で、左にメニュー、右に注意書き
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-8">
@@ -35,7 +38,7 @@ export function MoreScreen({ role }: { role: Role }) {
                   <button
                     type="button"
                     disabled={!ok}
-                    onClick={() => notYet(m.title)}
+                    onClick={() => run(m)}
                     className="text-left disabled:opacity-50"
                   >
                     <ItemMedia variant="icon">

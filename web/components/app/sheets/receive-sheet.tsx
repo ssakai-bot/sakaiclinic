@@ -3,24 +3,13 @@
 // 納品の登録（発注から届いた）・入荷の登録（発注によらない。サンプルなど）。元のアプリの shRecv と同じ流れ。
 // 届いた数（最初は、まだ届いていない数）と、期限を管理する物品なら使用期限（箱に書いてある日付）を入れて登録
 // → シートを閉じて「取り消す」付きのトースト（7秒）。全部届けば発注は「納品済み」、足りなければ「一部納品」。
-// 発注した本人と在庫担当・管理者は、ここから発注そのものを取り消せる（確認を挟む）
+// 発注した本人と在庫担当・管理者は、ここから発注そのものを取り消せる（確認の窓 useSheets().confirm を挟む）
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Building03Icon, PackageReceiveIcon } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
 import { toast } from "sonner"
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -34,7 +23,7 @@ import { useSheets, type ReceiveTarget } from "./sheets-context"
 
 export function ReceiveSheet({ target }: { target: ReceiveTarget }) {
   const { state, me, addReceive, cancel, cancelOrder } = useStore()
-  const { close } = useSheets()
+  const { close, confirm } = useSheets()
   // シートを開いた時点の中身で決める（開いている間に数が変わっても、入れた値は動かさない）
   const [form] = React.useState(() => buildReceiveForm(state, target, me))
   const [qty, setQty] = React.useState(() => String(form?.defaultQty ?? 1))
@@ -145,28 +134,23 @@ export function ReceiveSheet({ target }: { target: ReceiveTarget }) {
       </Button>
 
       {o?.canCancel ? (
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button type="button" variant="destructive" size="lg" className="w-full">
-              この発注を取り消す
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>発注を取り消しますか</AlertDialogTitle>
-              <AlertDialogDescription>
-                {name} {o.qty}
-                {form.unit}（{o.received > 0 ? "一部納品" : "発注済み"}）を取り消します。記録は履歴に残ります。
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>やめる</AlertDialogCancel>
-              <AlertDialogAction variant="destructive" onClick={cancelThisOrder}>
-                取り消す
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <Button
+          type="button"
+          variant="destructive"
+          size="lg"
+          className="w-full"
+          onClick={() =>
+            confirm({
+              title: "発注を取り消しますか",
+              description: `${name} ${o.qty}${form.unit}（${o.received > 0 ? "一部納品" : "発注済み"}）を取り消します。記録は履歴に残ります。`,
+              okLabel: "取り消す",
+              danger: true,
+              onOk: cancelThisOrder,
+            })
+          }
+        >
+          この発注を取り消す
+        </Button>
       ) : null}
     </form>
   )

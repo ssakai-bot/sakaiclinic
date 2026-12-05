@@ -304,3 +304,46 @@ export function buildOrderListText(s: AppState, wid: string, now: Date): { whole
     `\n\n以上 ${os.length}品目\nさいとう内科クリニック`
   return { wholesaler, count: os.length, text }
 }
+
+/** 使用期限のシート（元のアプリの shExp）。在庫がある期限ごとの数を直す */
+export interface ExpiryForm {
+  product: ProductTile
+  unit: string
+  spec: string
+  stock: number
+  lots: {
+    lotId: string
+    /** "YYYY-MM-DD"（日付の入力欄の値）。未入力は null */
+    exp: string | null
+    qty: number
+    /** 負なら期限切れ。期限が未入力なら null */
+    daysLeft: number | null
+  }[]
+}
+
+export function buildExpiryForm(s: AppState, pid: string, now: Date): ExpiryForm | null {
+  const p = s.products.find((x) => x.id === pid)
+  if (!p) return null
+  const { byLot, byProduct } = totals(s.moves)
+  const today = toYmd(now)
+  return {
+    product: { id: p.id, name: p.name, img: p.img ? `/${p.img}` : null, cat: p.cat, low: false },
+    unit: p.unit,
+    spec: p.spec,
+    stock: byProduct.get(pid) ?? 0,
+    lots: s.lots
+      .filter((l) => l.pid === pid && (byLot.get(l.id) ?? 0) > 0)
+      .sort(byExpiry)
+      .map((l) => ({
+        lotId: l.id,
+        exp: l.exp,
+        qty: byLot.get(l.id) ?? 0,
+        daysLeft: l.exp ? daysBetween(today, l.exp) : null,
+      })),
+  }
+}
+
+/** 使う人の切り替え（試作用）。使っている人だけ（引き継ぎ用の仮の人は出さない） */
+export function buildUserChoices(s: AppState): { id: string; name: string; role: Role }[] {
+  return s.users.filter((u) => u.active && !u.system).map((u) => ({ id: u.id, name: u.name, role: u.role }))
+}

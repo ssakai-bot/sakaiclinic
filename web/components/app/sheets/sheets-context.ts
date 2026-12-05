@@ -25,7 +25,25 @@ export interface Sheets {
   openPickForReceive: () => void
   /** 卸業者ごとの発注リスト（注文文のコピー） */
   openOrderList: (wid: string) => void
+  /** 使用期限の登録（期限ごとの数を直す。在庫担当・管理者） */
+  openExpiry: (pid: string, from?: OpenedFrom) => void
+  /** 使う人の切り替え（試作用） */
+  openUsers: () => void
+  /** 取り返しのつかない操作の前の確認（AlertDialog）。シートの上にも出せる */
+  confirm: (c: ConfirmOptions) => void
   close: () => void
+}
+
+export interface ConfirmOptions {
+  /** 「〜しますか」 */
+  title: string
+  /** 何が起きるか（記録は残るか、戻せるか） */
+  description: string
+  /** 実行するボタンの文字（「戻す」「取り消す」） */
+  okLabel: string
+  /** 消す・取り消す操作なら赤（destructive） */
+  danger?: boolean
+  onOk: () => void
 }
 
 export const SheetsContext = React.createContext<Sheets | null>(null)

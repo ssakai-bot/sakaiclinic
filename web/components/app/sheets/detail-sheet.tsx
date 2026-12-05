@@ -34,7 +34,7 @@ const STATE_BADGE = { low: "low", ok: "ok", req: "req", none: "outline" } as con
 
 export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }) {
   const { state, me } = useStore()
-  const { openUse, openOrder, openReceive } = useSheets()
+  const { openUse, openOrder, openReceive, openExpiry } = useSheets()
   const [more, setMore] = React.useState(false)
   // 「あと○日」は開いた時点の日付で数える
   const d = React.useMemo(() => buildProductDetail(state, pid, new Date(openedAt), me.role), [state, pid, openedAt, me.role])
@@ -162,6 +162,13 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
             </List>
           ) : (
             <p className="type-caption px-1">在庫はありません</p>
+          )}
+          {/* 期限の日付や数を直す・別の期限を足す（在庫担当・管理者） */}
+          {isNurse ? null : (
+            <Button variant="outline" onClick={() => openExpiry(pid, "detail")}>
+              <HugeiconsIcon icon={Calendar03Icon} strokeWidth={2} data-icon="inline-start" />
+              期限と数を直す
+            </Button>
           )}
         </Section>
       ) : null}

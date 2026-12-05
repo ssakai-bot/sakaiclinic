@@ -85,6 +85,59 @@ export function recordReceive(
   return { ...s, lots, orders, moves: [...s.moves, move] }
 }
 
+/**
+ * 使用期限の登録で直す内容（元のアプリの expSave）。1件ずつ「棚卸し調整」になる。
+ * lotId があればそのロットの数を増減、なければ exp のロット（なければ作る）に足す
+ */
+export interface ExpiryOp {
+  lotId: string | null
+  exp: string | null
+  qty: number
+}
+
+/**
+ * 使用期限のシートで入れた値 → 直す内容。
+ * 期限の日付を変えたロットは「元のロットから全部引いて、新しい期限のロットに入れ直す」。
+ * 数だけ変えたロットは差の分だけ増減。数が空なら元の数のまま。追加の分は数が1以上のときだけ
+ */
+export function expiryOps(
+  rows: { lotId: string; exp: string | null; qty: number; newExp: string | null; newQty: number | null }[],
+  add: { exp: string | null; qty: number } | null
+): ExpiryOp[] {
+  const ops: ExpiryOp[] = []
+  for (const r of rows) {
+    const nq = r.newQty ?? r.qty
+    if (r.newExp !== r.exp) {
+      ops.push({ lotId: r.lotId, exp: r.exp, qty: -r.qty })
+      ops.push({ lotId: null, exp: r.newExp, qty: nq })
+    } else if (nq !== r.qty) {
+      ops.push({ lotId: r.lotId, exp: r.exp, qty: nq - r.qty })
+    }
+  }
+  if (add && add.qty > 0) ops.push({ lotId: null, exp: add.exp, qty: add.qty })
+  return ops.filter((o) => o.qty !== 0)
+}
+
+/** 直す内容を「棚卸し調整」（メモ：期限の登録）として記録する。group は取り消しの単位 */
+export function recordExpiryOps(s: AppState, pid: string, ops: ExpiryOp[], group: string, ctx: ActionContext): AppState {
+  let lots = s.lots
+  const added: Move[] = []
+  for (const op of ops) {
+    let lotId = op.lotId
+    if (!lotId) {
+      const found = lots.find((l) => l.pid === pid && l.exp === op.exp)
+      if (found) lotId = found.id
+      else {
+        const lot: Lot = { id: ctx.newId("L"), pid, exp: op.exp }
+        lots = [...lots, lot]
+        lotId = lot.id
+      }
+    }
+    added.push(makeMove(ctx, { pid, lotId, type: "棚卸し調整", qty: op.qty, g: group, note: "期限の登録" }))
+  }
+  return { ...s, lots, moves: [...s.moves, ...added] }
+}
+
 /** 届いた数に合わせて、発注の状態（発注済み・一部納品・納品済み）を決め直す */
 export function syncOrder(o: Order, at: string | null = null): Order {
   if (o.status === "取り消し") return o

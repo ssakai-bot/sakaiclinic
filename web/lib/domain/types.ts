@@ -4,6 +4,9 @@
 /** 現場看護師／在庫担当／管理者 */
 export type Role = "staff" | "buyer" | "admin"
 
+/** 役割の呼び名（画面に出す） */
+export const ROLE_LABEL: Record<Role, string> = { staff: "現場看護師", buyer: "在庫担当", admin: "管理者" }
+
 export interface User {
   id: string
   name: string

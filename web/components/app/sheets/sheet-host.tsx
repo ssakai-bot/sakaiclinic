@@ -7,21 +7,34 @@ import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons"
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { useIsMobile } from "@/hooks/use-mobile"
 
 import { DetailSheet } from "./detail-sheet"
+import { ExpirySheet } from "./expiry-sheet"
 import { OrderListSheet } from "./order-list-sheet"
 import { OrderSheet } from "./order-sheet"
 import { PickProductSheet } from "./pick-product-sheet"
 import { ReceiveSheet } from "./receive-sheet"
-import { SheetsContext, type OpenedFrom, type ReceiveTarget, type Sheets } from "./sheets-context"
+import { SheetsContext, type ConfirmOptions, type OpenedFrom, type ReceiveTarget, type Sheets } from "./sheets-context"
 import { UseSheet } from "./use-sheet"
+import { UsersSheet } from "./users-sheet"
 
 /** 積み重ねたシート1枚分。openedAt は開いた時刻（中身を作り直す key と、「あと○日」の基準に使う） */
 type Entry = { openedAt: number } & (
-  | { kind: "detail" | "use" | "order"; pid: string }
+  | { kind: "detail" | "use" | "order" | "expiry"; pid: string }
+  | { kind: "users" }
   | { kind: "receive"; target: ReceiveTarget }
   | { kind: "pick" }
   | { kind: "orderList"; wid: string }
@@ -42,6 +55,10 @@ function titleOf(e: Entry): string {
       return "物品を選ぶ"
     case "orderList":
       return "発注リスト"
+    case "expiry":
+      return "使用期限の登録"
+    case "users":
+      return "使う人の切り替え"
   }
 }
 
@@ -49,6 +66,9 @@ export function SheetsProvider({ children }: { children: React.ReactNode }) {
   // 閉じるときも中身はすぐ消さない（閉じる動きの間、中身が空にならないように）。次に開くときに入れ替える
   const [open, setOpen] = React.useState(false)
   const [stack, setStack] = React.useState<Entry[]>([])
+  // 確認の小さな窓。開いている間も中身を持ち、閉じる動きのあいだ文字が消えないようにする
+  const [confirmOpen, setConfirmOpen] = React.useState(false)
+  const [confirmOptions, setConfirmOptions] = React.useState<ConfirmOptions | null>(null)
 
   const sheets = React.useMemo<Sheets>(() => {
     // 詳細・物品を選ぶシートから開いたときは重ねる（‹ で戻れる）。ほかの場所からなら、それだけを開く
@@ -63,6 +83,12 @@ export function SheetsProvider({ children }: { children: React.ReactNode }) {
       openReceive: (target, from) => push({ kind: "receive", target, openedAt: Date.now() }, from),
       openPickForReceive: () => push({ kind: "pick", openedAt: Date.now() }),
       openOrderList: (wid) => push({ kind: "orderList", wid, openedAt: Date.now() }),
+      openExpiry: (pid, from) => push({ kind: "expiry", pid, openedAt: Date.now() }, from),
+      openUsers: () => push({ kind: "users", openedAt: Date.now() }),
+      confirm: (c) => {
+        setConfirmOptions(c)
+        setConfirmOpen(true)
+      },
       close: () => setOpen(false),
     }
   }, [])
@@ -80,6 +106,22 @@ export function SheetsProvider({ children }: { children: React.ReactNode }) {
           </SheetFrame>
         ) : null}
       </Sheet>
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        {confirmOptions ? (
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{confirmOptions.title}</AlertDialogTitle>
+              <AlertDialogDescription>{confirmOptions.description}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>やめる</AlertDialogCancel>
+              <AlertDialogAction variant={confirmOptions.danger ? "destructive" : "default"} onClick={confirmOptions.onOk}>
+                {confirmOptions.okLabel}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        ) : null}
+      </AlertDialog>
     </SheetsContext.Provider>
   )
 }
@@ -99,6 +141,10 @@ function SheetBody({ entry }: { entry: Entry }) {
       return <PickProductSheet />
     case "orderList":
       return <OrderListSheet wid={entry.wid} openedAt={entry.openedAt} />
+    case "expiry":
+      return <ExpirySheet pid={entry.pid} openedAt={entry.openedAt} />
+    case "users":
+      return <UsersSheet />
   }
 }
 
