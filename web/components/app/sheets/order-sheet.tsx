@@ -12,11 +12,11 @@ import { toast } from "sonner"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useStore } from "@/lib/store/store"
 import { buildOrderForm } from "@/lib/view/product"
 
+import { AutoGrowTextarea } from "../auto-grow-textarea"
 import { TONE } from "../wholesaler-tone"
 import { parseQty, QtyStepper } from "./qty-stepper"
 import { SheetProduct } from "./sheet-product"
@@ -129,7 +129,14 @@ export function OrderSheet({ pid }: { pid: string }) {
 
         <Field>
           <FieldLabel htmlFor="order-note">メモ（任意）</FieldLabel>
-          <Input id="order-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="例：急ぎ" maxLength={60} />
+          {/* Enter は改行（押しても発注しない）。3行までは伸び、それより長いと中でスクロール */}
+          <AutoGrowTextarea
+            id="order-note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="例：急ぎ"
+            maxLength={60}
+          />
           <FieldDescription>患者さんの情報は書かないでください</FieldDescription>
         </Field>
       </FieldGroup>

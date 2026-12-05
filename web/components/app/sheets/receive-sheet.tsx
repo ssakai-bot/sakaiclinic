@@ -99,7 +99,8 @@ export function ReceiveSheet({ target }: { target: ReceiveTarget }) {
           {o.note ? (
             <>
               <dt className="text-muted-foreground">メモ</dt>
-              <dd className="min-w-0 break-words">{o.note}</dd>
+              {/* メモは改行して書けるので、改行をそのまま出す */}
+              <dd className="min-w-0 break-words whitespace-pre-line">{o.note}</dd>
             </>
           ) : null}
         </dl>
