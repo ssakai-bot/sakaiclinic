@@ -29,8 +29,14 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <TooltipProvider>{children}</TooltipProvider>
-          {/* 元のアプリと同じく画面下中央。表示時間などの決まりは DESIGN.md §4 */}
-          <Toaster position="bottom-center" duration={3000} containerAriaLabel="通知" />
+          {/* 元のアプリと同じく画面下中央、下のタブの上に出す。表示時間などの決まりは DESIGN.md §4.1 */}
+          <Toaster
+            position="bottom-center"
+            duration={3000}
+            containerAriaLabel="通知"
+            offset={{ bottom: "calc(4.5rem + env(safe-area-inset-bottom))" }}
+            mobileOffset={{ bottom: "calc(4.5rem + env(safe-area-inset-bottom))" }}
+          />
         </ThemeProvider>
       </body>
     </html>

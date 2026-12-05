@@ -1,0 +1,5868 @@
+{
+ "generatedAt": "2026-12-05T10:08:25.581Z",
+ "settings": {
+  "expiryDays": 30
+ },
+ "users": [
+  {
+   "id": "u1",
+   "name": "堺",
+   "role": "admin",
+   "active": true
+  },
+  {
+   "id": "u2",
+   "name": "看護師（例）",
+   "role": "staff",
+   "active": true
+  },
+  {
+   "id": "u3",
+   "name": "在庫担当（例）",
+   "role": "buyer",
+   "active": true
+  },
+  {
+   "id": "u0",
+   "name": "AppSheet",
+   "role": "staff",
+   "active": false,
+   "system": true
+  }
+ ],
+ "categories": [
+  {
+   "id": "c1",
+   "name": "注射・点滴",
+   "hue": 200,
+   "sort": 1
+  },
+  {
+   "id": "c2",
+   "name": "採血・検査",
+   "hue": 350,
+   "sort": 2
+  },
+  {
+   "id": "c3",
+   "name": "内視鏡",
+   "hue": 265,
+   "sort": 3
+  },
+  {
+   "id": "c4",
+   "name": "処置・衛生材料",
+   "hue": 25,
+   "sort": 4
+  },
+  {
+   "id": "c5",
+   "name": "消毒・感染対策",
+   "hue": 150,
+   "sort": 5
+  },
+  {
+   "id": "c6",
+   "name": "ワクチン・院内調剤",
+   "hue": 290,
+   "sort": 6
+  },
+  {
+   "id": "c7",
+   "name": "文具・日用品・その他",
+   "hue": 45,
+   "sort": 7
+  }
+ ],
+ "wholesalers": [
+  {
+   "id": "W-001",
+   "name": "アルフレッサ",
+   "contact": "",
+   "active": true
+  },
+  {
+   "id": "W-002",
+   "name": "メディセオ",
+   "contact": "",
+   "active": true
+  },
+  {
+   "id": "W-003",
+   "name": "スズケン",
+   "contact": "",
+   "active": true
+  }
+ ],
+ "products": [
+  {
+   "id": "P-001",
+   "jan": "",
+   "name": "トップシリンジ20mｌ",
+   "spec": "20mL (SB) 50本",
+   "maker": "AFM(トップ)",
+   "cat": "c1",
+   "wh": "W-003",
+   "unit": "箱",
+   "quote": {},
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-001.jpg"
+  },
+  {
+   "id": "P-002",
+   "jan": "4996404010041",
+   "name": "シリンジ2.5ml針なし",
+   "spec": "2.5mL 針ナシ 100本",
+   "maker": "AFM(トップ)",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1575,
+    "W-002": 2489,
+    "W-003": 1541
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-002.jpg"
+  },
+  {
+   "id": "P-003",
+   "jan": "4996404016319",
+   "name": "エクステンションチューブ　トップ",
+   "spec": "X2-100 50入",
+   "maker": "AFM(トップ)",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 9187,
+    "W-002": 13091,
+    "W-003": 7871
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-003.jpg"
+  },
+  {
+   "id": "P-004",
+   "jan": "4996404039035",
+   "name": "カテラン針25G60㎜",
+   "spec": "25GX60mm 100本",
+   "maker": "AFM(トップ)",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1662,
+    "W-002": 2219,
+    "W-003": 1682
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-004.jpg"
+  },
+  {
+   "id": "P-005",
+   "jan": "4987603114425",
+   "name": "アルショットヘキシジン0.1",
+   "spec": "2折 60包",
+   "maker": "アルフレッサメディカル",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 425
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": true,
+   "active": true,
+   "note": "",
+   "img": "img/P-005.jpg"
+  },
+  {
+   "id": "P-006",
+   "jan": "4987603115248",
+   "name": "アルショットメン",
+   "spec": "4cmX8cm 2折1枚包装120包",
+   "maker": "アルフレッサメディカル",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 532
+   },
+   "par": 3,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-006.jpg"
+  },
+  {
+   "id": "P-007",
+   "jan": "4996404164348",
+   "name": "エンドリーダーマルチタイプZ",
+   "spec": "固定ベルト同梱50入",
+   "maker": "AFM(トップ)",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 11851,
+    "W-002": 15142,
+    "W-003": 12341
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-007.jpg"
+  },
+  {
+   "id": "P-008",
+   "jan": "4987603176966",
+   "name": "メディアルコットME-S",
+   "spec": "104枚入",
+   "maker": "AFM(白十字)",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 287,
+    "W-002": 296,
+    "W-003": 353
+   },
+   "par": 3,
+   "oqd": 1,
+   "track": true,
+   "active": true,
+   "note": "",
+   "img": "img/P-008.jpg"
+  },
+  {
+   "id": "P-009",
+   "jan": "4560261629441",
+   "name": "内視鏡レンズクリーナー クリアッシュ",
+   "spec": "50mL",
+   "maker": "富士フイルムメディカル",
+   "cat": "c3",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1223,
+    "W-002": 1223
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-010",
+   "jan": "4534089663932",
+   "name": "コンファゼリーPRO",
+   "spec": "(高粘度) 150g",
+   "maker": "アルフレッサメディカル",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 655
+   },
+   "par": 3,
+   "oqd": 1,
+   "track": true,
+   "active": true,
+   "note": "",
+   "img": "img/P-010.jpg"
+  },
+  {
+   "id": "P-011",
+   "jan": "4987439092928",
+   "name": "フリースタイルリブレ2",
+   "spec": "1センサー1アプリケーター",
+   "maker": "アボット ジャパン",
+   "cat": "c2",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 6800,
+    "W-002": 6304,
+    "W-003": 6800
+   },
+   "par": 3,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-011.jpg"
+  },
+  {
+   "id": "P-012",
+   "jan": "4996404010089",
+   "name": "プラスチックシリンジ",
+   "spec": "横口 20mL 01008 50本",
+   "maker": "アズワン",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1937,
+    "W-002": 3056,
+    "W-003": 1894
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-013",
+   "jan": "4987664091413",
+   "name": "LRバードICフォーリ16FR",
+   "spec": "10mL 10入",
+   "maker": "AFM(メディコン)",
+   "cat": "c4",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 15600,
+    "W-002": 1387,
+    "W-003": 14682
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-013.jpg"
+  },
+  {
+   "id": "P-014",
+   "jan": "4987664091420",
+   "name": "LRバードICフォーリ18FR",
+   "spec": "10mL 10入",
+   "maker": "AFM(メディコン)",
+   "cat": "c4",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 15600,
+    "W-002": 1386,
+    "W-003": 14682
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-014.jpg"
+  },
+  {
+   "id": "P-015",
+   "jan": "4573451880010",
+   "name": "アルフレッサ ロールフィルム",
+   "spec": "10cmX10m",
+   "maker": "アルフレッサメディカル",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1750
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-015.jpg"
+  },
+  {
+   "id": "P-017",
+   "jan": "4931921001691",
+   "name": "CR-421WセルタックケミCRP4N 421W",
+   "spec": "25入",
+   "maker": "日本光電工業",
+   "cat": "c2",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 6380,
+    "W-002": 6380,
+    "W-003": 6765
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-018",
+   "jan": "4987128249220",
+   "name": "DTビック",
+   "spec": "0.1mL1瓶×1瓶",
+   "maker": "田辺三菱製薬",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "本",
+   "quote": {
+    "W-001": 2450,
+    "W-002": 2450,
+    "W-003": 2450
+   },
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-018.jpg"
+  },
+  {
+   "id": "P-019",
+   "jan": "4931921805701",
+   "name": "カルジオクリーム",
+   "spec": "100GX2",
+   "maker": "日本光電工業",
+   "cat": "c2",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1306,
+    "W-002": 1305,
+    "W-003": 1306
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-019.jpg"
+  },
+  {
+   "id": "P-020",
+   "jan": "4953170158049",
+   "name": "ディスポ生検鉗子",
+   "spec": "20本(若林胃腸科)",
+   "maker": "栗原医療器械店",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 63000,
+    "W-002": 68000,
+    "W-003": 72000
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-020.jpg"
+  },
+  {
+   "id": "P-021",
+   "jan": "4931921008348",
+   "name": "HA-421WセルタックケミHbA1cN421W",
+   "spec": "25入",
+   "maker": "日本光電工業",
+   "cat": "c2",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 15678,
+    "W-002": 14850,
+    "W-003": 16600
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-022",
+   "jan": "4987035196204",
+   "name": "KN1号輸液200ml",
+   "spec": "200mL1袋×20袋 (ソフトバッグ)",
+   "maker": "大塚製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 4115,
+    "W-002": 4115,
+    "W-003": 4115
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-022.jpg"
+  },
+  {
+   "id": "P-023",
+   "jan": "4987035196402",
+   "name": "KN1号輸液500ml",
+   "spec": "500mL1袋×20袋 (ソフトバッグ)",
+   "maker": "大塚製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 4311,
+    "W-002": 4311,
+    "W-003": 4311
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-023.jpg"
+  },
+  {
+   "id": "P-024",
+   "jan": "4931921800881",
+   "name": "T436D アイソトナック",
+   "spec": "3MEK-640 18L",
+   "maker": "日本光電工業",
+   "cat": "c2",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 7788,
+    "W-002": 7329
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-024.jpg"
+  },
+  {
+   "id": "P-025",
+   "jan": "4931921888339",
+   "name": "T438E クリナック3",
+   "spec": "MEK-620S 500mL",
+   "maker": "日本光電工業",
+   "cat": "c2",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 3765,
+    "W-002": 3764,
+    "W-003": 2970
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-025.jpg"
+  },
+  {
+   "id": "P-026",
+   "jan": "4931921902592",
+   "name": "T438H クリナック710",
+   "spec": "MK-710W 2000mL",
+   "maker": "日本光電工業",
+   "cat": "c2",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 10756,
+    "W-002": 11388
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-028",
+   "jan": "4987042303305",
+   "name": "アルツディスポ関節注25mg",
+   "spec": "1%2.5mL1筒×10筒 (プラスチックシリンジ・ルアーロック付き)",
+   "maker": "科研製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 5906,
+    "W-002": 5906,
+    "W-003": 6022
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-028.jpg"
+  },
+  {
+   "id": "P-029",
+   "jan": "4976558101963",
+   "name": "アルフ メディクスワブポビドンヨード",
+   "spec": "1.5 1本X30包",
+   "maker": "アルフレッサメディカル",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 980
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-029.jpg"
+  },
+  {
+   "id": "P-030",
+   "jan": "4987246790017",
+   "name": "アレックスビー筋注用",
+   "spec": "1瓶 0.5mL(溶)付",
+   "maker": "グラクソ・スミスクライン",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "本",
+   "quote": {
+    "W-001": 20000
+   },
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-030.jpg"
+  },
+  {
+   "id": "P-031",
+   "jan": "4987295511113",
+   "name": "ウロピースS 9L",
+   "spec": "100枚",
+   "maker": "協和キリン",
+   "cat": "c2",
+   "wh": "W-003",
+   "unit": "箱",
+   "quote": {
+    "W-001": 7412,
+    "W-002": 7330,
+    "W-003": 6848
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-032",
+   "jan": "4987458667855",
+   "name": "エクステンションチューブ　ニプロ",
+   "spec": "EX3-50NFR 50入",
+   "maker": "ニプロ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 11725,
+    "W-002": 11473,
+    "W-003": 12694
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-032.jpg"
+  },
+  {
+   "id": "P-033",
+   "jan": "4987350394293",
+   "name": "カテーテルチップシリンジ50ml",
+   "spec": "SS-50CZ 20入",
+   "maker": "テルモ",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1985,
+    "W-002": 2027,
+    "W-003": 2861
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-033.jpg"
+  },
+  {
+   "id": "P-034",
+   "jan": "4987376551618",
+   "name": "カルチコール注射液8.5%5mL",
+   "spec": "8.5%5mL1管×50管 (プラスチックアンプル)",
+   "maker": "日医工",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 4950,
+    "W-002": 4954
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-034.jpg"
+  },
+  {
+   "id": "P-035",
+   "jan": "4987051141042",
+   "name": "ガスコンドロップ内用液2%",
+   "spec": "20mg/mL 300mL×1瓶",
+   "maker": "キッセイ薬品工業",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 882,
+    "W-002": 899,
+    "W-003": 909
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-035.jpg"
+  },
+  {
+   "id": "P-036",
+   "jan": "4987376542029",
+   "name": "ガスチーム散4万単位/g",
+   "spec": "20000単位 分包 0.5g×120包 (1包:20000単位/0.5g)",
+   "maker": "日医工",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 11460,
+    "W-002": 11473
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-036.jpg"
+  },
+  {
+   "id": "P-037",
+   "jan": "4987614434000",
+   "name": "キシロカインビスカス2%",
+   "spec": "2%1mL 100mL×1瓶",
+   "maker": "サンド",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 487,
+    "W-002": 494,
+    "W-003": 574
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-037.jpg"
+  },
+  {
+   "id": "P-038",
+   "jan": "4987614431207",
+   "name": "キシロカイン注ポリアンプ0.5%",
+   "spec": "0.5%5mL1管×10管",
+   "maker": "サンド",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 572,
+    "W-002": 575,
+    "W-003": 637
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-038.jpg"
+  },
+  {
+   "id": "P-039",
+   "jan": "4987614435106",
+   "name": "キシロカイン液「4%」",
+   "spec": "4%1mL 100mL×1瓶",
+   "maker": "サンド",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1530,
+    "W-002": 1545,
+    "W-003": 1577
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-039.jpg"
+  },
+  {
+   "id": "P-040",
+   "jan": "4987035635314",
+   "name": "クイックナビ-Flu+COVID19 Ag",
+   "spec": "10テストX1",
+   "maker": "大塚製薬",
+   "cat": "c2",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 16000,
+    "W-002": 16470,
+    "W-003": 18200
+   },
+   "par": 5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-040.jpg"
+  },
+  {
+   "id": "P-041",
+   "jan": "4987376736329",
+   "name": "グルタチオン注射用200mg",
+   "spec": "「NIG」 200mg1管×100管",
+   "maker": "武田薬品工業",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 11492,
+    "W-002": 11492
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-042",
+   "jan": "4987086532983",
+   "name": "グルテストNEOセンサーアルミパック",
+   "spec": "30枚",
+   "maker": "三和化学研究所",
+   "cat": "c2",
+   "wh": "W-003",
+   "unit": "箱",
+   "quote": {
+    "W-001": 3081,
+    "W-003": 2755
+   },
+   "par": 5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-042.jpg"
+  },
+  {
+   "id": "P-043",
+   "jan": "",
+   "name": "ケナコルト-A皮内用関節腔内用水懸注",
+   "spec": "50mg/5mL 10mg/mL 5mL×5瓶",
+   "maker": "ブリストル・マイヤーズス",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {},
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-043.jpg"
+  },
+  {
+   "id": "P-044",
+   "jan": "4987350481092",
+   "name": "サーフロー24G",
+   "spec": "SR-OT2419CP 50入",
+   "maker": "テルモ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 5716,
+    "W-002": 5435,
+    "W-003": 5200
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-044.jpg"
+  },
+  {
+   "id": "P-045",
+   "jan": "4987246772020",
+   "name": "ザガーロカプセル0.5mg",
+   "spec": "PTP 10カプセル×3",
+   "maker": "グラクソ・スミスクライン",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 8140
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-045.jpg"
+  },
+  {
+   "id": "P-046",
+   "jan": "4987350255372",
+   "name": "シュアシールド",
+   "spec": "MN-SVS22BH 20入",
+   "maker": "テルモ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1869,
+    "W-002": 3064
+   },
+   "par": 3,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-046.jpg"
+  },
+  {
+   "id": "P-047",
+   "jan": "4987350391377",
+   "name": "シリンジ ショート 針付1ml25G",
+   "spec": "1ccX25G 100本",
+   "maker": "テルモ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1823,
+    "W-002": 2522
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-048",
+   "jan": "4987185810609",
+   "name": "シルガード9水性懸濁筋注シリンジ",
+   "spec": "0.5mL1筒×1筒",
+   "maker": "MSD",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "本",
+   "quote": {
+    "W-001": 22000,
+    "W-002": 21240,
+    "W-003": 20000
+   },
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-048.jpg"
+  },
+  {
+   "id": "P-049",
+   "jan": "4987246782012",
+   "name": "シングリックス筋注用",
+   "spec": "1瓶",
+   "maker": "グラクソ・スミスクライン",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "本",
+   "quote": {
+    "W-001": 16500
+   },
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-049.jpg"
+  },
+  {
+   "id": "P-050",
+   "jan": "4987120319617",
+   "name": "シーパラ注",
+   "spec": "2mL×10管",
+   "maker": "高田製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 572,
+    "W-002": 572
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-050.jpg"
+  },
+  {
+   "id": "P-051",
+   "jan": "4987086550444",
+   "name": "ジェントレット針",
+   "spec": "30本",
+   "maker": "三和化学研究所",
+   "cat": "c2",
+   "wh": "W-003",
+   "unit": "箱",
+   "quote": {
+    "W-001": 485,
+    "W-003": 398
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-051.jpg"
+  },
+  {
+   "id": "P-052",
+   "jan": "4987123150484",
+   "name": "ジェーピックV",
+   "spec": "1瓶 0.7mL(溶)付",
+   "maker": "武田薬品工業",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "本",
+   "quote": {
+    "W-001": 2900,
+    "W-002": 2719
+   },
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-052.jpg"
+  },
+  {
+   "id": "P-053",
+   "jan": "4987167063108",
+   "name": "スキナゲート スパット SGS25",
+   "spec": "25mmX7m 12巻",
+   "maker": "ニチバン",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1422,
+    "W-002": 1466,
+    "W-003": 1807
+   },
+   "par": 0.5,
+   "oqd": 2,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-053.jpg"
+  },
+  {
+   "id": "P-054",
+   "jan": "4987123160230",
+   "name": "タダラフィル錠10mgCI「あすか」",
+   "spec": "PTP 10錠×2",
+   "maker": "武田薬品工業",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 10000,
+    "W-002": 10000
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-054.jpg"
+  },
+  {
+   "id": "P-055",
+   "jan": "4987901126502",
+   "name": "タダラフィル錠20mgCI「VTRS」",
+   "spec": "PTP 10錠×2",
+   "maker": "ヴィアトリス製薬",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 20117,
+    "W-002": 20900
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-055.jpg"
+  },
+  {
+   "id": "P-056",
+   "jan": "4987892109355",
+   "name": "テルフィードEDシリンジ",
+   "spec": "ED-50A50 20本",
+   "maker": "テルモ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 2076,
+    "W-002": 3024,
+    "W-003": 2927
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-057",
+   "jan": "4987350394491",
+   "name": "テルモシリンジ経腸栄養用",
+   "spec": "SS-05LZ 100本",
+   "maker": "テルモ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1438,
+    "W-002": 1461
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-057.jpg"
+  },
+  {
+   "id": "P-058",
+   "jan": "4987350394637",
+   "name": "テルモシリンジ10mlロック",
+   "spec": "SS-10LZ 100本",
+   "maker": "テルモ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1913,
+    "W-002": 1943
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-058.jpg"
+  },
+  {
+   "id": "P-059",
+   "jan": "4987715005321",
+   "name": "デュオアクティブ ET",
+   "spec": "7.5X7.5 20枚",
+   "maker": "コンバテックジャパン",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 5855,
+    "W-002": 6346,
+    "W-003": 6720
+   },
+   "par": 0.5,
+   "oqd": 2,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-059.jpg"
+  },
+  {
+   "id": "P-060",
+   "jan": "",
+   "name": "デュタステリドカプセル0.5mgAV「武田テバ」",
+   "spec": "0.5mg/カプセル PTP 10カプセル×3",
+   "maker": "武田薬品工業",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {},
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-060.jpg"
+  },
+  {
+   "id": "P-061",
+   "jan": "",
+   "name": "デュタステリドカプセル0.5mgZA「AFP」",
+   "spec": "PTP 10カプセル×3",
+   "maker": "アルフレッサファーマ",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {},
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-061.jpg"
+  },
+  {
+   "id": "P-062",
+   "jan": "4987211762100",
+   "name": "ドルミカム注射液10mg",
+   "spec": "10mg2mL1管×10管",
+   "maker": "丸石製薬",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1025,
+    "W-002": 1024,
+    "W-003": 1025
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-062.jpg"
+  },
+  {
+   "id": "P-063",
+   "jan": "4987350607935",
+   "name": "ナノパスニードルII 34G",
+   "spec": "TN-3404 70入",
+   "maker": "テルモ",
+   "cat": "c2",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1380,
+    "W-002": 1438,
+    "W-003": 1408
+   },
+   "par": 5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-063.jpg"
+  },
+  {
+   "id": "P-064",
+   "jan": "4987128301010",
+   "name": "ネオビタカイン注シリンジ5mL",
+   "spec": "5mL×10筒",
+   "maker": "田辺三菱製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 3162,
+    "W-002": 3190,
+    "W-003": 3546
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-064.jpg"
+  },
+  {
+   "id": "P-065",
+   "jan": "4987350390516",
+   "name": "ネオラス21GX1.1/2RB",
+   "spec": "NN-2138R 100入",
+   "maker": "テルモ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 425,
+    "W-002": 411
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-065.jpg"
+  },
+  {
+   "id": "P-066",
+   "jan": "4987350393692",
+   "name": "ネオラス27GX1.1/2RB",
+   "spec": "NN-2738R 100入",
+   "maker": "テルモ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1126,
+    "W-002": 1567
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-067",
+   "jan": "4987073603382",
+   "name": "パンテノール注250mg「KCC」",
+   "spec": "250mg1管×50管",
+   "maker": "ネオクリティケア製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 3251
+   },
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": false,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-068",
+   "jan": "4987197626182",
+   "name": "ビタミンC注「フソー」-2g",
+   "spec": "2g/10mL×50管",
+   "maker": "扶桑薬品工業",
+   "cat": "c1",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 4727,
+    "W-002": 4632
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-069",
+   "jan": "4987274133107",
+   "name": "ビタメジン静注用",
+   "spec": "50瓶",
+   "maker": "アルフレッサファーマ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 7020
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-069.jpg"
+  },
+  {
+   "id": "P-070",
+   "jan": "4987222000291",
+   "name": "ビームゲン注0.5mL",
+   "spec": "0.5mL1瓶×1瓶",
+   "maker": "Meiji Seika ファル",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "本",
+   "quote": {
+    "W-001": 2159,
+    "W-002": 2155,
+    "W-003": 2201
+   },
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-071",
+   "jan": "4987080163312",
+   "name": "フルマゼニル静注液0.5mg「SW」",
+   "spec": "0.5mg5mL1管×5管",
+   "maker": "沢井製薬",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 4567,
+    "W-002": 4567,
+    "W-003": 4660
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-071.jpg"
+  },
+  {
+   "id": "P-072",
+   "jan": "4987458011351",
+   "name": "フローマックス 25GX11/2 RB GA",
+   "spec": "100入",
+   "maker": "ニプロ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1250,
+    "W-002": 1737,
+    "W-003": 1541
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-072.jpg"
+  },
+  {
+   "id": "P-073",
+   "jan": "4987458010019",
+   "name": "フローマックス RB 18GX1.1/2",
+   "spec": "100入",
+   "maker": "ニプロ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 425,
+    "W-002": 414,
+    "W-003": 588
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-073.jpg"
+  },
+  {
+   "id": "P-074",
+   "jan": "4987458010286",
+   "name": "フローマックス SB 27GX3/4",
+   "spec": "100入",
+   "maker": "ニプロ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 425,
+    "W-002": 414,
+    "W-003": 588
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-074.jpg"
+  },
+  {
+   "id": "P-075",
+   "jan": "4987081101276",
+   "name": "プラリアHI皮下注60mgシリンジ0.5mL",
+   "spec": "60mg0.5mL1筒×1筒",
+   "maker": "第一三共",
+   "cat": "c1",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 21480,
+    "W-002": 21317,
+    "W-003": 21480
+   },
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-075.jpg"
+  },
+  {
+   "id": "P-077",
+   "jan": "4987447025017",
+   "name": "プリビナ液0.05%",
+   "spec": "0.05%1mL 500mL×1瓶",
+   "maker": "日新製薬",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1772,
+    "W-002": 1772,
+    "W-003": 1970
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-077.jpg"
+  },
+  {
+   "id": "P-078",
+   "jan": "4987376244206",
+   "name": "プリンペラン注射液10mg",
+   "spec": "0.5%2mL1管×10管",
+   "maker": "日医工",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 605,
+    "W-002": 606
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-078.jpg"
+  },
+  {
+   "id": "P-079",
+   "jan": "4987350253071",
+   "name": "ベノジェクト2ホルダー",
+   "spec": "XX-VP010HE 250",
+   "maker": "テルモ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 2702,
+    "W-002": 3118,
+    "W-003": 3059
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-079.jpg"
+  },
+  {
+   "id": "P-080",
+   "jan": "4987081105083",
+   "name": "ボスミン注1mg",
+   "spec": "0.1%1mL1管×10管",
+   "maker": "第一三共",
+   "cat": "c1",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1660,
+    "W-002": 1675,
+    "W-003": 1660
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-080.jpg"
+  },
+  {
+   "id": "P-081",
+   "jan": "4987128207602",
+   "name": "マンジャロ皮下注2.5mgアテオス",
+   "spec": "2.5mg0.5mL1キット×2キット",
+   "maker": "田辺ファーマ",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 3428,
+    "W-002": 2571,
+    "W-003": 2571
+   },
+   "par": 10,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-081.jpg"
+  },
+  {
+   "id": "P-083",
+   "jan": "4987128305216",
+   "name": "マンジャロ皮下注5mgアテオス",
+   "spec": "5mg0.5mL1キット×2キット",
+   "maker": "田辺ファーマ",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 6856,
+    "W-002": 5142,
+    "W-003": 5142
+   },
+   "par": 6,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-083.jpg"
+  },
+  {
+   "id": "P-084",
+   "jan": "4987350373519",
+   "name": "メディセーフフィットチップ",
+   "spec": "MS-FC030 30入",
+   "maker": "テルモ",
+   "cat": "c2",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 2565,
+    "W-002": 2700,
+    "W-003": 2400
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-084.jpg"
+  },
+  {
+   "id": "P-085",
+   "jan": "4987350244437",
+   "name": "メディセーフ針",
+   "spec": "IIMS-GN4530 30本",
+   "maker": "テルモ",
+   "cat": "c2",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 367,
+    "W-002": 435,
+    "W-003": 383
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-085.jpg"
+  },
+  {
+   "id": "P-086",
+   "jan": "4987199324758",
+   "name": "メンクアッドフィ筋注",
+   "spec": "0.5mL1瓶×1瓶",
+   "maker": "サノフィ",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "本",
+   "quote": {
+    "W-001": 17569,
+    "W-002": 17569,
+    "W-003": 17909
+   },
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-086.jpg"
+  },
+  {
+   "id": "P-087",
+   "jan": "4987035485117",
+   "name": "ユービット錠100mg",
+   "spec": "100mg/錠 SP 2錠×5",
+   "maker": "大塚製薬",
+   "cat": "c2",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 23086,
+    "W-002": 23087,
+    "W-003": 23530
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-087.jpg"
+  },
+  {
+   "id": "P-088",
+   "jan": "4987087038972",
+   "name": "ラピアクタ点滴静注液バッグ300mg",
+   "spec": "300mg60mL1袋×1袋",
+   "maker": "塩野義製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 5521,
+    "W-002": 5520,
+    "W-003": 5521
+   },
+   "par": 3,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-088.jpg"
+  },
+  {
+   "id": "P-089",
+   "jan": "4987502408731",
+   "name": "ラピッドテスタ ストレップ A",
+   "spec": "10回",
+   "maker": "積水メディカル",
+   "cat": "c2",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 7941,
+    "W-002": 7760,
+    "W-003": 7941
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-089.jpg"
+  },
+  {
+   "id": "P-090",
+   "jan": "4987925101042",
+   "name": "ロセフィン点滴静注用1gバッグ",
+   "spec": "1g/キット×10袋 100mL(溶)付",
+   "maker": "太陽ファルマ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 11199,
+    "W-002": 11426,
+    "W-003": 11660
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-090.jpg"
+  },
+  {
+   "id": "P-091",
+   "jan": "4987286415086",
+   "name": "中性緩衝 ホルマリン水 10",
+   "spec": "500mL",
+   "maker": "健栄製薬",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 494,
+    "W-002": 517,
+    "W-003": 518
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-091.jpg"
+  },
+  {
+   "id": "P-093",
+   "jan": "4987128234653",
+   "name": "乾燥弱毒生水痘ワクチン「ビケン」",
+   "spec": "1瓶 0.7mL(溶)付(一人分)",
+   "maker": "田辺三菱製薬",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "本",
+   "quote": {
+    "W-001": 4100,
+    "W-002": 3860,
+    "W-003": 4000
+   },
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-093.jpg"
+  },
+  {
+   "id": "P-094",
+   "jan": "4987123140430",
+   "name": "乾燥弱毒生麻しん風しんワクチン「タケダ」",
+   "spec": "1瓶 0.7mL(溶)付(一人分)",
+   "maker": "武田薬品工業",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "本",
+   "quote": {
+    "W-001": 5400,
+    "W-002": 4911
+   },
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-094.jpg"
+  },
+  {
+   "id": "P-095",
+   "jan": "4987035175315",
+   "name": "大塚生食注100ml",
+   "spec": "100mL×10瓶 (プラスチック)",
+   "maker": "大塚製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1309,
+    "W-002": 1310,
+    "W-003": 1309
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-095.jpg"
+  },
+  {
+   "id": "P-096",
+   "jan": "4987035081517",
+   "name": "大塚生食注20ml",
+   "spec": "20mL×50管 (プラスチック)",
+   "maker": "大塚製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 4632,
+    "W-002": 4633,
+    "W-003": 4632
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-097",
+   "jan": "4987035081708",
+   "name": "大塚生食注250ml",
+   "spec": "250mL1袋×20袋 (ソフトバッグ)",
+   "maker": "大塚製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 4383,
+    "W-002": 4383,
+    "W-003": 4383
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-097.jpg"
+  },
+  {
+   "id": "P-099",
+   "jan": "4987186126549",
+   "name": "注射用水",
+   "spec": "500mL×20瓶 (プラスチック)",
+   "maker": "光製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 4775,
+    "W-002": 4872,
+    "W-003": 4871
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-100",
+   "jan": "4987211130619",
+   "name": "消毒用エタノール「マルイシ」",
+   "spec": "500mL×1瓶 (減容容器)",
+   "maker": "丸石製薬",
+   "cat": "c5",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 855,
+    "W-002": 856,
+    "W-003": 855
+   },
+   "par": 5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-100.jpg"
+  },
+  {
+   "id": "P-101",
+   "jan": "4987035243618",
+   "name": "生食注シリンジ「オーツカ」10mL",
+   "spec": "10mL1筒×10筒 (ルアースリップタイプ)",
+   "maker": "大塚製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1131,
+    "W-002": 1132
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-101.jpg"
+  },
+  {
+   "id": "P-102",
+   "jan": "4987035186311",
+   "name": "硫酸Mg補正液1mEq/mL",
+   "spec": "0.5モル20mL×50管 (プラスチック)",
+   "maker": "大塚製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 5746,
+    "W-002": 5746,
+    "W-003": 5746
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-103",
+   "jan": "4987035685029",
+   "name": "経腸用半固形剤専用アダプタ",
+   "spec": "20個(ISO80369-3)",
+   "maker": "大塚製薬",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1340,
+    "W-002": 1248,
+    "W-003": 1178
+   },
+   "par": 0.5,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-103.jpg"
+  },
+  {
+   "id": "P-104",
+   "jan": "4987350246257",
+   "name": "翼付採血セット",
+   "spec": "MN-SVS22BS 50本",
+   "maker": "テルモ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 3898,
+    "W-002": 5470
+   },
+   "par": 3,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-104.jpg"
+  },
+  {
+   "id": "P-105",
+   "jan": "4987458032530",
+   "name": "輸液セット",
+   "spec": "ISA-200E00Z 50入",
+   "maker": "ニプロ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 2250,
+    "W-002": 3477,
+    "W-003": 2706
+   },
+   "par": 1,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-105.jpg"
+  },
+  {
+   "id": "P-106",
+   "jan": "4987603115286",
+   "name": "ショットプラス",
+   "spec": "4×8㎝120包",
+   "maker": "メディウィズ",
+   "cat": "c4",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-002": 439
+   },
+   "par": 3,
+   "oqd": 6,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-106.jpg"
+  },
+  {
+   "id": "P-107",
+   "jan": "4582111152343",
+   "name": "ハイドロサイトプラス標準",
+   "spec": "66800679 10cmX10cm 10枚",
+   "maker": "AFM(スミス&ネフュ)",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 9090,
+    "W-002": 9611,
+    "W-003": 10176
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-108",
+   "jan": "4582111153432",
+   "name": "ハイドロサイトジェントル銀",
+   "spec": "66801380 7.5X7.5 10枚",
+   "maker": "AFM(スミス&ネフュ)",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 2314,
+    "W-002": 2403,
+    "W-003": 2545
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-109",
+   "jan": "4582111180308",
+   "name": "セキューラ ML",
+   "spec": "59433400 236mL",
+   "maker": "AFM(スミス&ネフュ)",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1212,
+    "W-002": 1182,
+    "W-003": 1113
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-110",
+   "jan": "4987664109064",
+   "name": "バードシルバールブリシルフォーリートレイ16Fr",
+   "spec": "6610J16RB 10入",
+   "maker": "AFM(メディコン)",
+   "cat": "c4",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 28875,
+    "W-003": 27176
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-111",
+   "jan": "4987664109071",
+   "name": "バードシルバールブリシルフォーリートレイ18Fr",
+   "spec": "6610J18RB 10入",
+   "maker": "AFM(メディコン)",
+   "cat": "c4",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 28875,
+    "W-003": 27176
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-112",
+   "jan": "4987222000260",
+   "name": "クアトロバック皮下注シリンジ",
+   "spec": "0.5mLX1シリンジ",
+   "maker": "MeijiSeikaファル",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 6200,
+    "W-002": 6500
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-113",
+   "jan": "4987222000284",
+   "name": "エイムゲン",
+   "spec": "0.5μg 1瓶",
+   "maker": "MeijiSeikaファル",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "本",
+   "quote": {
+    "W-001": 12000,
+    "W-002": 12000,
+    "W-003": 12000
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-114",
+   "jan": "4987222000307",
+   "name": "ビームゲン注0.25mL (MEIJI)",
+   "spec": "0.25mLX1瓶",
+   "maker": "MeijiSeikaファル",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "本",
+   "quote": {
+    "W-001": 1940,
+    "W-002": 1936,
+    "W-003": 1976
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-115",
+   "jan": "4987222002769",
+   "name": "クイントバック水性懸濁注射用",
+   "spec": "シリンジ0.5mL1本/1V",
+   "maker": "MeijiSeikaファル",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 14670,
+    "W-002": 12851,
+    "W-003": 14670
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-116",
+   "jan": "4987222003094",
+   "name": "コスタイベ筋注用",
+   "spec": "(冷凍) バイアル2人分 1本",
+   "maker": "MeijiSeikaファル",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 19800,
+    "W-002": 19800
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-117",
+   "jan": "4987185808408",
+   "name": "ガーダシル水性懸濁筋注シリンジ",
+   "spec": "0.5mLX1",
+   "maker": "MSD",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 12000,
+    "W-002": 12000
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-118",
+   "jan": "4987185810616",
+   "name": "ニューモバックスNPシリンジ",
+   "spec": "0.5mL",
+   "maker": "MSD",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 4304,
+    "W-002": 4304
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-119",
+   "jan": "4987185810906",
+   "name": "バクニュバンス水性懸濁注シリンジ",
+   "spec": "0.5mL 1本",
+   "maker": "MSD",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 7200,
+    "W-002": 6611
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-120",
+   "jan": "4987185810975",
+   "name": "キャップバックス筋注シリンジ",
+   "spec": "1シリンジ",
+   "maker": "MSD",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 9360,
+    "W-002": 9360,
+    "W-003": 9360
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-121",
+   "jan": "4573176159293",
+   "name": "ニューピース",
+   "spec": "WS-AD-00A ピローリリース",
+   "maker": "MTG",
+   "cat": "c7",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 9545,
+    "W-002": 9545
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-122",
+   "jan": "4974011801917",
+   "name": "リファ ストレートアイロン",
+   "spec": "RE-AT-02A プロ(白)",
+   "maker": "MTG",
+   "cat": "c7",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 16818,
+    "W-002": 16818
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-123",
+   "jan": "4974011803836",
+   "name": "ReFaドライヤー",
+   "spec": "REAX03A スマートダブル(黒)",
+   "maker": "MTG",
+   "cat": "c7",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 29091,
+    "W-002": 29091
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-124",
+   "jan": "4547458130867",
+   "name": "エルプスカルペル No11",
+   "spec": "2572602 20入",
+   "maker": "アズワン",
+   "cat": "c4",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1735,
+    "W-002": 1462,
+    "W-003": 1376
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-125",
+   "jan": "4987439092935",
+   "name": "フリースタイルリブレ2",
+   "spec": "7195501 リーダー",
+   "maker": "アボット ジャパン",
+   "cat": "c2",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 7089,
+    "W-002": 6549,
+    "W-003": 7089
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-126",
+   "jan": "4987439197951",
+   "name": "グルセルナ-REX1.5 300kcal",
+   "spec": "パウチ 200mLX30",
+   "maker": "アボット ジャパン",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 11127,
+    "W-002": 10472,
+    "W-003": 10473
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-127",
+   "jan": "4987896010817",
+   "name": "カロナール錠200",
+   "spec": "PTP 100錠",
+   "maker": "あゆみ製薬",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 579,
+    "W-002": 590,
+    "W-003": 591
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-128",
+   "jan": "4987274012877",
+   "name": "ビタミンC注「フソー」-2g (AFP)",
+   "spec": "10mLX50管",
+   "maker": "アルフレッサファーマ製品部",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 4727
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-129",
+   "jan": "4542187204797",
+   "name": "クリニーレッグバッグ",
+   "spec": "8000014807 NS 500mL 5入",
+   "maker": "アルフレッサメディカル",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 2950,
+    "W-002": 2675
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-130",
+   "jan": "4542187204803",
+   "name": "クリニーレッグバッグ",
+   "spec": "8000014808 NS 750mL 5入",
+   "maker": "アルフレッサメディカル",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 2950
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-131",
+   "jan": "4547319271449",
+   "name": "吸引カテーテル",
+   "spec": "T64A 8Fr 36cm 50本",
+   "maker": "アルフレッサメディカル",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 10812
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-132",
+   "jan": "4806019607782",
+   "name": "ソフィットラブ 5.5PC",
+   "spec": "0043049500 (さいとう内科CL)",
+   "maker": "アルフレッサメディカル",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 4200
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-133",
+   "jan": "4806019607843",
+   "name": "ソフィットラブ5.5",
+   "spec": "0043050100 PCS(さいとう内科",
+   "maker": "アルフレッサメディカル",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 4600
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-134",
+   "jan": "4987235044077",
+   "name": "アルショットバンM",
+   "spec": "ALB2727 500回",
+   "maker": "アルフレッサメディカル",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1592
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-135",
+   "jan": "4987901111102",
+   "name": "エピペン注射液0.3mg",
+   "spec": "1本",
+   "maker": "ヴィアトリス製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 9084,
+    "W-002": 9084,
+    "W-003": 9269
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-136",
+   "jan": "4987901115605",
+   "name": "デュタステリドカプセル0.5mgZA",
+   "spec": "「MYL」 PTP 30P",
+   "maker": "ヴィアトリス製薬",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 2223,
+    "W-002": 5300,
+    "W-003": 2369
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-137",
+   "jan": "4987246708012",
+   "name": "リレンザ",
+   "spec": "5mg 4ブリスターX5",
+   "maker": "グラクソ・スミスクライン",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1750
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-138",
+   "jan": "4987246759021",
+   "name": "ロタリックス内用液",
+   "spec": "1.5mLX1",
+   "maker": "グラクソ・スミスクライン",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 9500
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-139",
+   "jan": "4987246783033",
+   "name": "テリルジー200エリプタ30吸入用",
+   "spec": "1個",
+   "maker": "グラクソ・スミスクライン",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 8523
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-140",
+   "jan": "4987199323553",
+   "name": "ブスコパン注20mg",
+   "spec": "1mLX10管",
+   "maker": "サノフィ",
+   "cat": "c1",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 572,
+    "W-002": 562,
+    "W-003": 571
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-141",
+   "jan": "4987199330414",
+   "name": "アクトヒブ",
+   "spec": "1瓶",
+   "maker": "サノフィ",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "本",
+   "quote": {
+    "W-001": 4401,
+    "W-002": 4401,
+    "W-003": 4487
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-142",
+   "jan": "4987614429006",
+   "name": "アネキセート注射0.5mg",
+   "spec": "5mLX5管",
+   "maker": "サンド",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 6714,
+    "W-002": 6781,
+    "W-003": 7536
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-143",
+   "jan": "4987103012795",
+   "name": "フェインジェクト静注500mg",
+   "spec": "10mLX1瓶",
+   "maker": "ゼリア新薬工業",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 5130,
+    "W-002": 5131,
+    "W-003": 5235
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-144",
+   "jan": "4987350005854",
+   "name": "アセリオ静注液1000mgバッグ",
+   "spec": "100mLX20袋",
+   "maker": "テルモ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 5290,
+    "W-002": 5372,
+    "W-003": 5899
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-145",
+   "jan": "4987350043597",
+   "name": "SVセット 23GX5/8 Dタイプ",
+   "spec": "SV-23DLK 50入",
+   "maker": "テルモ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1782,
+    "W-002": 1909
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-146",
+   "jan": "4987350481139",
+   "name": "サーフロー22G SR-OT2225CP",
+   "spec": "50入",
+   "maker": "テルモ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 5716,
+    "W-002": 5435,
+    "W-003": 5200
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-147",
+   "jan": "4987892033834",
+   "name": "電子血圧計 エレマーノ2",
+   "spec": "ES-H56",
+   "maker": "テルモ",
+   "cat": "c2",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 21341,
+    "W-002": 20524
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-148",
+   "jan": "4547410137200",
+   "name": "ESR100 水フィルター",
+   "spec": "16100955 AER WATER FILT",
+   "maker": "ニスコ",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 19000,
+    "W-002": 20023
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-149",
+   "jan": "4547410137217",
+   "name": "ESR100 エアフィルター",
+   "spec": "16100967 AER AIR FILT",
+   "maker": "ニスコ",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 17000,
+    "W-002": 17411
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-150",
+   "jan": "4547410137224",
+   "name": "ESR100臭気フィルター",
+   "spec": "16100979 AER GAS FILT",
+   "maker": "ニスコ",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 8800,
+    "W-002": 8705
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-151",
+   "jan": "4987473005014",
+   "name": "エスサイド消毒液6%過酢酸製剤",
+   "spec": "750mL 6セット",
+   "maker": "ニスコ",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 65000
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-152",
+   "jan": "9900005457063",
+   "name": "洗浄剤エンドフラッシュ",
+   "spec": "1L×6本",
+   "maker": "ニスコ",
+   "cat": "c3",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 11500
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-153",
+   "jan": "4987458010330",
+   "name": "フローマックス 18GX1 RBGA",
+   "spec": "100入",
+   "maker": "ニプロ",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 425,
+    "W-002": 463,
+    "W-003": 586
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-154",
+   "jan": "4987190033000",
+   "name": "フェキソフェナジン塩酸塩錠60mg",
+   "spec": "「NP」 PTP 100錠",
+   "maker": "ニプロ(株)医薬営業本部",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1951,
+    "W-002": 1990,
+    "W-003": 1991
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-155",
+   "jan": "4987190119704",
+   "name": "ゾレドロン酸点滴静注4mg/100mLバッグ「ニプロ」",
+   "spec": "1袋",
+   "maker": "ニプロ(株)医薬営業本部",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 5390,
+    "W-002": 5391,
+    "W-003": 5500
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-156",
+   "jan": "4987443380516",
+   "name": "ゾレア皮下注150mgシリンジ",
+   "spec": "1シリンジ",
+   "maker": "ノバルティス ファーマ",
+   "cat": "c1",
+   "wh": "W-003",
+   "unit": "箱",
+   "quote": {
+    "W-001": 18550,
+    "W-002": 18550,
+    "W-003": 18407
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-157",
+   "jan": "4987443409989",
+   "name": "ゾレア皮下注150mgペン",
+   "spec": "1キット",
+   "maker": "ノバルティス ファーマ",
+   "cat": "c1",
+   "wh": "W-003",
+   "unit": "箱",
+   "quote": {
+    "W-001": 18940,
+    "W-002": 18940,
+    "W-003": 18794
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-158",
+   "jan": "4987616003631",
+   "name": "ペンニードル プラス 32G 4mm",
+   "spec": "70本",
+   "maker": "ノボノルディスクファーマ",
+   "cat": "c2",
+   "wh": "W-003",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1311,
+    "W-003": 1272
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-159",
+   "jan": "4987114164704",
+   "name": "プレベナー13水性懸濁注",
+   "spec": "0.5mLX1シリンジ",
+   "maker": "ファイザー",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 6959,
+    "W-002": 7200
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-160",
+   "jan": "4987114164803",
+   "name": "プレベナー20水性懸濁注",
+   "spec": "0.5mLX1シリンジ",
+   "maker": "ファイザー",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 6959,
+    "W-002": 6750,
+    "W-003": 6959
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-161",
+   "jan": "4987114974303",
+   "name": "コミナティ筋注シリンジ12歳以上用",
+   "spec": "1シリンジ",
+   "maker": "ファイザー",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 11000,
+    "W-002": 10698
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-162",
+   "jan": "4987114974402",
+   "name": "コミナティ筋注シリンジ12歳以上用",
+   "spec": "5シリンジ",
+   "maker": "ファイザー",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 55000,
+    "W-002": 53487
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-163",
+   "jan": "4987114976406",
+   "name": "コミナティ筋注シリンジ12歳以上用",
+   "spec": "(2024/2025) 10本",
+   "maker": "ファイザー",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 110000
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-164",
+   "jan": "4987114976901",
+   "name": "コミナティ筋注シリンジ12歳以上用",
+   "spec": "(2024/2025) 1本",
+   "maker": "ファイザー",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 11000
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-165",
+   "jan": "4538612630521",
+   "name": "プリンターペーパーNo16",
+   "spec": "COL-RPAP-NO16 10巻",
+   "maker": "フクダコーリン",
+   "cat": "c2",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 8906,
+    "W-002": 8382,
+    "W-003": 7917
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-166",
+   "jan": "4580141660616",
+   "name": "マルチフィルム ロ-ル 100MMX10M",
+   "spec": "MW01004100 1カン",
+   "maker": "メディウイズ",
+   "cat": "c4",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-002": 2681
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-167",
+   "jan": "4580473870219",
+   "name": "ヘキシジン消毒綿0.2% 4X4CM",
+   "spec": "MW0700360 2マイX60ホウ",
+   "maker": "メディウイズ",
+   "cat": "c5",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-002": 363
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-168",
+   "jan": "4958286050812",
+   "name": "ワンプッシュ綿棒P NO.12(1本入)",
+   "spec": "MW10001P121 24フクロ",
+   "maker": "メディウイズ",
+   "cat": "c4",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-002": 1025
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-169",
+   "jan": "4987167055158",
+   "name": "注射パッチ Mサイズ",
+   "spec": "MW01001M 8マイX60フクロ",
+   "maker": "メディウイズ",
+   "cat": "c1",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-002": 1603
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-170",
+   "jan": "4987518509071",
+   "name": "SARS-CoV-2 & FluA/B ラピッド抗原",
+   "spec": "509071 25テスト",
+   "maker": "ロシュ・D",
+   "cat": "c2",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 25862,
+    "W-002": 26470,
+    "W-003": 26470
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-171",
+   "jan": "4987060008411",
+   "name": "デザレックス錠5mg",
+   "spec": "PTP 100錠",
+   "maker": "杏林製薬",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 2975,
+    "W-002": 2976,
+    "W-003": 2977
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-172",
+   "jan": "4987286100883",
+   "name": "炭酸水素ナトリウム「ケンエー」",
+   "spec": "1gX1050包",
+   "maker": "健栄製薬",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 3991,
+    "W-002": 3959,
+    "W-003": 4232
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-173",
+   "jan": "4987186144116",
+   "name": "注射用水",
+   "spec": "P 100mLX10瓶",
+   "maker": "光製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1309,
+    "W-002": 1336,
+    "W-003": 1336
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-174",
+   "jan": "4987502542985",
+   "name": "ラピッドテスタRSVアデノ・NEXT",
+   "spec": "10テスト",
+   "maker": "積水メディカル",
+   "cat": "c2",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 16941,
+    "W-002": 16941,
+    "W-003": 18000
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-175",
+   "jan": "4580433730317",
+   "name": "点滴センサ",
+   "spec": "M9700102 IDC2501SA Dripix",
+   "maker": "村中医療器",
+   "cat": "c2",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 30000
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-176",
+   "jan": "4987035192213",
+   "name": "ヘパリンNaロック10単位/mLシリンジ",
+   "spec": "10mLX10筒",
+   "maker": "大塚製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1122,
+    "W-002": 1123,
+    "W-003": 1122
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-177",
+   "jan": "4987035192619",
+   "name": "ヘパリンNaロック100単位/mLシリンジ",
+   "spec": "10mLX10筒",
+   "maker": "大塚製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1407,
+    "W-002": 1408,
+    "W-003": 1407
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-178",
+   "jan": "4987035194200",
+   "name": "アミノレバン点滴静注",
+   "spec": "200mLX20袋",
+   "maker": "大塚製薬",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 8321,
+    "W-002": 8321,
+    "W-003": 8321
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-179",
+   "jan": "4987035608820",
+   "name": "半固形剤吸引用コネクタ",
+   "spec": "10個(ISO80369-3)",
+   "maker": "大塚製薬",
+   "cat": "c4",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1100,
+    "W-002": 1100,
+    "W-003": 1100
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-180",
+   "jan": "4987035618119",
+   "name": "エクエル プチ",
+   "spec": "(限定) 60粒X1袋",
+   "maker": "大塚製薬",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 3150,
+    "W-002": 3150
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-181",
+   "jan": "4987081091034",
+   "name": "ダイチロナ筋注",
+   "spec": "(2026) 0.6MLX1V",
+   "maker": "第一三共",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-002": 9920
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-182",
+   "jan": "4987081100293",
+   "name": "ロキソニンテープ50mg",
+   "spec": "70枚",
+   "maker": "第一三共",
+   "cat": "c4",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 833,
+    "W-002": 817,
+    "W-003": 832
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-183",
+   "jan": "4987081101207",
+   "name": "ランマーク皮下注120mg",
+   "spec": "1.7mLX1瓶",
+   "maker": "第一三共",
+   "cat": "c1",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 37500,
+    "W-002": 37380,
+    "W-003": 37500
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-184",
+   "jan": "4987081101238",
+   "name": "プラリア皮下注60mgシリンジ",
+   "spec": "1mLX1本",
+   "maker": "第一三共",
+   "cat": "c1",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 21480,
+    "W-002": 21317,
+    "W-003": 21480
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-185",
+   "jan": "4987081102679",
+   "name": "フルミスト点鼻液",
+   "spec": "0.2mL 10本",
+   "maker": "第一三共",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 50000,
+    "W-002": 50000,
+    "W-003": 50000
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-186",
+   "jan": "4987081108855",
+   "name": "タリージェ錠15mg",
+   "spec": "PTP 100錠",
+   "maker": "第一三共",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 13790,
+    "W-002": 13791,
+    "W-003": 13790
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-187",
+   "jan": "4987081112203",
+   "name": "はしか風しん混合生ワクチン",
+   "spec": "「第一三共」 1人分",
+   "maker": "第一三共",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 5400,
+    "W-002": 6050,
+    "W-003": 6050
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-188",
+   "jan": "4987136100278",
+   "name": "タミフルカプセル75",
+   "spec": "PTP 10P",
+   "maker": "中外製薬",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 1447,
+    "W-002": 1535,
+    "W-003": 1514
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-189",
+   "jan": "4987128006496",
+   "name": "デパス錠0.5mg",
+   "spec": "(向精神薬) PTP 100錠",
+   "maker": "田辺ファーマ",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 981,
+    "W-002": 981,
+    "W-003": 982
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-190",
+   "jan": "4987128118472",
+   "name": "ミールビック(麻疹風疹ワクチン)",
+   "spec": "0.7mL",
+   "maker": "田辺ファーマ",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 5400,
+    "W-002": 6050
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-191",
+   "jan": "4987128182008",
+   "name": "テトラビック皮下注シリンジ",
+   "spec": "0.5mLX1シリンジ",
+   "maker": "田辺ファーマ",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 6200,
+    "W-002": 6600
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-192",
+   "jan": "4987128195510",
+   "name": "沈降破傷風トキソイド「生研」",
+   "spec": "0.5mLX1瓶",
+   "maker": "田辺ファーマ",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "本",
+   "quote": {
+    "W-001": 1053,
+    "W-002": 1066,
+    "W-003": 1074
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-193",
+   "jan": "4987128213733",
+   "name": "インフルエンザHAワクチン「ビケンHA」",
+   "spec": "1mLX2本",
+   "maker": "田辺ファーマ",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 5400,
+    "W-002": 6000
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-194",
+   "jan": "4987128290253",
+   "name": "ミールビックII皮下注用",
+   "spec": "1人分",
+   "maker": "田辺ファーマ",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 5400,
+    "W-002": 6050,
+    "W-003": 6050
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-195",
+   "jan": "4987376522717",
+   "name": "トラネキサム酸錠250mg「日医工」",
+   "spec": "PTP 100錠",
+   "maker": "日医工",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 981,
+    "W-002": 963
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-196",
+   "jan": "4987376556521",
+   "name": "ラシックス注20mg",
+   "spec": "2mLX50管",
+   "maker": "日医工",
+   "cat": "c1",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 4727,
+    "W-002": 4632
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-197",
+   "jan": "4987376850209",
+   "name": "デパケンR錠200mg",
+   "spec": "PTP 100錠",
+   "maker": "日医工",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 981,
+    "W-002": 963
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-198",
+   "jan": "4931921054383",
+   "name": "アイソトナック3",
+   "spec": "MEK-640-TO MEK-640 18L",
+   "maker": "日本光電工業",
+   "cat": "c2",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 7788,
+    "W-002": 7329,
+    "W-003": 7329
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-199",
+   "jan": "4931921902417",
+   "name": "使い捨てパッド P-740",
+   "spec": "1組",
+   "maker": "日本光電工業",
+   "cat": "c2",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 10500,
+    "W-002": 10777,
+    "W-003": 11412
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-200",
+   "jan": "4931921902578",
+   "name": "ヘモライナック310 MK-310W",
+   "spec": "T493D 250mL",
+   "maker": "日本光電工業",
+   "cat": "c2",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 9700,
+    "W-002": 9129,
+    "W-003": 9129
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-201",
+   "jan": "4996404352011",
+   "name": "ルネミッシュ",
+   "spec": "417011365 25本",
+   "maker": "富士フイルムメディカル",
+   "cat": "c3",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 9000,
+    "W-002": 8470,
+    "W-003": 8000
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-202",
+   "jan": "4987123126397",
+   "name": "乾燥弱毒生麻しんワクチン",
+   "spec": "「タケダ」 1人分",
+   "maker": "武田薬品工業",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 2300,
+    "W-002": 2800
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-203",
+   "jan": "4987123134859",
+   "name": "乾燥弱毒生おたふくかぜ",
+   "spec": "ワクチン「タケダ」 1人分",
+   "maker": "武田薬品工業",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 2510,
+    "W-002": 2343
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-204",
+   "jan": "4987123134873",
+   "name": "乾燥弱毒生風しんワクチン",
+   "spec": "「タケダ」 1人分",
+   "maker": "武田薬品工業",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 2435,
+    "W-002": 2273
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-205",
+   "jan": "4987123159227",
+   "name": "インフルエンザHAワクチン「生研」",
+   "spec": "1mL (Q)",
+   "maker": "武田薬品工業",
+   "cat": "c6",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 2700,
+    "W-002": 2650
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  },
+  {
+   "id": "P-206",
+   "jan": "4987123160322",
+   "name": "リュープリンSR注射用キット",
+   "spec": "11.25mg 1筒",
+   "maker": "武田薬品工業",
+   "cat": "c1",
+   "wh": "W-002",
+   "unit": "箱",
+   "quote": {
+    "W-001": 36081,
+    "W-002": 34740
+   },
+   "par": null,
+   "oqd": null,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": ""
+  }
+ ],
+ "lots": [
+  {
+   "id": "L1",
+   "pid": "P-001",
+   "exp": null
+  },
+  {
+   "id": "L4",
+   "pid": "P-002",
+   "exp": null
+  },
+  {
+   "id": "L7",
+   "pid": "P-003",
+   "exp": null
+  },
+  {
+   "id": "L10",
+   "pid": "P-004",
+   "exp": null
+  },
+  {
+   "id": "L13",
+   "pid": "P-005",
+   "exp": null
+  },
+  {
+   "id": "L16",
+   "pid": "P-007",
+   "exp": null
+  },
+  {
+   "id": "L19",
+   "pid": "P-008",
+   "exp": null
+  },
+  {
+   "id": "L22",
+   "pid": "P-009",
+   "exp": null
+  },
+  {
+   "id": "L25",
+   "pid": "P-010",
+   "exp": null
+  },
+  {
+   "id": "L28",
+   "pid": "P-011",
+   "exp": null
+  },
+  {
+   "id": "L31",
+   "pid": "P-013",
+   "exp": null
+  },
+  {
+   "id": "L34",
+   "pid": "P-014",
+   "exp": null
+  },
+  {
+   "id": "L37",
+   "pid": "P-015",
+   "exp": null
+  },
+  {
+   "id": "L40",
+   "pid": "P-017",
+   "exp": null
+  },
+  {
+   "id": "L43",
+   "pid": "P-019",
+   "exp": null
+  },
+  {
+   "id": "L46",
+   "pid": "P-020",
+   "exp": null
+  },
+  {
+   "id": "L49",
+   "pid": "P-021",
+   "exp": null
+  },
+  {
+   "id": "L52",
+   "pid": "P-022",
+   "exp": null
+  },
+  {
+   "id": "L55",
+   "pid": "P-023",
+   "exp": null
+  },
+  {
+   "id": "L58",
+   "pid": "P-025",
+   "exp": null
+  },
+  {
+   "id": "L61",
+   "pid": "P-026",
+   "exp": null
+  },
+  {
+   "id": "L64",
+   "pid": "P-028",
+   "exp": null
+  },
+  {
+   "id": "L67",
+   "pid": "P-029",
+   "exp": null
+  },
+  {
+   "id": "L70",
+   "pid": "P-031",
+   "exp": null
+  },
+  {
+   "id": "L73",
+   "pid": "P-032",
+   "exp": null
+  },
+  {
+   "id": "L76",
+   "pid": "P-033",
+   "exp": null
+  },
+  {
+   "id": "L79",
+   "pid": "P-034",
+   "exp": null
+  },
+  {
+   "id": "L82",
+   "pid": "P-035",
+   "exp": null
+  },
+  {
+   "id": "L85",
+   "pid": "P-037",
+   "exp": null
+  },
+  {
+   "id": "L88",
+   "pid": "P-038",
+   "exp": null
+  },
+  {
+   "id": "L91",
+   "pid": "P-039",
+   "exp": null
+  },
+  {
+   "id": "L94",
+   "pid": "P-040",
+   "exp": null
+  },
+  {
+   "id": "L97",
+   "pid": "P-041",
+   "exp": null
+  },
+  {
+   "id": "L100",
+   "pid": "P-043",
+   "exp": null
+  },
+  {
+   "id": "L103",
+   "pid": "P-044",
+   "exp": null
+  },
+  {
+   "id": "L106",
+   "pid": "P-045",
+   "exp": null
+  },
+  {
+   "id": "L109",
+   "pid": "P-046",
+   "exp": null
+  },
+  {
+   "id": "L112",
+   "pid": "P-047",
+   "exp": null
+  },
+  {
+   "id": "L115",
+   "pid": "P-049",
+   "exp": null
+  },
+  {
+   "id": "L118",
+   "pid": "P-050",
+   "exp": null
+  },
+  {
+   "id": "L121",
+   "pid": "P-051",
+   "exp": null
+  },
+  {
+   "id": "L124",
+   "pid": "P-052",
+   "exp": null
+  },
+  {
+   "id": "L127",
+   "pid": "P-053",
+   "exp": null
+  },
+  {
+   "id": "L130",
+   "pid": "P-055",
+   "exp": null
+  },
+  {
+   "id": "L133",
+   "pid": "P-056",
+   "exp": null
+  },
+  {
+   "id": "L136",
+   "pid": "P-057",
+   "exp": null
+  },
+  {
+   "id": "L139",
+   "pid": "P-058",
+   "exp": null
+  },
+  {
+   "id": "L142",
+   "pid": "P-059",
+   "exp": null
+  },
+  {
+   "id": "L145",
+   "pid": "P-061",
+   "exp": null
+  },
+  {
+   "id": "L148",
+   "pid": "P-062",
+   "exp": null
+  },
+  {
+   "id": "L151",
+   "pid": "P-063",
+   "exp": null
+  },
+  {
+   "id": "L154",
+   "pid": "P-064",
+   "exp": null
+  },
+  {
+   "id": "L157",
+   "pid": "P-065",
+   "exp": null
+  },
+  {
+   "id": "L160",
+   "pid": "P-067",
+   "exp": null
+  },
+  {
+   "id": "L163",
+   "pid": "P-068",
+   "exp": null
+  },
+  {
+   "id": "L166",
+   "pid": "P-069",
+   "exp": null
+  },
+  {
+   "id": "L169",
+   "pid": "P-070",
+   "exp": null
+  },
+  {
+   "id": "L172",
+   "pid": "P-071",
+   "exp": null
+  },
+  {
+   "id": "L175",
+   "pid": "P-073",
+   "exp": null
+  },
+  {
+   "id": "L178",
+   "pid": "P-074",
+   "exp": null
+  },
+  {
+   "id": "L181",
+   "pid": "P-075",
+   "exp": null
+  },
+  {
+   "id": "L184",
+   "pid": "P-077",
+   "exp": null
+  },
+  {
+   "id": "L187",
+   "pid": "P-079",
+   "exp": null
+  },
+  {
+   "id": "L190",
+   "pid": "P-080",
+   "exp": null
+  },
+  {
+   "id": "L193",
+   "pid": "P-081",
+   "exp": null
+  },
+  {
+   "id": "L196",
+   "pid": "P-083",
+   "exp": null
+  },
+  {
+   "id": "L199",
+   "pid": "P-085",
+   "exp": null
+  },
+  {
+   "id": "L202",
+   "pid": "P-086",
+   "exp": null
+  },
+  {
+   "id": "L205",
+   "pid": "P-087",
+   "exp": null
+  },
+  {
+   "id": "L208",
+   "pid": "P-088",
+   "exp": null
+  },
+  {
+   "id": "L211",
+   "pid": "P-089",
+   "exp": null
+  },
+  {
+   "id": "L214",
+   "pid": "P-091",
+   "exp": null
+  },
+  {
+   "id": "L217",
+   "pid": "P-093",
+   "exp": null
+  },
+  {
+   "id": "L220",
+   "pid": "P-094",
+   "exp": null
+  },
+  {
+   "id": "L223",
+   "pid": "P-095",
+   "exp": null
+  },
+  {
+   "id": "L226",
+   "pid": "P-097",
+   "exp": null
+  },
+  {
+   "id": "L229",
+   "pid": "P-099",
+   "exp": null
+  },
+  {
+   "id": "L232",
+   "pid": "P-100",
+   "exp": null
+  },
+  {
+   "id": "L235",
+   "pid": "P-101",
+   "exp": null
+  },
+  {
+   "id": "L238",
+   "pid": "P-103",
+   "exp": null
+  },
+  {
+   "id": "L241",
+   "pid": "P-104",
+   "exp": null
+  },
+  {
+   "id": "L244",
+   "pid": "P-105",
+   "exp": null
+  },
+  {
+   "id": "L247",
+   "pid": "P-106",
+   "exp": null
+  },
+  {
+   "id": "L256",
+   "pid": "P-005",
+   "exp": "2026-12-10"
+  },
+  {
+   "id": "L259",
+   "pid": "P-008",
+   "exp": "2026-12-23"
+  },
+  {
+   "id": "L262",
+   "pid": "P-010",
+   "exp": "2026-12-03"
+  }
+ ],
+ "moves": [
+  {
+   "id": "M3",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-001",
+   "lotId": "L1",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G2"
+  },
+  {
+   "id": "M6",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-002",
+   "lotId": "L4",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G5"
+  },
+  {
+   "id": "M9",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-003",
+   "lotId": "L7",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G8"
+  },
+  {
+   "id": "M12",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-004",
+   "lotId": "L10",
+   "type": "棚卸し調整",
+   "qty": 4,
+   "g": "G11"
+  },
+  {
+   "id": "M15",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-005",
+   "lotId": "L13",
+   "type": "棚卸し調整",
+   "qty": 5,
+   "g": "G14"
+  },
+  {
+   "id": "M18",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-007",
+   "lotId": "L16",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G17"
+  },
+  {
+   "id": "M21",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-008",
+   "lotId": "L19",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G20"
+  },
+  {
+   "id": "M24",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-009",
+   "lotId": "L22",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G23"
+  },
+  {
+   "id": "M27",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-010",
+   "lotId": "L25",
+   "type": "棚卸し調整",
+   "qty": 4,
+   "g": "G26"
+  },
+  {
+   "id": "M30",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-011",
+   "lotId": "L28",
+   "type": "棚卸し調整",
+   "qty": 5,
+   "g": "G29"
+  },
+  {
+   "id": "M33",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-013",
+   "lotId": "L31",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G32"
+  },
+  {
+   "id": "M36",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-014",
+   "lotId": "L34",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G35"
+  },
+  {
+   "id": "M39",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-015",
+   "lotId": "L37",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G38"
+  },
+  {
+   "id": "M42",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-017",
+   "lotId": "L40",
+   "type": "棚卸し調整",
+   "qty": 5,
+   "g": "G41"
+  },
+  {
+   "id": "M45",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-019",
+   "lotId": "L43",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G44"
+  },
+  {
+   "id": "M48",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-020",
+   "lotId": "L46",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G47"
+  },
+  {
+   "id": "M51",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-021",
+   "lotId": "L49",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G50"
+  },
+  {
+   "id": "M54",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-022",
+   "lotId": "L52",
+   "type": "棚卸し調整",
+   "qty": 4,
+   "g": "G53"
+  },
+  {
+   "id": "M57",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-023",
+   "lotId": "L55",
+   "type": "棚卸し調整",
+   "qty": 5,
+   "g": "G56"
+  },
+  {
+   "id": "M60",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-025",
+   "lotId": "L58",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G59"
+  },
+  {
+   "id": "M63",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-026",
+   "lotId": "L61",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G62"
+  },
+  {
+   "id": "M66",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-028",
+   "lotId": "L64",
+   "type": "棚卸し調整",
+   "qty": 4,
+   "g": "G65"
+  },
+  {
+   "id": "M69",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-029",
+   "lotId": "L67",
+   "type": "棚卸し調整",
+   "qty": 5,
+   "g": "G68"
+  },
+  {
+   "id": "M72",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-031",
+   "lotId": "L70",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G71"
+  },
+  {
+   "id": "M75",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-032",
+   "lotId": "L73",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G74"
+  },
+  {
+   "id": "M78",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-033",
+   "lotId": "L76",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G77"
+  },
+  {
+   "id": "M81",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-034",
+   "lotId": "L79",
+   "type": "棚卸し調整",
+   "qty": 4,
+   "g": "G80"
+  },
+  {
+   "id": "M84",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-035",
+   "lotId": "L82",
+   "type": "棚卸し調整",
+   "qty": 5,
+   "g": "G83"
+  },
+  {
+   "id": "M87",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-037",
+   "lotId": "L85",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G86"
+  },
+  {
+   "id": "M90",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-038",
+   "lotId": "L88",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G89"
+  },
+  {
+   "id": "M93",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-039",
+   "lotId": "L91",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G92"
+  },
+  {
+   "id": "M96",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-040",
+   "lotId": "L94",
+   "type": "棚卸し調整",
+   "qty": 4,
+   "g": "G95"
+  },
+  {
+   "id": "M99",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-041",
+   "lotId": "L97",
+   "type": "棚卸し調整",
+   "qty": 5,
+   "g": "G98"
+  },
+  {
+   "id": "M102",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-043",
+   "lotId": "L100",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G101"
+  },
+  {
+   "id": "M105",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-044",
+   "lotId": "L103",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G104"
+  },
+  {
+   "id": "M108",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-045",
+   "lotId": "L106",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G107"
+  },
+  {
+   "id": "M111",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-046",
+   "lotId": "L109",
+   "type": "棚卸し調整",
+   "qty": 4,
+   "g": "G110"
+  },
+  {
+   "id": "M114",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-047",
+   "lotId": "L112",
+   "type": "棚卸し調整",
+   "qty": 5,
+   "g": "G113"
+  },
+  {
+   "id": "M117",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-049",
+   "lotId": "L115",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G116"
+  },
+  {
+   "id": "M120",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-050",
+   "lotId": "L118",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G119"
+  },
+  {
+   "id": "M123",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-051",
+   "lotId": "L121",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G122"
+  },
+  {
+   "id": "M126",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-052",
+   "lotId": "L124",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G125"
+  },
+  {
+   "id": "M129",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-053",
+   "lotId": "L127",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G128"
+  },
+  {
+   "id": "M132",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-055",
+   "lotId": "L130",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G131"
+  },
+  {
+   "id": "M135",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-056",
+   "lotId": "L133",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G134"
+  },
+  {
+   "id": "M138",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-057",
+   "lotId": "L136",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G137"
+  },
+  {
+   "id": "M141",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-058",
+   "lotId": "L139",
+   "type": "棚卸し調整",
+   "qty": 4,
+   "g": "G140"
+  },
+  {
+   "id": "M144",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-059",
+   "lotId": "L142",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G143"
+  },
+  {
+   "id": "M147",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-061",
+   "lotId": "L145",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G146"
+  },
+  {
+   "id": "M150",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-062",
+   "lotId": "L148",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G149"
+  },
+  {
+   "id": "M153",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-063",
+   "lotId": "L151",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G152"
+  },
+  {
+   "id": "M156",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-064",
+   "lotId": "L154",
+   "type": "棚卸し調整",
+   "qty": 4,
+   "g": "G155"
+  },
+  {
+   "id": "M159",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-065",
+   "lotId": "L157",
+   "type": "棚卸し調整",
+   "qty": 5,
+   "g": "G158"
+  },
+  {
+   "id": "M162",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-067",
+   "lotId": "L160",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G161"
+  },
+  {
+   "id": "M165",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-068",
+   "lotId": "L163",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G164"
+  },
+  {
+   "id": "M168",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-069",
+   "lotId": "L166",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G167"
+  },
+  {
+   "id": "M171",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-070",
+   "lotId": "L169",
+   "type": "棚卸し調整",
+   "qty": 4,
+   "g": "G170"
+  },
+  {
+   "id": "M174",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-071",
+   "lotId": "L172",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G173"
+  },
+  {
+   "id": "M177",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-073",
+   "lotId": "L175",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G176"
+  },
+  {
+   "id": "M180",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-074",
+   "lotId": "L178",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G179"
+  },
+  {
+   "id": "M183",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-075",
+   "lotId": "L181",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G182"
+  },
+  {
+   "id": "M186",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-077",
+   "lotId": "L184",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G185"
+  },
+  {
+   "id": "M189",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-079",
+   "lotId": "L187",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G188"
+  },
+  {
+   "id": "M192",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-080",
+   "lotId": "L190",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G191"
+  },
+  {
+   "id": "M195",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-081",
+   "lotId": "L193",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G194"
+  },
+  {
+   "id": "M198",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-083",
+   "lotId": "L196",
+   "type": "棚卸し調整",
+   "qty": 5,
+   "g": "G197"
+  },
+  {
+   "id": "M201",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-085",
+   "lotId": "L199",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G200"
+  },
+  {
+   "id": "M204",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-086",
+   "lotId": "L202",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G203"
+  },
+  {
+   "id": "M207",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-087",
+   "lotId": "L205",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G206"
+  },
+  {
+   "id": "M210",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-088",
+   "lotId": "L208",
+   "type": "棚卸し調整",
+   "qty": 4,
+   "g": "G209"
+  },
+  {
+   "id": "M213",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-089",
+   "lotId": "L211",
+   "type": "棚卸し調整",
+   "qty": 5,
+   "g": "G212"
+  },
+  {
+   "id": "M216",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-091",
+   "lotId": "L214",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G215"
+  },
+  {
+   "id": "M219",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-093",
+   "lotId": "L217",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G218"
+  },
+  {
+   "id": "M222",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-094",
+   "lotId": "L220",
+   "type": "棚卸し調整",
+   "qty": 4,
+   "g": "G221"
+  },
+  {
+   "id": "M225",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-095",
+   "lotId": "L223",
+   "type": "棚卸し調整",
+   "qty": 5,
+   "g": "G224"
+  },
+  {
+   "id": "M228",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-097",
+   "lotId": "L226",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G227"
+  },
+  {
+   "id": "M231",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-099",
+   "lotId": "L229",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G230"
+  },
+  {
+   "id": "M234",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-100",
+   "lotId": "L232",
+   "type": "棚卸し調整",
+   "qty": 4,
+   "g": "G233"
+  },
+  {
+   "id": "M237",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-101",
+   "lotId": "L235",
+   "type": "棚卸し調整",
+   "qty": 5,
+   "g": "G236"
+  },
+  {
+   "id": "M240",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-103",
+   "lotId": "L238",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G239"
+  },
+  {
+   "id": "M243",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-104",
+   "lotId": "L241",
+   "type": "棚卸し調整",
+   "qty": 2,
+   "g": "G242"
+  },
+  {
+   "id": "M246",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-105",
+   "lotId": "L244",
+   "type": "棚卸し調整",
+   "qty": 3,
+   "g": "G245"
+  },
+  {
+   "id": "M249",
+   "at": "2026-11-05T08:15:00.000Z",
+   "user": "u1",
+   "note": "初期在庫（例）",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-106",
+   "lotId": "L247",
+   "type": "棚卸し調整",
+   "qty": 1,
+   "g": "G248"
+  },
+  {
+   "id": "M258",
+   "at": "2026-11-15T01:20:00.000Z",
+   "user": "u3",
+   "note": "",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-005",
+   "lotId": "L256",
+   "type": "入荷",
+   "qty": 1,
+   "g": "G257"
+  },
+  {
+   "id": "M261",
+   "at": "2026-11-15T01:20:00.000Z",
+   "user": "u3",
+   "note": "",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-008",
+   "lotId": "L259",
+   "type": "入荷",
+   "qty": 1,
+   "g": "G260"
+  },
+  {
+   "id": "M264",
+   "at": "2026-11-15T01:20:00.000Z",
+   "user": "u3",
+   "note": "",
+   "orderId": null,
+   "cancelsId": null,
+   "pid": "P-010",
+   "lotId": "L262",
+   "type": "入荷",
+   "qty": 1,
+   "g": "G263"
+  },
+  {
+   "id": "M266",
+   "at": "2026-12-04T06:20:00.000Z",
+   "user": "u3",
+   "note": "",
+   "orderId": "O250",
+   "cancelsId": null,
+   "pid": "P-052",
+   "lotId": "L124",
+   "type": "入荷",
+   "qty": 1,
+   "g": "G265"
+  },
+  {
+   "id": "M269",
+   "at": "2026-11-29T05:20:00.000Z",
+   "user": "u2",
+   "note": "",
+   "orderId": "O267",
+   "cancelsId": null,
+   "pid": "P-001",
+   "lotId": "L1",
+   "type": "入荷",
+   "qty": 2,
+   "g": "G268"
+  },
+  {
+   "id": "M272",
+   "at": "2026-12-02T05:20:00.000Z",
+   "user": "u2",
+   "note": "",
+   "orderId": "O270",
+   "cancelsId": null,
+   "pid": "P-011",
+   "lotId": "L28",
+   "type": "入荷",
+   "qty": 2,
+   "g": "G271"
+  }
+ ],
+ "orders": [
+  {
+   "id": "O250",
+   "pid": "P-052",
+   "wid": "W-002",
+   "qty": 3,
+   "status": "一部納品",
+   "rec": 1,
+   "reqBy": "u0",
+   "reqAt": "2026-12-04T02:12:00.000Z",
+   "ordBy": "u0",
+   "ordAt": "2026-12-04T02:12:00.000Z",
+   "note": "AppSheetから引き継ぎ",
+   "doneAt": null
+  },
+  {
+   "id": "O251",
+   "pid": "P-053",
+   "wid": "W-001",
+   "qty": 2,
+   "status": "発注済み",
+   "rec": 0,
+   "reqBy": "u0",
+   "reqAt": "2026-12-02T02:26:00.000Z",
+   "ordBy": "u0",
+   "ordAt": "2026-12-03T06:19:00.000Z",
+   "note": "AppSheetから引き継ぎ"
+  },
+  {
+   "id": "O252",
+   "pid": "P-059",
+   "wid": "W-001",
+   "qty": 2,
+   "status": "発注済み",
+   "rec": 0,
+   "reqBy": "u0",
+   "reqAt": "2026-12-02T02:26:00.000Z",
+   "ordBy": "u0",
+   "ordAt": "2026-12-03T06:19:00.000Z",
+   "note": "AppSheetから引き継ぎ"
+  },
+  {
+   "id": "O253",
+   "pid": "P-071",
+   "wid": "W-001",
+   "qty": 1,
+   "status": "発注済み",
+   "rec": 0,
+   "reqBy": "u0",
+   "reqAt": "2026-12-02T02:26:00.000Z",
+   "ordBy": "u0",
+   "ordAt": "2026-12-03T06:19:00.000Z",
+   "note": "AppSheetから引き継ぎ"
+  },
+  {
+   "id": "O254",
+   "pid": "P-077",
+   "wid": "W-001",
+   "qty": 1,
+   "status": "発注済み",
+   "rec": 0,
+   "reqBy": "u0",
+   "reqAt": "2026-12-04T02:12:00.000Z",
+   "ordBy": "u0",
+   "ordAt": "2026-12-04T02:12:00.000Z",
+   "note": "AppSheetから引き継ぎ"
+  },
+  {
+   "id": "O255",
+   "pid": "P-106",
+   "wid": "W-002",
+   "qty": 6,
+   "status": "発注済み",
+   "rec": 0,
+   "reqBy": "u0",
+   "reqAt": "2026-12-02T02:26:00.000Z",
+   "ordBy": "u0",
+   "ordAt": "2026-12-03T06:19:00.000Z",
+   "note": "AppSheetから引き継ぎ"
+  },
+  {
+   "id": "O267",
+   "pid": "P-001",
+   "wid": "W-003",
+   "qty": 2,
+   "status": "納品済み",
+   "rec": 2,
+   "reqBy": "u3",
+   "reqAt": "2026-11-27T01:20:00.000Z",
+   "ordBy": "u3",
+   "ordAt": "2026-11-27T01:20:00.000Z",
+   "note": "",
+   "doneAt": "2026-11-29T05:20:00.000Z"
+  },
+  {
+   "id": "O270",
+   "pid": "P-011",
+   "wid": "W-002",
+   "qty": 2,
+   "status": "納品済み",
+   "rec": 2,
+   "reqBy": "u3",
+   "reqAt": "2026-11-30T01:20:00.000Z",
+   "ordBy": "u3",
+   "ordAt": "2026-11-30T01:20:00.000Z",
+   "note": "",
+   "doneAt": "2026-12-02T05:20:00.000Z"
+  }
+ ]
+}

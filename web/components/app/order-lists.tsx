@@ -1,0 +1,154 @@
+"use client"
+
+// 発注・納品・使用期限の行。ホームと発注の画面で同じ物を使う
+import { Fragment } from "react"
+import { cn } from "cn"
+
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from "@/components/ui/item"
+import type { DeliveredRow, ExpiringRow, OrderedGroup } from "@/lib/view/home"
+
+import { notYet } from "./not-yet"
+import { ProductThumb } from "./product-thumb"
+
+// Tailwind はクラス名を文字のまま探すので、番号から組み立てずに全部書いておく
+const TONE: Record<OrderedGroup["tone"], { bar: string; text: string }> = {
+  1: { bar: "before:bg-tone-1", text: "text-tone-1" },
+  2: { bar: "before:bg-tone-2", text: "text-tone-2" },
+  3: { bar: "before:bg-tone-3", text: "text-tone-3" },
+  4: { bar: "before:bg-tone-4", text: "text-tone-4" },
+}
+
+/** 卸業者ごとの「発注済み（未納品）」。左の色の帯と名前の色で卸業者を見分ける */
+export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
+  const tone = TONE[group.tone]
+  return (
+    <Card size="sm" className={cn("relative pl-1 before:absolute before:inset-y-0 before:left-0 before:w-1", tone.bar)}>
+      <CardHeader>
+        <CardTitle className={tone.text}>{group.name}</CardTitle>
+        <CardDescription>{group.rows.length}件</CardDescription>
+        <CardAction>
+          <Button variant="outline" size="sm" onClick={() => notYet("発注リスト")}>
+            発注リスト
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="px-0">
+        <ItemGroup>
+          {group.rows.map((r, i) => (
+            <Fragment key={r.orderId}>
+              {i > 0 ? <ItemSeparator /> : null}
+              <Item size="sm">
+                <ItemMedia>
+                  <ProductThumb product={r.product} variant="row" />
+                </ItemMedia>
+                <ItemContent className="min-w-0">
+                  <ItemTitle>{r.product.name}</ItemTitle>
+                  <ItemDescription>
+                    {r.orderedOn} 発注 ・ <span className="type-num">{r.qty}</span>
+                    {r.unit}
+                    {r.received > 0 ? (
+                      <>
+                        中 <span className="type-num">{r.received}</span>
+                        {r.unit} 届いた
+                      </>
+                    ) : null}
+                  </ItemDescription>
+                  {r.received > 0 ? (
+                    <Badge variant="warn" className="w-fit">
+                      一部納品
+                    </Badge>
+                  ) : null}
+                </ItemContent>
+                <ItemActions>
+                  <Button variant="receive" size="sm" onClick={() => notYet("納品の登録")}>
+                    納品を登録
+                  </Button>
+                </ItemActions>
+              </Item>
+            </Fragment>
+          ))}
+        </ItemGroup>
+      </CardContent>
+    </Card>
+  )
+}
+
+/** 納品済み。届いた順（新しい物が上）、卸業者では分けない */
+export function DeliveredList({ rows }: { rows: DeliveredRow[] }) {
+  return (
+    <Card size="sm" className="py-1">
+      <ItemGroup>
+        {rows.map((r, i) => (
+          <Fragment key={r.orderId}>
+            {i > 0 ? <ItemSeparator /> : null}
+            <Item size="sm" asChild>
+              <button type="button" onClick={() => notYet("物品の詳細")}>
+                <ItemMedia>
+                  <ProductThumb product={r.product} variant="row" />
+                </ItemMedia>
+                <ItemContent className="min-w-0">
+                  <ItemTitle>{r.product.name}</ItemTitle>
+                  <ItemDescription>
+                    {r.deliveredOn} 納品 ・ <span className="type-num">{r.qty}</span>
+                    {r.unit} ・ {r.wholesaler} ・ 発注 {r.orderedBy}
+                  </ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <Badge variant="ok">納品済み</Badge>
+                </ItemActions>
+              </button>
+            </Item>
+          </Fragment>
+        ))}
+      </ItemGroup>
+    </Card>
+  )
+}
+
+function expiryText(daysLeft: number) {
+  if (daysLeft < 0) return "期限切れ"
+  if (daysLeft === 0) return "今日まで"
+  return `あと${daysLeft}日`
+}
+
+/** 使用期限が近いロット。期限の近い順。7日以内（と期限切れ）は赤、それより先は琥珀 */
+export function ExpiringList({ rows }: { rows: ExpiringRow[] }) {
+  return (
+    <Card size="sm" className="py-1">
+      <ItemGroup>
+        {rows.map((r, i) => (
+          <Fragment key={r.lotId}>
+            {i > 0 ? <ItemSeparator /> : null}
+            <Item size="sm">
+              <ItemMedia>
+                <ProductThumb product={r.product} variant="row" />
+              </ItemMedia>
+              <ItemContent className="min-w-0">
+                <ItemTitle>{r.product.name}</ItemTitle>
+                <ItemDescription>
+                  期限 <span className="type-num">{r.expiry}</span> ・ 残り <span className="type-num">{r.remaining}</span>
+                  {r.unit}
+                </ItemDescription>
+                <Badge variant={r.daysLeft <= 7 ? "low" : "warn"} className="w-fit">
+                  {expiryText(r.daysLeft)}
+                </Badge>
+              </ItemContent>
+              <ItemActions>
+                {r.ordering ? (
+                  <Badge variant="req">発注中</Badge>
+                ) : (
+                  <Button variant="outline" size="sm" onClick={() => notYet("発注")}>
+                    発注
+                  </Button>
+                )}
+              </ItemActions>
+            </Item>
+          </Fragment>
+        ))}
+      </ItemGroup>
+    </Card>
+  )
+}
