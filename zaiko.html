@@ -184,6 +184,47 @@ body{background:linear-gradient(180deg,var(--accent-soft) 0,var(--bg) 260px) no-
 .low-badge{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--low) 16%,var(--surface));color:var(--low);border:1px solid color-mix(in srgb,var(--low) 28%,transparent);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg),0 2px 8px color-mix(in srgb,var(--low) 14%,transparent)}
 .low-badge svg{width:16px;height:16px}.pcard:active .thumb{transform:scale(.97)}
 .pcard .thumb{transition:transform .12s ease}
+/* 棚卸し：分類は横にすべらせる。1行に写真・名前・アプリの数・数える欄。下に、確定のバー */
+/* 分類はアイコンだけ（名前は、選んだ分類の見出しに出す）。7つが、1段に収まる */
+.st-cats.chips.cat-icons{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.st-cats .chip{position:relative;border:0;box-shadow:var(--shadow);color:var(--ink);min-height:50px;padding:7px 0 5px;gap:3px;font-size:10px;border-radius:12px}
+.st-cats .chip svg{width:21px;height:21px}
+.st-title{margin:2px 4px 0;font-size:16px;display:flex;align-items:baseline;gap:10px}
+.st-title .sub{font-size:13px}
+.st-cats .chip svg{color:var(--accent)}
+.st-cats .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.st-cats .chip[aria-pressed="true"] svg{color:var(--accent-ink)}
+.st-cnt{font-family:var(--f-num);font-size:10px;font-weight:700;line-height:1;padding:2px 5px;border-radius:999px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.st-panel{box-shadow:var(--shadow)}
+.st-panel .st-item{padding:12px 14px;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent);gap:10px;transition:background-color .2s ease}
+.st-panel .st-item:first-child{border-top:0}
+.st-panel .st-item.done{background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.st-row,.st-head{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center}
+.st-head{grid-template-columns:52px minmax(0,1fr)}
+.st-panel .thumb{width:52px;height:52px;border-radius:12px;box-shadow:var(--shadow)}
+.st-panel .thumb.photo{padding:3px}
+.st-panel .thumb .nophoto{display:none}
+.st-name{min-width:0;display:flex;flex-direction:column;gap:2px}
+.st-name b{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.st-name .sub{font-size:12.5px}
+.st-in{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.st-in input{width:78px;min-height:46px;border:0;border-radius:12px;background:var(--sunk);padding:4px 10px;text-align:center;font-family:var(--f-num);font-size:22px;color:var(--ink)}
+.st-in input::placeholder{color:var(--muted);opacity:.55}
+.st-in input:focus{outline:none;box-shadow:0 0 0 2px var(--accent)}
+.st-in input[type=date]{width:auto;flex:1;font-family:var(--f-body);font-size:14px;text-align:left}
+.st-in .df{min-width:44px;text-align:center;font-family:var(--f-num);font-weight:700;font-size:14px;border-radius:999px;padding:2px 8px}
+.st-in .df:empty{display:none}
+.st-in .df.plus{background:var(--ok-soft);color:var(--ok)}
+.st-in .df.minus{background:var(--low-soft);color:var(--low)}
+.st-in .df.same{background:var(--sunk);color:var(--muted);font-family:var(--f-body);font-size:12px}
+.st-lot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0 0 64px;font-size:14px}
+.st-lot > span{display:flex;flex-direction:column}
+.st-lot .sub{font-size:12px}
+.st-lot.st-new{grid-template-columns:1fr;padding-left:0}
+.st-bar{position:sticky;bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 18px;border-radius:18px;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(18,40,46,.16);font-size:14px;color:var(--muted)}
+.st-bar b{color:var(--ink);font-size:17px}
+.st-bar b.warn{color:var(--low)}
+.st-bar .btn{min-height:46px;padding:2px 22px;border-radius:14px}
 /* 発注済み（未納品）の一覧：すっきり。ボタンは小さくやわらかく */
 .wgroup .panel-h{padding:14px 16px 6px;border-bottom:0}
 .wgroup .panel-h h3{font-size:16px}
@@ -538,21 +579,21 @@ const svg = (k, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 /* ---------- product master (発注管理データベース.xlsx の Products シートより。発注先は 内科_仕入先決定_2026.xlsx) ---------- */
 const MASTER = [
   ["P-001","トップシリンジ20mｌ","20mL (SB) 50本","AFM(トップ)","c1","W-003",1,0,0,""],
-  ["P-002","シリンジ2.5ml針なし","2.5mL 針ナシ 100本","AFM(トップ)","c1","W-003",1,0,0,"4996404010041"],
-  ["P-003","エクステンションチューブ　トップ","X2-100 50入","AFM(トップ)","c1","W-003",1,0,0,"4996404016319"],
+  ["P-002","シリンジ2.5ml針なし","2.5mL 針ナシ 100本","AFM(トップ)","c1","W-001",1,0,0,"4996404010041"],
+  ["P-003","エクステンションチューブ　トップ","X2-100 50入","AFM(トップ)","c1","W-001",1,0,0,"4996404016319"],
   ["P-004","カテラン針25G60㎜","25GX60mm 100本","AFM(トップ)","c1","W-001",1,0,0,"4996404039035"],
   ["P-005","アルショットヘキシジン0.1","2折 60包","アルフレッサメディカル","c4","W-001",1,0,0,"4987603114425"],
   ["P-006","アルショットメン","4cmX8cm 2折1枚包装120包","アルフレッサメディカル","c4","W-001",1,0,0,"4987603115248"],
   ["P-007","エンドリーダーマルチタイプZ","固定ベルト同梱50入","AFM(トップ)","c3","W-001",1,0,0,"4996404164348"],
   ["P-008","メディアルコットME-S","104枚入","AFM(白十字)","c4","W-001",1,0,0,"4987603176966"],
-  ["P-009","内視鏡レンズクリーナー クリアッシュ","50mL","富士フイルムメディカル","c3","W-001",0,0,0,"4560261629441"],
+  ["P-009","内視鏡レンズクリーナー クリアッシュ","50mL","富士フイルムメディカル","c3","W-002",0,0,0,"4560261629441"],
   ["P-010","コンファゼリーPRO","(高粘度) 150g","アルフレッサメディカル","c3","W-001",1,0,0,"4534089663932"],
   ["P-011","フリースタイルリブレ2","1センサー1アプリケーター","アボット ジャパン","c2","W-002",1,0,0,"4987439092928"],
-  ["P-012","プラスチックシリンジ","横口 20mL 01008 50本","アズワン","c1","W-003",0,0,0,"4996404010089"],
+  ["P-012","プラスチックシリンジ","横口 20mL 01008 50本","アズワン","c1","W-001",0,0,0,"4996404010089"],
   ["P-013","LRバードICフォーリ16FR","10mL 10入","AFM(メディコン)","c4","W-002",1,0,0,"4987664091413"],
   ["P-014","LRバードICフォーリ18FR","10mL 10入","AFM(メディコン)","c4","W-002",1,0,0,"4987664091420"],
   ["P-015","アルフレッサ ロールフィルム","10cmX10m","アルフレッサメディカル","c4","W-001",1,0,0,"4573451880010"],
-  ["P-017","CR-421WセルタックケミCRP4N 421W","25入","日本光電工業","c2","W-001",0,0,0,"4931921001691"],
+  ["P-017","CR-421WセルタックケミCRP4N 421W","25入","日本光電工業","c2","W-002",0,0,0,"4931921001691"],
   ["P-018","DTビック","0.1mL1瓶×1瓶","田辺三菱製薬","c6","W-001",1,0,0,"4987128249220"],
   ["P-019","カルジオクリーム","100GX2","日本光電工業","c2","W-002",1,0,0,"4931921805701"],
   ["P-020","ディスポ生検鉗子","20本(若林胃腸科)","栗原医療器械店","c3","W-001",1,0,0,"4953170158049"],
@@ -560,13 +601,13 @@ const MASTER = [
   ["P-022","KN1号輸液200ml","200mL1袋×20袋 (ソフトバッグ)","大塚製薬","c1","W-001",1,0,0,"4987035196204"],
   ["P-023","KN1号輸液500ml","500mL1袋×20袋 (ソフトバッグ)","大塚製薬","c1","W-001",1,0,0,"4987035196402"],
   ["P-024","T436D アイソトナック","3MEK-640 18L","日本光電工業","c2","W-002",1,0,0,"4931921800881"],
-  ["P-025","T438E クリナック3","MEK-620S 500mL","日本光電工業","c2","W-003",1,0,0,"4931921888339"],
-  ["P-026","T438H クリナック710","MK-710W 2000mL","日本光電工業","c2","W-001",0,0,0,"4931921902592"],
+  ["P-025","T438E クリナック3","MEK-620S 500mL","日本光電工業","c2","W-002",1,0,0,"4931921888339"],
+  ["P-026","T438H クリナック710","MK-710W 2000mL","日本光電工業","c2","W-002",0,0,0,"4931921902592"],
   ["P-028","アルツディスポ関節注25mg","1%2.5mL1筒×10筒 (プラスチックシリンジ・ルアーロック付き)","科研製薬","c1","W-001",1,0,0,"4987042303305"],
   ["P-029","アルフ メディクスワブポビドンヨード","1.5 1本X30包","アルフレッサメディカル","c4","W-001",1,0,0,"4976558101963"],
   ["P-030","アレックスビー筋注用","1瓶 0.5mL(溶)付","グラクソ・スミスクライン","c6","W-001",1,0,0,"4987246790017"],
   ["P-031","ウロピースS 9L","100枚","協和キリン","c2","W-003",0,0,0,"4987295511113"],
-  ["P-032","エクステンションチューブ　ニプロ","EX3-50NFR 50入","ニプロ","c1","W-002",1,0,0,"4987458667855"],
+  ["P-032","エクステンションチューブ　ニプロ","EX3-50NFR 50入","ニプロ","c1","W-001",1,0,0,"4987458667855"],
   ["P-033","カテーテルチップシリンジ50ml","SS-50CZ 20入","テルモ","c4","W-001",1,0,0,"4987350394293"],
   ["P-034","カルチコール注射液8.5%5mL","8.5%5mL1管×50管 (プラスチックアンプル)","日医工","c1","W-001",1,0,0,"4987376551618"],
   ["P-035","ガスコンドロップ内用液2%","20mg/mL 300mL×1瓶","キッセイ薬品工業","c3","W-001",1,0,0,"4987051141042"],
@@ -578,11 +619,11 @@ const MASTER = [
   ["P-041","グルタチオン注射用200mg","「NIG」 200mg1管×100管","武田薬品工業","c1","W-001",0,0,0,"4987376736329"],
   ["P-042","グルテストNEOセンサーアルミパック","30枚","三和化学研究所","c2","W-003",1,0,0,"4987086532983"],
   ["P-043","ケナコルト-A皮内用関節腔内用水懸注","50mg/5mL 10mg/mL 5mL×5瓶","ブリストル・マイヤーズス","c1","W-001",1,0,0,""],
-  ["P-044","サーフロー24G","SR-OT2419CP 50入","テルモ","c1","W-003",1,0,0,"4987350481092"],
+  ["P-044","サーフロー24G","SR-OT2419CP 50入","テルモ","c1","W-001",1,0,0,"4987350481092"],
   ["P-045","ザガーロカプセル0.5mg","PTP 10カプセル×3","グラクソ・スミスクライン","c6","W-001",1,0,0,"4987246772020"],
   ["P-046","シュアシールド","MN-SVS22BH 20入","テルモ","c1","W-001",1,0,0,"4987350255372"],
   ["P-047","シリンジ ショート 針付1ml25G","1ccX25G 100本","テルモ","c1","W-001",0,0,0,"4987350391377"],
-  ["P-048","シルガード9水性懸濁筋注シリンジ","0.5mL1筒×1筒","MSD","c6","W-003",1,0,0,"4987185810609"],
+  ["P-048","シルガード9水性懸濁筋注シリンジ","0.5mL1筒×1筒","MSD","c6","W-002",1,0,0,"4987185810609"],
   ["P-049","シングリックス筋注用","1瓶","グラクソ・スミスクライン","c6","W-001",1,0,0,"4987246782012"],
   ["P-050","シーパラ注","2mL×10管","高田製薬","c1","W-001",1,0,0,"4987120319617"],
   ["P-051","ジェントレット針","30本","三和化学研究所","c2","W-003",1,0,0,"4987086550444"],
@@ -596,35 +637,35 @@ const MASTER = [
   ["P-059","デュオアクティブ ET","7.5X7.5 20枚","コンバテックジャパン","c4","W-001",1,0,2,"4987715005321"],
   ["P-060","デュタステリドカプセル0.5mgAV「武田テバ」","0.5mg/カプセル PTP 10カプセル×3","武田薬品工業","c6","W-001",1,0,0,""],
   ["P-061","デュタステリドカプセル0.5mgZA「AFP」","PTP 10カプセル×3","アルフレッサファーマ","c6","W-001",1,0,0,""],
-  ["P-062","ドルミカム注射液10mg","10mg2mL1管×10管","丸石製薬","c3","W-002",1,0,0,"4987211762100"],
+  ["P-062","ドルミカム注射液10mg","10mg2mL1管×10管","丸石製薬","c3","W-001",1,0,0,"4987211762100"],
   ["P-063","ナノパスニードルII 34G","TN-3404 70入","テルモ","c2","W-001",1,0,0,"4987350607935"],
   ["P-064","ネオビタカイン注シリンジ5mL","5mL×10筒","田辺三菱製薬","c1","W-001",1,0,0,"4987128301010"],
-  ["P-065","ネオラス21GX1.1/2RB","NN-2138R 100入","テルモ","c1","W-002",1,0,0,"4987350390516"],
+  ["P-065","ネオラス21GX1.1/2RB","NN-2138R 100入","テルモ","c1","W-001",1,0,0,"4987350390516"],
   ["P-066","ネオラス27GX1.1/2RB","NN-2738R 100入","テルモ","c1","W-001",0,0,0,"4987350393692"],
   ["P-067","パンテノール注250mg「KCC」","250mg1管×50管","ネオクリティケア製薬","c1","W-001",0,0,0,"4987073603382"],
   ["P-068","ビタミンC注「フソー」-2g","2g/10mL×50管","扶桑薬品工業","c1","W-002",0,0,0,"4987197626182"],
   ["P-069","ビタメジン静注用","50瓶","アルフレッサファーマ","c1","W-001",1,0,0,"4987274133107"],
-  ["P-070","ビームゲン注0.5mL","0.5mL1瓶×1瓶","Meiji Seika ファル","c6","W-002",0,0,0,"4987222000291"],
+  ["P-070","ビームゲン注0.5mL","0.5mL1瓶×1瓶","Meiji Seika ファル","c6","W-001",0,0,0,"4987222000291"],
   ["P-071","フルマゼニル静注液0.5mg「SW」","0.5mg5mL1管×5管","沢井製薬","c3","W-001",1,0,1,"4987080163312"],
   ["P-072","フローマックス 25GX11/2 RB GA","100入","ニプロ","c1","W-001",1,0,0,"4987458011351"],
-  ["P-073","フローマックス RB 18GX1.1/2","100入","ニプロ","c1","W-002",1,0,0,"4987458010019"],
-  ["P-074","フローマックス SB 27GX3/4","100入","ニプロ","c1","W-002",1,0,0,"4987458010286"],
+  ["P-073","フローマックス RB 18GX1.1/2","100入","ニプロ","c1","W-001",1,0,0,"4987458010019"],
+  ["P-074","フローマックス SB 27GX3/4","100入","ニプロ","c1","W-001",1,0,0,"4987458010286"],
   ["P-075","プラリアHI皮下注60mgシリンジ0.5mL","60mg0.5mL1筒×1筒","第一三共","c1","W-002",1,0,0,"4987081101276"],
   ["P-077","プリビナ液0.05%","0.05%1mL 500mL×1瓶","日新製薬","c3","W-001",1,1,0,"4987447025017"],
   ["P-078","プリンペラン注射液10mg","0.5%2mL1管×10管","日医工","c1","W-001",1,0,0,"4987376244206"],
   ["P-079","ベノジェクト2ホルダー","XX-VP010HE 250","テルモ","c1","W-001",1,0,0,"4987350253071"],
-  ["P-080","ボスミン注1mg","0.1%1mL1管×10管","第一三共","c1","W-001",1,0,0,"4987081105083"],
-  ["P-081","マンジャロ皮下注2.5mgアテオス","2.5mg0.5mL1キット×2キット","田辺ファーマ","c6","W-002",1,0,0,"4987128207602"],
-  ["P-083","マンジャロ皮下注5mgアテオス","5mg0.5mL1キット×2キット","田辺ファーマ","c6","W-002",1,0,0,"4987128305216"],
-  ["P-084","メディセーフフィットチップ","MS-FC030 30入","テルモ","c2","W-003",1,0,0,"4987350373519"],
+  ["P-080","ボスミン注1mg","0.1%1mL1管×10管","第一三共","c1","W-002",1,0,0,"4987081105083"],
+  ["P-081","マンジャロ皮下注2.5mgアテオス","2.5mg0.5mL1キット×2キット","田辺ファーマ","c6","W-001",1,0,0,"4987128207602"],
+  ["P-083","マンジャロ皮下注5mgアテオス","5mg0.5mL1キット×2キット","田辺ファーマ","c6","W-001",1,0,0,"4987128305216"],
+  ["P-084","メディセーフフィットチップ","MS-FC030 30入","テルモ","c2","W-001",1,0,0,"4987350373519"],
   ["P-085","メディセーフ針","IIMS-GN4530 30本","テルモ","c2","W-001",1,0,0,"4987350244437"],
-  ["P-086","メンクアッドフィ筋注","0.5mL1瓶×1瓶","サノフィ","c6","W-001",1,0,0,"4987199324758"],
+  ["P-086","メンクアッドフィ筋注","0.5mL1瓶×1瓶","サノフィ","c6","W-002",1,0,0,"4987199324758"],
   ["P-087","ユービット錠100mg","100mg/錠 SP 2錠×5","大塚製薬","c2","W-001",1,0,0,"4987035485117"],
-  ["P-088","ラピアクタ点滴静注液バッグ300mg","300mg60mL1袋×1袋","塩野義製薬","c1","W-002",1,0,0,"4987087038972"],
+  ["P-088","ラピアクタ点滴静注液バッグ300mg","300mg60mL1袋×1袋","塩野義製薬","c1","W-001",1,0,0,"4987087038972"],
   ["P-089","ラピッドテスタ ストレップ A","10回","積水メディカル","c2","W-002",1,0,0,"4987502408731"],
   ["P-090","ロセフィン点滴静注用1gバッグ","1g/キット×10袋 100mL(溶)付","太陽ファルマ","c1","W-001",1,0,0,"4987925101042"],
   ["P-091","中性緩衝 ホルマリン水 10","500mL","健栄製薬","c3","W-001",1,0,0,"4987286415086"],
-  ["P-093","乾燥弱毒生水痘ワクチン「ビケン」","1瓶 0.7mL(溶)付(一人分)","田辺三菱製薬","c6","W-002",1,0,0,"4987128234653"],
+  ["P-093","乾燥弱毒生水痘ワクチン「ビケン」","1瓶 0.7mL(溶)付(一人分)","田辺三菱製薬","c6","W-001",1,0,0,"4987128234653"],
   ["P-094","乾燥弱毒生麻しん風しんワクチン「タケダ」","1瓶 0.7mL(溶)付(一人分)","武田薬品工業","c6","W-002",1,0,0,"4987123140430"],
   ["P-095","大塚生食注100ml","100mL×10瓶 (プラスチック)","大塚製薬","c1","W-001",1,0,0,"4987035175315"],
   ["P-096","大塚生食注20ml","20mL×50管 (プラスチック)","大塚製薬","c1","W-001",0,0,0,"4987035081517"],
@@ -633,34 +674,34 @@ const MASTER = [
   ["P-100","消毒用エタノール「マルイシ」","500mL×1瓶 (減容容器)","丸石製薬","c5","W-001",1,0,0,"4987211130619"],
   ["P-101","生食注シリンジ「オーツカ」10mL","10mL1筒×10筒 (ルアースリップタイプ)","大塚製薬","c1","W-001",1,0,0,"4987035243618"],
   ["P-102","硫酸Mg補正液1mEq/mL","0.5モル20mL×50管 (プラスチック)","大塚製薬","c1","W-001",0,0,0,"4987035186311"],
-  ["P-103","経腸用半固形剤専用アダプタ","20個(ISO80369-3)","大塚製薬","c4","W-003",1,0,0,"4987035685029"],
+  ["P-103","経腸用半固形剤専用アダプタ","20個(ISO80369-3)","大塚製薬","c4","W-001",1,0,0,"4987035685029"],
   ["P-104","翼付採血セット","MN-SVS22BS 50本","テルモ","c1","W-001",1,0,0,"4987350246257"],
   ["P-105","輸液セット","ISA-200E00Z 50入","ニプロ","c1","W-001",1,0,0,"4987458032530"],
   ["P-106","ショットプラス","4×8㎝120包","メディウィズ","c4","W-002",1,0,6,"4987603115286"],
   /* 2026年 内科見積（３社見積集計_再見積反映.xlsx）から追加 */
   ["P-107","ハイドロサイトプラス標準","66800679 10cmX10cm 10枚","AFM(スミス&ネフュ)","c4","W-001",0,0,0,"4582111152343"],
   ["P-108","ハイドロサイトジェントル銀","66801380 7.5X7.5 10枚","AFM(スミス&ネフュ)","c4","W-001",0,0,0,"4582111153432"],
-  ["P-109","セキューラ ML","59433400 236mL","AFM(スミス&ネフュ)","c4","W-003",0,0,0,"4582111180308"],
-  ["P-110","バードシルバールブリシルフォーリートレイ16Fr","6610J16RB 10入","AFM(メディコン)","c4","W-003",0,0,0,"4987664109064"],
-  ["P-111","バードシルバールブリシルフォーリートレイ18Fr","6610J18RB 10入","AFM(メディコン)","c4","W-003",0,0,0,"4987664109071"],
+  ["P-109","セキューラ ML","59433400 236mL","AFM(スミス&ネフュ)","c4","W-001",0,0,0,"4582111180308"],
+  ["P-110","バードシルバールブリシルフォーリートレイ16Fr","6610J16RB 10入","AFM(メディコン)","c4","W-002",0,0,0,"4987664109064"],
+  ["P-111","バードシルバールブリシルフォーリートレイ18Fr","6610J18RB 10入","AFM(メディコン)","c4","W-002",0,0,0,"4987664109071"],
   ["P-112","クアトロバック皮下注シリンジ","0.5mLX1シリンジ","MeijiSeikaファル","c6","W-001",0,0,0,"4987222000260"],
   ["P-113","エイムゲン","0.5μg 1瓶","MeijiSeikaファル","c6","W-001",0,0,0,"4987222000284"],
-  ["P-114","ビームゲン注0.25mL (MEIJI)","0.25mLX1瓶","MeijiSeikaファル","c6","W-002",0,0,0,"4987222000307"],
-  ["P-115","クイントバック水性懸濁注射用","シリンジ0.5mL1本/1V","MeijiSeikaファル","c6","W-002",0,0,0,"4987222002769"],
+  ["P-114","ビームゲン注0.25mL (MEIJI)","0.25mLX1瓶","MeijiSeikaファル","c6","W-001",0,0,0,"4987222000307"],
+  ["P-115","クイントバック水性懸濁注射用","シリンジ0.5mL1本/1V","MeijiSeikaファル","c6","W-001",0,0,0,"4987222002769"],
   ["P-116","コスタイベ筋注用","(冷凍) バイアル2人分 1本","MeijiSeikaファル","c6","W-001",0,0,0,"4987222003094"],
-  ["P-117","ガーダシル水性懸濁筋注シリンジ","0.5mLX1","MSD","c6","W-001",0,0,0,"4987185808408"],
-  ["P-118","ニューモバックスNPシリンジ","0.5mL","MSD","c6","W-001",0,0,0,"4987185810616"],
+  ["P-117","ガーダシル水性懸濁筋注シリンジ","0.5mLX1","MSD","c6","W-002",0,0,0,"4987185808408"],
+  ["P-118","ニューモバックスNPシリンジ","0.5mL","MSD","c6","W-002",0,0,0,"4987185810616"],
   ["P-119","バクニュバンス水性懸濁注シリンジ","0.5mL 1本","MSD","c6","W-002",0,0,0,"4987185810906"],
-  ["P-120","キャップバックス筋注シリンジ","1シリンジ","MSD","c6","W-001",0,0,0,"4987185810975"],
+  ["P-120","キャップバックス筋注シリンジ","1シリンジ","MSD","c6","W-002",0,0,0,"4987185810975"],
   ["P-121","ニューピース","WS-AD-00A ピローリリース","MTG","c7","W-001",0,0,0,"4573176159293"],
   ["P-122","リファ ストレートアイロン","RE-AT-02A プロ(白)","MTG","c7","W-001",0,0,0,"4974011801917"],
   ["P-123","ReFaドライヤー","REAX03A スマートダブル(黒)","MTG","c7","W-001",0,0,0,"4974011803836"],
-  ["P-124","エルプスカルペル No11","2572602 20入","アズワン","c4","W-003",0,0,0,"4547458130867"],
+  ["P-124","エルプスカルペル No11","2572602 20入","アズワン","c4","W-002",0,0,0,"4547458130867"],
   ["P-125","フリースタイルリブレ2","7195501 リーダー","アボット ジャパン","c2","W-002",0,0,0,"4987439092935"],
   ["P-126","グルセルナ-REX1.5 300kcal","パウチ 200mLX30","アボット ジャパン","c6","W-002",0,0,0,"4987439197951"],
   ["P-127","カロナール錠200","PTP 100錠","あゆみ製薬","c6","W-001",0,0,0,"4987896010817"],
   ["P-128","ビタミンC注「フソー」-2g (AFP)","10mLX50管","アルフレッサファーマ製品部","c1","W-001",0,0,0,"4987274012877"],
-  ["P-129","クリニーレッグバッグ","8000014807 NS 500mL 5入","アルフレッサメディカル","c4","W-002",0,0,0,"4542187204797"],
+  ["P-129","クリニーレッグバッグ","8000014807 NS 500mL 5入","アルフレッサメディカル","c4","W-001",0,0,0,"4542187204797"],
   ["P-130","クリニーレッグバッグ","8000014808 NS 750mL 5入","アルフレッサメディカル","c4","W-001",0,0,0,"4542187204803"],
   ["P-131","吸引カテーテル","T64A 8Fr 36cm 50本","アルフレッサメディカル","c1","W-001",0,0,0,"4547319271449"],
   ["P-132","ソフィットラブ 5.5PC","0043049500 (さいとう内科CL)","アルフレッサメディカル","c4","W-001",0,0,0,"4806019607782"],
@@ -672,16 +713,16 @@ const MASTER = [
   ["P-138","ロタリックス内用液","1.5mLX1","グラクソ・スミスクライン","c6","W-001",0,0,0,"4987246759021"],
   ["P-139","テリルジー200エリプタ30吸入用","1個","グラクソ・スミスクライン","c6","W-001",0,0,0,"4987246783033"],
   ["P-140","ブスコパン注20mg","1mLX10管","サノフィ","c1","W-002",0,0,0,"4987199323553"],
-  ["P-141","アクトヒブ","1瓶","サノフィ","c6","W-001",0,0,0,"4987199330414"],
+  ["P-141","アクトヒブ","1瓶","サノフィ","c6","W-002",0,0,0,"4987199330414"],
   ["P-142","アネキセート注射0.5mg","5mLX5管","サンド","c1","W-001",0,0,0,"4987614429006"],
   ["P-143","フェインジェクト静注500mg","10mLX1瓶","ゼリア新薬工業","c1","W-001",0,0,0,"4987103012795"],
   ["P-144","アセリオ静注液1000mgバッグ","100mLX20袋","テルモ","c1","W-001",0,0,0,"4987350005854"],
   ["P-145","SVセット 23GX5/8 Dタイプ","SV-23DLK 50入","テルモ","c1","W-001",0,0,0,"4987350043597"],
-  ["P-146","サーフロー22G SR-OT2225CP","50入","テルモ","c1","W-003",0,0,0,"4987350481139"],
-  ["P-147","電子血圧計 エレマーノ2","ES-H56","テルモ","c2","W-002",0,0,0,"4987892033834"],
+  ["P-146","サーフロー22G SR-OT2225CP","50入","テルモ","c1","W-001",0,0,0,"4987350481139"],
+  ["P-147","電子血圧計 エレマーノ2","ES-H56","テルモ","c2","W-001",0,0,0,"4987892033834"],
   ["P-148","ESR100 水フィルター","16100955 AER WATER FILT","ニスコ","c3","W-001",0,0,0,"4547410137200"],
   ["P-149","ESR100 エアフィルター","16100967 AER AIR FILT","ニスコ","c3","W-001",0,0,0,"4547410137217"],
-  ["P-150","ESR100臭気フィルター","16100979 AER GAS FILT","ニスコ","c3","W-002",0,0,0,"4547410137224"],
+  ["P-150","ESR100臭気フィルター","16100979 AER GAS FILT","ニスコ","c3","W-001",0,0,0,"4547410137224"],
   ["P-151","エスサイド消毒液6%過酢酸製剤","750mL 6セット","ニスコ","c3","W-001",0,0,0,"4987473005014"],
   ["P-152","洗浄剤エンドフラッシュ","1L×6本","ニスコ","c3","W-001",0,0,0,"9900005457063"],
   ["P-153","フローマックス 18GX1 RBGA","100入","ニプロ","c1","W-001",0,0,0,"4987458010330"],
@@ -691,21 +732,21 @@ const MASTER = [
   ["P-157","ゾレア皮下注150mgペン","1キット","ノバルティス ファーマ","c1","W-003",0,0,0,"4987443409989"],
   ["P-158","ペンニードル プラス 32G 4mm","70本","ノボノルディスクファーマ","c2","W-003",0,0,0,"4987616003631"],
   ["P-159","プレベナー13水性懸濁注","0.5mLX1シリンジ","ファイザー","c6","W-001",0,0,0,"4987114164704"],
-  ["P-160","プレベナー20水性懸濁注","0.5mLX1シリンジ","ファイザー","c6","W-002",0,0,0,"4987114164803"],
-  ["P-161","コミナティ筋注シリンジ12歳以上用","1シリンジ","ファイザー","c6","W-002",0,0,0,"4987114974303"],
-  ["P-162","コミナティ筋注シリンジ12歳以上用","5シリンジ","ファイザー","c6","W-002",0,0,0,"4987114974402"],
+  ["P-160","プレベナー20水性懸濁注","0.5mLX1シリンジ","ファイザー","c6","W-001",0,0,0,"4987114164803"],
+  ["P-161","コミナティ筋注シリンジ12歳以上用","1シリンジ","ファイザー","c6","W-001",0,0,0,"4987114974303"],
+  ["P-162","コミナティ筋注シリンジ12歳以上用","5シリンジ","ファイザー","c6","W-001",0,0,0,"4987114974402"],
   ["P-163","コミナティ筋注シリンジ12歳以上用","(2024/2025) 10本","ファイザー","c6","W-001",0,0,0,"4987114976406"],
   ["P-164","コミナティ筋注シリンジ12歳以上用","(2024/2025) 1本","ファイザー","c6","W-001",0,0,0,"4987114976901"],
-  ["P-165","プリンターペーパーNo16","COL-RPAP-NO16 10巻","フクダコーリン","c2","W-003",0,0,0,"4538612630521"],
+  ["P-165","プリンターペーパーNo16","COL-RPAP-NO16 10巻","フクダコーリン","c2","W-002",0,0,0,"4538612630521"],
   ["P-166","マルチフィルム ロ-ル 100MMX10M","MW01004100 1カン","メディウイズ","c4","W-002",0,0,0,"4580141660616"],
   ["P-167","ヘキシジン消毒綿0.2% 4X4CM","MW0700360 2マイX60ホウ","メディウイズ","c5","W-002",0,0,0,"4580473870219"],
   ["P-168","ワンプッシュ綿棒P NO.12(1本入)","MW10001P121 24フクロ","メディウイズ","c4","W-002",0,0,0,"4958286050812"],
   ["P-169","注射パッチ Mサイズ","MW01001M 8マイX60フクロ","メディウイズ","c1","W-002",0,0,0,"4987167055158"],
   ["P-170","SARS-CoV-2 & FluA/B ラピッド抗原","509071 25テスト","ロシュ・D","c2","W-001",0,0,0,"4987518509071"],
   ["P-171","デザレックス錠5mg","PTP 100錠","杏林製薬","c6","W-001",0,0,0,"4987060008411"],
-  ["P-172","炭酸水素ナトリウム「ケンエー」","1gX1050包","健栄製薬","c6","W-002",0,0,0,"4987286100883"],
+  ["P-172","炭酸水素ナトリウム「ケンエー」","1gX1050包","健栄製薬","c6","W-001",0,0,0,"4987286100883"],
   ["P-173","注射用水","P 100mLX10瓶","光製薬","c1","W-001",0,0,0,"4987186144116"],
-  ["P-174","ラピッドテスタRSVアデノ・NEXT","10テスト","積水メディカル","c2","W-001",0,0,0,"4987502542985"],
+  ["P-174","ラピッドテスタRSVアデノ・NEXT","10テスト","積水メディカル","c2","W-002",0,0,0,"4987502542985"],
   ["P-175","点滴センサ","M9700102 IDC2501SA Dripix","村中医療器","c2","W-001",0,0,0,"4580433730317"],
   ["P-176","ヘパリンNaロック10単位/mLシリンジ","10mLX10筒","大塚製薬","c1","W-001",0,0,0,"4987035192213"],
   ["P-177","ヘパリンNaロック100単位/mLシリンジ","10mLX10筒","大塚製薬","c1","W-001",0,0,0,"4987035192619"],
@@ -716,8 +757,8 @@ const MASTER = [
   ["P-182","ロキソニンテープ50mg","70枚","第一三共","c4","W-002",0,0,0,"4987081100293"],
   ["P-183","ランマーク皮下注120mg","1.7mLX1瓶","第一三共","c1","W-002",0,0,0,"4987081101207"],
   ["P-184","プラリア皮下注60mgシリンジ","1mLX1本","第一三共","c1","W-002",0,0,0,"4987081101238"],
-  ["P-185","フルミスト点鼻液","0.2mL 10本","第一三共","c6","W-001",0,0,0,"4987081102679"],
-  ["P-186","タリージェ錠15mg","PTP 100錠","第一三共","c6","W-001",0,0,0,"4987081108855"],
+  ["P-185","フルミスト点鼻液","0.2mL 10本","第一三共","c6","W-002",0,0,0,"4987081102679"],
+  ["P-186","タリージェ錠15mg","PTP 100錠","第一三共","c6","W-002",0,0,0,"4987081108855"],
   ["P-187","はしか風しん混合生ワクチン","「第一三共」 1人分","第一三共","c6","W-001",0,0,0,"4987081112203"],
   ["P-188","タミフルカプセル75","PTP 10P","中外製薬","c6","W-001",0,0,0,"4987136100278"],
   ["P-189","デパス錠0.5mg","(向精神薬) PTP 100錠","田辺ファーマ","c6","W-001",0,0,0,"4987128006496"],
@@ -726,13 +767,13 @@ const MASTER = [
   ["P-192","沈降破傷風トキソイド「生研」","0.5mLX1瓶","田辺ファーマ","c6","W-001",0,0,0,"4987128195510"],
   ["P-193","インフルエンザHAワクチン「ビケンHA」","1mLX2本","田辺ファーマ","c6","W-001",0,0,0,"4987128213733"],
   ["P-194","ミールビックII皮下注用","1人分","田辺ファーマ","c6","W-001",0,0,0,"4987128290253"],
-  ["P-195","トラネキサム酸錠250mg「日医工」","PTP 100錠","日医工","c6","W-002",0,0,0,"4987376522717"],
-  ["P-196","ラシックス注20mg","2mLX50管","日医工","c1","W-002",0,0,0,"4987376556521"],
-  ["P-197","デパケンR錠200mg","PTP 100錠","日医工","c6","W-002",0,0,0,"4987376850209"],
+  ["P-195","トラネキサム酸錠250mg「日医工」","PTP 100錠","日医工","c6","W-001",0,0,0,"4987376522717"],
+  ["P-196","ラシックス注20mg","2mLX50管","日医工","c1","W-001",0,0,0,"4987376556521"],
+  ["P-197","デパケンR錠200mg","PTP 100錠","日医工","c6","W-001",0,0,0,"4987376850209"],
   ["P-198","アイソトナック3","MEK-640-TO MEK-640 18L","日本光電工業","c2","W-002",0,0,0,"4931921054383"],
-  ["P-199","使い捨てパッド P-740","1組","日本光電工業","c2","W-001",0,0,0,"4931921902417"],
+  ["P-199","使い捨てパッド P-740","1組","日本光電工業","c2","W-002",0,0,0,"4931921902417"],
   ["P-200","ヘモライナック310 MK-310W","T493D 250mL","日本光電工業","c2","W-002",0,0,0,"4931921902578"],
-  ["P-201","ルネミッシュ","417011365 25本","富士フイルムメディカル","c3","W-003",0,0,0,"4996404352011"],
+  ["P-201","ルネミッシュ","417011365 25本","富士フイルムメディカル","c3","W-002",0,0,0,"4996404352011"],
   ["P-202","乾燥弱毒生麻しんワクチン","「タケダ」 1人分","武田薬品工業","c6","W-001",0,0,0,"4987123126397"],
   ["P-203","乾燥弱毒生おたふくかぜ","ワクチン「タケダ」 1人分","武田薬品工業","c6","W-002",0,0,0,"4987123134859"],
   ["P-204","乾燥弱毒生風しんワクチン","「タケダ」 1人分","武田薬品工業","c6","W-002",0,0,0,"4987123134873"],
@@ -746,7 +787,9 @@ const MASTER = [
 // 5: 発注依頼の段階をやめた（依頼中だった注文は、依頼した時点で発注済みとする）
 // 6: 使用期限は管理で選んだ物品だけに入れる（いったん全物品を期限なしにする）
 // 7: 各社の見積単価を持たせる（いつもの卸業者の単価を「仕入単価」として表示）
-const MASTER_REV = 8;
+// 2027年からの発注先リスト（採択）で、いつもの卸業者を決める。表の採択が空の物は変えない
+const WH_2027 = { 'P-002':'W-001', 'P-003':'W-001', 'P-009':'W-002', 'P-012':'W-001', 'P-017':'W-002', 'P-025':'W-002', 'P-026':'W-002', 'P-032':'W-001', 'P-044':'W-001', 'P-048':'W-002', 'P-062':'W-001', 'P-065':'W-001', 'P-070':'W-001', 'P-073':'W-001', 'P-074':'W-001', 'P-080':'W-002', 'P-081':'W-001', 'P-083':'W-001', 'P-084':'W-001', 'P-086':'W-002', 'P-088':'W-001', 'P-093':'W-001', 'P-103':'W-001', 'P-109':'W-001', 'P-110':'W-002', 'P-111':'W-002', 'P-114':'W-001', 'P-115':'W-001', 'P-117':'W-002', 'P-118':'W-002', 'P-120':'W-002', 'P-124':'W-002', 'P-129':'W-001', 'P-141':'W-002', 'P-146':'W-001', 'P-147':'W-001', 'P-150':'W-001', 'P-160':'W-001', 'P-161':'W-001', 'P-162':'W-001', 'P-165':'W-002', 'P-172':'W-001', 'P-174':'W-002', 'P-185':'W-002', 'P-186':'W-002', 'P-195':'W-001', 'P-196':'W-001', 'P-197':'W-001', 'P-199':'W-002', 'P-201':'W-002' };
+const MASTER_REV = 9;
 const FIRST_ADDED = 107;
 // 定数（この数を下回ったら「少ない」）。書かれていない品目は目安なし
 const PAR = {
@@ -849,6 +892,7 @@ function syncMaster(s) {
     if (rev < 3) { p.par = PAR[p.id] ?? null; delete p.rop; if (INACTIVE.includes(p.id)) p.active = false; }
     if (rev < 4 && !p.jan) p.jan = row[9] || '';
     if (rev < 7 && !p.quote) p.quote = toQuote(QUOTE[p.id]);
+    if (rev < 9 && WH_2027[p.id]) p.wh = WH_2027[p.id];
   });
   if (rev < 5) s.orders.filter(o => o.status === '依頼中').forEach(o => { o.status = '発注済み'; o.ordBy = o.reqBy; o.ordAt = o.reqAt; });
   if (rev < 6) s.products.forEach(p => { p.track = false; });
@@ -1033,7 +1077,7 @@ function render() {
   if (U.tab === 'home') { v.innerHTML = vHome(A); if (oneScreen() && U.homeK === 'low') fillPList(A); }
   else if (U.tab === 'products') { v.innerHTML = vProducts(A); fillPList(A); }
   else if (U.tab === 'orders') v.innerHTML = vOrders(A);
-  else v.innerHTML = vMore(A);
+  else { v.innerHTML = vMore(A); updStBar(); }
 }
 
 function homeData(A) {
@@ -1365,39 +1409,76 @@ function backBar(title) {
   return `<button class="back" data-act="more" data-k="">‹ その他</button><h1>${title}</h1>`;
 }
 
+// 棚卸し：数えた数と、アプリの数とのずれ
+function stChanges(A) {
+  const changes = [];
+  Object.entries(U.st).forEach(([k, v]) => {
+    if (v === '' || k.startsWith('nd_')) return;
+    if (k.startsWith('n_')) {
+      const pid = k.slice(2), exp = U.st['nd_' + pid];
+      if (+v > 0) changes.push({ pid, exp: exp || null, newLot:true, diff:+v, label: exp ? `期限 ${expJ(exp)}` : '期限不明' });
+      return;
+    }
+    const l = S.lots.find(x => x.id === k); if (!l) return;
+    // 期限なしの物品は合計で数える（期限ありだったころの在庫が別の期限に残っていても合計で比べる）
+    const diff = +v - (prodOf(l.pid)?.track ? (A.lot[k] || 0) : (A.prod[l.pid] || 0));
+    if (diff) changes.push({ pid:l.pid, lotId:k, diff, label: l.exp ? `期限 ${expJ(l.exp)}` : '在庫' });
+  });
+  return changes;
+}
+const stDf = d => d === '' || Number.isNaN(d) ? { t:'', c:'' } : d === 0 ? { t:'一致', c:'same' } : { t:(d > 0 ? '+' : '−') + Math.abs(d), c:d > 0 ? 'plus' : 'minus' };
+function stEntered() { return Object.entries(U.st).filter(([k, v]) => v !== '' && !k.startsWith('nd_')); }
+function updStBar() {
+  const bar = $('#stBar'); if (!bar) return;
+  const n = stEntered().length, m = stChanges(agg()).length;
+  $('#stBarTxt').innerHTML = n ? `入力 <b class="num">${n}</b>件 ・ ずれ <b class="num ${m ? 'warn' : ''}">${m}</b>件` : '数えた物から、入れていってください';
+  const btn = $('#stBarBtn'); if (btn) btn.disabled = !n;
+  // 分類ボタンの「数えた数／全体」も、その場で変える
+  const pidOf = k => k.startsWith('n_') ? k.slice(2) : S.lots.find(x => x.id === k)?.pid;
+  const doneP = new Set(stEntered().map(([k]) => pidOf(k)).filter(Boolean));
+  document.querySelectorAll('.st-cats .chip').forEach(ch => {
+    const ps = S.products.filter(p => p.active && p.cat === ch.dataset.k), c = ch.querySelector('.st-cnt');
+    const t = `${ps.filter(p => doneP.has(p.id)).length}/${ps.length}`;
+    if (c) c.textContent = t;
+    if (ch.getAttribute('aria-pressed') === 'true') { const tc = $('#stTitleCnt'); if (tc) tc.textContent = `${t}品 数えた`; }
+  });
+}
 function vStock(A) {
   const canS = can.stock();
   const cats = S.categories.slice().sort((a, b) => a.sort - b.sort);
-  const list = S.products.filter(p => p.active && p.cat === U.stCat);
-  const line = (id, label, appQ, unit) => {
+  const act = S.products.filter(p => p.active);
+  const list = act.filter(p => p.cat === U.stCat);
+  // 数えた物（入力のある物品）の数を、分類ごとに出す
+  const pidOf = k => k.startsWith('n_') ? k.slice(2) : S.lots.find(x => x.id === k)?.pid;
+  const doneP = new Set(stEntered().map(([k]) => pidOf(k)).filter(Boolean));
+  const doneIn = c => act.filter(p => p.cat === c.id && doneP.has(p.id)).length, totIn = c => act.filter(p => p.cat === c.id).length;
+  const df = (id, appQ) => { const v = U.st[id] ?? '', d = v === '' ? '' : +v - appQ, x = stDf(d); return `<span class="df ${x.c}" id="df_${id}">${x.t}</span>`; };
+  const field = (id, appQ, label, unit) => {
     const v = U.st[id] ?? '';
-    const df = v === '' ? '' : (+v - appQ);
-    return `<div class="st-line"><span>${label}<br><span class="sub">アプリ <span class="num">${appQ}</span>${esc(unit)}</span></span>
-      <input id="st_${id}" data-st="${id}" data-app="${appQ}" type="number" inputmode="numeric" min="0" placeholder="数えた数" value="${esc(v)}" ${canS ? '' : 'disabled'} aria-label="${esc(label)} 数えた数">
-      <span class="df ${df > 0 ? 'plus' : df < 0 ? 'minus' : ''}" id="df_${id}">${df === '' ? '' : (df > 0 ? '+' : '') + df}</span></div>`;
+    return `<div class="st-in"><input id="st_${id}" data-st="${id}" data-app="${appQ}" type="number" inputmode="numeric" min="0" placeholder="${appQ}" value="${esc(v)}" ${canS ? '' : 'disabled'} aria-label="${esc(label)} 数えた数">${df(id, appQ)}</div>`;
   };
+  const rows = list.map(p => {
+    const done = doneP.has(p.id) ? ' done' : '';
+    if (p.track) {
+      const lots = S.lots.filter(l => l.pid === p.id && (A.lot[l.id] || 0) !== 0).sort(fefo);
+      const nv = U.st['n_' + p.id] ?? '', nd = U.st['nd_' + p.id] ?? '';
+      return `<div class="st-item${done}"><div class="st-head">${thumb(p)}<div class="st-name"><b>${esc(p.name)}</b><span class="sub">期限ごとに数えます</span></div></div>
+        ${lots.map(l => `<div class="st-lot"><span>期限 ${expJ(l.exp)}<span class="sub">アプリ ${A.lot[l.id] || 0}${esc(p.unit)}</span></span>${field(l.id, A.lot[l.id] || 0, `期限 ${expJ(l.exp)}`, p.unit)}</div>`).join('')}
+        <div class="st-lot st-new"><span>別の期限が見つかった<span class="sub">日付と数を入れてください</span></span>
+          <div class="st-in"><input type="date" data-st="nd_${p.id}" value="${esc(nd)}" ${canS ? '' : 'disabled'} aria-label="${esc(p.name)} 見つかった期限"><input data-st="n_${p.id}" data-app="0" type="number" inputmode="numeric" min="0" placeholder="数" value="${esc(nv)}" ${canS ? '' : 'disabled'} aria-label="${esc(p.name)} その期限の数"></div></div></div>`;
+    }
+    const l = S.lots.find(l => l.pid === p.id && l.exp === null) || getLot(p.id, null), q = A.prod[p.id] || 0;
+    return `<div class="st-item${done}"><div class="st-row">${thumb(p)}<div class="st-name"><b>${esc(p.name)}</b><span class="sub">アプリ <span class="num">${q}</span>${esc(p.unit)}</span></div>${field(l.id, q, p.name, p.unit)}</div></div>`;
+  }).join('') || '<div class="empty">この分類の物品はありません</div>';
   return `<div class="stack">${backBar('棚卸し')}
-    <p class="sub hint" style="margin:0">棚の数を数えて入れてください。空欄の物は変えません。期限を管理する物は期限ごとに数えます。</p>
+    <p class="sub" style="margin:-4px 2px 0">年に2回の棚卸し用です。数えた物だけ、数を入れてください。空欄の物は、変わりません。</p>
     ${canS ? '' : `<div class="info-box">棚卸しの登録は在庫担当・管理者ができます。今の使う人：${esc(me().name)}（${ROLE[me().role]}）</div>`}
-    <div class="chips" role="group" aria-label="分類">${cats.map(c => `<button class="chip" data-act="stCat" data-k="${c.id}" aria-pressed="${U.stCat === c.id}">${esc(c.name)}</button>`).join('')}</div>
-    <section class="panel">${list.map(p => {
-      let inner = '';
-      if (p.track) {
-        const lots = S.lots.filter(l => l.pid === p.id && (A.lot[l.id] || 0) !== 0).sort(fefo);
-        inner = lots.map(l => line(l.id, `期限 ${expJ(l.exp)}`, A.lot[l.id] || 0, p.unit)).join('');
-        const nv = U.st['n_' + p.id] ?? '', nd = U.st['nd_' + p.id] ?? '';
-        inner += `<div class="st-line st-new"><input type="date" data-st="nd_${p.id}" value="${esc(nd)}" ${canS ? '' : 'disabled'} aria-label="${esc(p.name)} 見つかった期限">
-          <input data-st="n_${p.id}" data-app="0" type="number" inputmode="numeric" min="0" placeholder="数" value="${esc(nv)}" ${canS ? '' : 'disabled'} aria-label="${esc(p.name)} その期限の数"><span class="sub" style="font-size:12px">別の期限</span></div>`;
-      } else {
-        const l = S.lots.find(l => l.pid === p.id && l.exp === null) || getLot(p.id, null);
-        inner = line(l.id, '在庫', A.prod[p.id] || 0, p.unit);
-      }
-      return `<div class="st-item"><div class="row">${thumb(p, true)}<div style="min-width:0;flex:1"><b>${esc(p.name)}</b><div class="sub">${esc(p.spec)}</div></div></div>${inner}</div>`;
-    }).join('') || '<div class="empty">この分類の物品はありません</div>'}</section>
-    ${canS ? `<button class="btn big pri" data-act="stConfirm">数えた数で確定する</button>` : ''}
+    <div class="chips cat-icons st-cats" role="group" aria-label="分類">${cats.map(c => `<button class="chip" data-act="stCat" data-k="${c.id}" aria-pressed="${U.stCat === c.id}" aria-label="${esc(c.name)}">${svg(I[c.id] ? c.id : 'c7')}<span class="st-cnt">${doneIn(c)}/${totIn(c)}</span></button>`).join('')}</div>
+    <h3 class="st-title">${esc(catOf(U.stCat).name)}<span class="sub" id="stTitleCnt">${doneIn(catOf(U.stCat))}/${totIn(catOf(U.stCat))}品 数えた</span></h3>
+    <section class="panel st-panel">${rows}</section>
+    ${canS ? `<div class="st-bar" id="stBar"><span id="stBarTxt"></span><button class="btn pri" id="stBarBtn" data-act="stConfirm">確定する</button></div>` : ''}
   </div>`;
 }
-
 function histEntries() {
   const groups = {};
   S.moves.forEach(m => (groups[m.g] = groups[m.g] || []).push(m));
@@ -2101,19 +2182,7 @@ const H = {
   more: d => { U.more = d.k || null; render(); window.scrollTo(0, 0); },
   stCat: d => { U.stCat = d.k; render(); },
   stConfirm: () => {
-    const A = agg(), changes = [];
-    Object.entries(U.st).forEach(([k, v]) => {
-      if (v === '' || k.startsWith('nd_')) return;
-      if (k.startsWith('n_')) {
-        const pid = k.slice(2), exp = U.st['nd_' + pid];
-        if (+v > 0) changes.push({ pid, exp: exp || null, newLot:true, diff:+v, label: exp ? `期限 ${expJ(exp)}` : '期限不明' });
-        return;
-      }
-      const l = S.lots.find(x => x.id === k); if (!l) return;
-      // 期限なしの物品は合計で数える（期限ありだったころの在庫が別の期限に残っていても合計で比べる）
-      const diff = +v - (prodOf(l.pid)?.track ? (A.lot[k] || 0) : (A.prod[l.pid] || 0));
-      if (diff) changes.push({ pid:l.pid, lotId:k, diff, label: l.exp ? `期限 ${expJ(l.exp)}` : '在庫' });
-    });
+    const A = agg(), changes = stChanges(A);
     if (!changes.length) { toast('アプリの数とのずれはありませんでした'); U.st = {}; render(); return; }
     shConfirm('棚卸しを確定しますか', `<p style="margin:0">ずれがあった分を「棚卸し調整」として記録します。</p>
       <section class="panel" style="box-shadow:none;border:1px solid var(--line)"><div class="rows">${changes.map(c => { const p = prodOf(c.pid); return `<div class="r"><span></span><div class="t"><b>${esc(p.name)}</b><span>${c.label}</span></div><div class="end"><b class="num df ${c.diff > 0 ? 'plus' : 'minus'}">${c.diff > 0 ? '+' : ''}${c.diff}</b>${esc(p.unit)}</div></div>`; }).join('')}</div></section>`,
@@ -2229,7 +2298,9 @@ document.addEventListener('input', e => {
   else if (t.dataset.st) {
     U.st[t.dataset.st] = t.value;
     const df = document.getElementById('df_' + t.dataset.st);
-    if (df) { const d = t.value === '' ? '' : (+t.value - +t.dataset.app); df.textContent = d === '' ? '' : (d > 0 ? '+' : '') + d; df.className = 'df ' + (d > 0 ? 'plus' : d < 0 ? 'minus' : ''); }
+    if (df) { const x = stDf(t.value === '' ? '' : (+t.value - +t.dataset.app)); df.textContent = x.t; df.className = 'df ' + x.c; }
+    t.closest('.st-item')?.classList.toggle('done', !![...t.closest('.st-item').querySelectorAll('input[data-st]')].some(i => i.value !== '' && !i.dataset.st.startsWith('nd_')));
+    updStBar();
   }
 });
 document.addEventListener('change', e => {
