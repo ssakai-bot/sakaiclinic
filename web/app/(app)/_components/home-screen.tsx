@@ -129,7 +129,8 @@ function SummaryTrigger({
     // 選んでいるタブ：数と名前を primary（緑）・名前を太字にし、白い面に薄い影と緑の細い線で浮かせる
     <TabsTrigger
       value={value}
-      className="group/summary h-auto flex-col gap-0.5 py-2 data-active:shadow-sm data-active:ring-1 data-active:ring-primary/40"
+      // キーボードで選んだときの枠は、既定の3重（灰色の太い輪＋線＋外線）だと選択中の緑の輪と重なって太く見えるので、2px の輪1本だけにする
+      className="group/summary h-auto flex-col gap-0.5 py-2 data-active:shadow-sm data-active:ring-1 data-active:ring-primary/40 focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
     >
       <span className="type-figure text-foreground group-data-[state=active]/summary:text-primary">
         {count}
@@ -225,7 +226,8 @@ export function HomeScreen({ view }: { view: HomeView }) {
           onValueChange={(v) => setPanel(v as Panel)}
           className="gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-8"
         >
-          <TabsList className="grid w-full grid-cols-3 group-data-horizontal/tabs:h-auto lg:hidden">
+          {/* タブの間を少し空け、載せたときの薄い面が隣の（選んでいる）タブにくっつかないようにする */}
+          <TabsList className="grid w-full grid-cols-3 gap-1 group-data-horizontal/tabs:h-auto lg:hidden">
             <SummaryTrigger
               value="low"
               count={view.low.length}
