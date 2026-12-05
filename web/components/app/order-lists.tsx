@@ -50,8 +50,16 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
             <Fragment key={r.orderId}>
               {i > 0 ? <ItemSeparator /> : null}
               <Item size="sm">
+                {/* 左の列：写真の下に「納品登録」。列の幅（96px）をボタンに合わせ、写真はその幅の正方形 */}
                 <ItemMedia>
-                  <ProductThumb product={r.product} variant="row" />
+                  <div className="flex w-24 flex-col gap-2">
+                    <ProductThumb product={r.product} variant="row" className="aspect-square h-auto w-full" />
+                    {/* shadcn の Button をそのまま（塗りの default＝緑）。押せる物と一目で分かるように */}
+                    <Button size="lg" className="w-full" onClick={() => notYet("納品の登録")}>
+                      <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
+                      納品登録
+                    </Button>
+                  </div>
                 </ItemMedia>
                 <ItemContent className="min-w-0">
                   {/* 「一部納品」は品名のすぐ右に（納品済みと同じ置き方） */}
@@ -74,13 +82,6 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
                     ) : null}
                   </ItemDescription>
                 </ItemContent>
-                <ItemActions>
-                  {/* shadcn の Button をそのまま（塗りの default＝緑）。押せる物と一目で分かるように */}
-                  <Button size="lg" onClick={() => notYet("納品の登録")}>
-                    <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
-                    納品登録
-                  </Button>
-                </ItemActions>
               </Item>
             </Fragment>
           ))}

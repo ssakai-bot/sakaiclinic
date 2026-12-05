@@ -50,7 +50,8 @@ export function ProductThumb({
           src={product.img}
           alt=""
           fill
-          sizes={isTile ? "(max-width: 512px) 33vw, 168px" : "64px"}
+          // row は既定 64px、発注の行では 96px に広げて使うので、大きい方に合わせて読む
+          sizes={isTile ? "(max-width: 512px) 33vw, 168px" : "96px"}
           // 枠との間に余白を置かず、写真の長い辺を枠いっぱいに（短い辺の残りは白い背景）
           className={cn("object-contain", isTile && ZOOM)}
         />
