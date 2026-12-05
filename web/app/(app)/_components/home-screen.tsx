@@ -194,8 +194,8 @@ function CategoryChips({
           aria-label={c.name}
           className={cn(
             "h-8 rounded-full bg-card px-3 text-sm data-[state=on]:border-primary/40 data-[state=on]:bg-primary/10 data-[state=on]:font-bold data-[state=on]:text-primary",
-            // ★の札は外枠なし（選んでいるときも）。枠が無いぶん左右の余白も詰める
-            c.iconOnly && "border-transparent px-1 data-[state=on]:border-transparent"
+            // ★の札は外枠なしの正円（選んでいるときも）。タッチでは他の札と同じ 44px の円になる
+            c.iconOnly && "size-8 border-transparent px-0 data-[state=on]:border-transparent"
           )}
         >
           <HugeiconsIcon
