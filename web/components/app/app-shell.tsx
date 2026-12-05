@@ -19,7 +19,6 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 
-import { BottomNav } from "./bottom-nav"
 import { isCurrentNav, NAV_ITEMS } from "./nav-items"
 
 const DESKTOP_QUERY = "(min-width: 1024px)"
@@ -42,7 +41,7 @@ function useIsDesktop() {
   )
 }
 
-/** 左のサイドバー。タブレット・PC だけ（スマホは下のタブ） */
+/** 左のサイドバー。タブレット・PC だけ（スマホは上の帯のメニューボタン＝AppHeader のドロップダウン） */
 function AppSidebar() {
   const pathname = usePathname()
   return (
@@ -94,7 +93,7 @@ function AppSidebar() {
 
 /**
  * 画面の切り替えがある人（在庫担当・管理者）の外枠。
- *   スマホ（〜767px）：下のタブ
+ *   スマホ（〜767px）：上の帯のメニューボタン（AppHeader）の小さなドロップダウン
  *   タブレット（768〜1023px）：左のサイドバーをアイコンだけに縮めて出す
  *   PC（1024px〜）：左のサイドバーを開いて出す
  * 開け閉めを手で変えたら、その幅の間はそれに従う。幅の区分が変わったら自動に戻す。
@@ -109,7 +108,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <AppSidebar />
       {/* SidebarInset は <main> になり、各画面の <main>（AppPage）と二重になるので使わない */}
       <div className="flex min-h-svh min-w-0 flex-1 flex-col">{children}</div>
-      <BottomNav />
     </SidebarProvider>
   )
 }

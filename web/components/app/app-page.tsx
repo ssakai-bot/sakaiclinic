@@ -24,11 +24,8 @@ export function AppPage({
       <main
         className={cn(
           PAGE_WIDTH,
-          "flex flex-1 flex-col gap-4 pt-4 md:gap-6 md:pt-6 md:pb-10",
-          // スマホは下のタブ（56px）と iPhone のホームバーの分だけ、下を空ける
-          hasNav
-            ? "pb-[calc(5rem+env(safe-area-inset-bottom))]"
-            : "pb-[calc(2rem+env(safe-area-inset-bottom))]"
+          // 下は iPhone のホームバーの分も空ける
+          "flex flex-1 flex-col gap-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom))] md:gap-6 md:pt-6 md:pb-10"
         )}
       >
         {children}

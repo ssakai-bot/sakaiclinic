@@ -6,6 +6,7 @@ import {
   Cancel01Icon,
   CheckmarkCircle02Icon,
   DeliveryTruck01Icon,
+  QrCodeIcon,
   Search01Icon,
 } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
@@ -179,8 +180,8 @@ export function HomeScreen({ view }: { view: HomeView }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          {query ? (
-            <InputGroupAddon align="inline-end">
+          <InputGroupAddon align="inline-end">
+            {query ? (
               <InputGroupButton
                 size="icon-xs"
                 aria-label="検索の文字を消す"
@@ -188,8 +189,17 @@ export function HomeScreen({ view }: { view: HomeView }) {
               >
                 <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
               </InputGroupButton>
-            </InputGroupAddon>
-          ) : null}
+            ) : null}
+            {/* 物品のQRを読んで「使った」を登録する入口。検索欄の中にアイコンだけで小さく置く */}
+            <InputGroupButton
+              size="icon-sm"
+              aria-label="QRを読む"
+              onClick={() => notYet("QRを読む")}
+            >
+              {/* 左の虫眼鏡（大きい検索欄で 18px）と同じ大きさ */}
+              <HugeiconsIcon icon={QrCodeIcon} strokeWidth={2} className="size-4.5" />
+            </InputGroupButton>
+          </InputGroupAddon>
         </InputGroup>
       </form>
 

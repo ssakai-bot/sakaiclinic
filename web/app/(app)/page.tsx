@@ -6,7 +6,6 @@ import { buildHomeView } from "@/lib/view/home"
 
 import { HomeScreen } from "./_components/home-screen"
 import {
-  HomeQrButton,
   HomeSearchButton,
   HomeSearchProvider,
 } from "./_components/home-search"
@@ -20,12 +19,7 @@ export default async function HomePage() {
     <HomeSearchProvider>
       <AppPage
         title="今日の在庫"
-        actions={
-          <>
-            <HomeQrButton />
-            <HomeSearchButton />
-          </>
-        }
+        actions={<HomeSearchButton />}
       >
         <HomeScreen view={view} />
       </AppPage>

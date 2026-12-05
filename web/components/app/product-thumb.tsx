@@ -11,7 +11,7 @@ import { categoryIcon } from "./category-icon"
  * 物品の写真。
  * - tile：一覧の正方形の枠。写真がない物は、枠の中に品名（元のアプリと同じ。写真で探す人が多いので枠の大きさをそろえる）
  * - row：行の左に置く写真（64px、外枠の線なし）。写真がない物は分類のアイコン
- * 物品の写真は白い背景で撮ってあるので、ダークでも枠の中は白にする。
+ * 物品の写真は白い背景で撮ってあるので、ダークでも枠の中は白にする（写真のない物も同じ白でそろえる）。
  * tile を押せるボタン（group/tile）に入れると、マウスを載せたとき枠の線が濃くなり、中身が少し拡大する。
  * 動きを減らす設定（prefers-reduced-motion）では拡大しない。
  */
@@ -40,7 +40,8 @@ export function ProductThumb({
         isTile
           ? "aspect-square w-full rounded-lg ring-1 ring-foreground/10 transition-shadow duration-200 group-hover/tile:ring-foreground/30"
           : "size-16 rounded-md",
-        product.img ? "bg-white" : "bg-muted",
+        // 写真のある・ない物とも白い枠。ダークでも白なので、中の文字・アイコンも明るさで切り替えない濃い色に固定
+        "bg-white text-neutral-900",
         className
       )}
     >
@@ -65,14 +66,14 @@ export function ProductThumb({
           <HugeiconsIcon
             icon={categoryIcon(product.cat)}
             strokeWidth={1.8}
-            className="size-5 text-muted-foreground"
+            className="size-5 text-neutral-500"
           />
           <span className="line-clamp-3 type-label font-bold break-all">
             {product.name}
           </span>
         </div>
       ) : (
-        <div className="flex size-full items-center justify-center text-muted-foreground">
+        <div className="flex size-full items-center justify-center text-neutral-500">
           <HugeiconsIcon
             icon={categoryIcon(product.cat)}
             strokeWidth={1.8}

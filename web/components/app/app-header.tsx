@@ -1,10 +1,55 @@
 "use client"
 
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { Menu01Icon } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
 
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 
+import { isCurrentNav, NAV_ITEMS } from "./nav-items"
 import { PAGE_WIDTH } from "./page-width"
+
+/**
+ * スマホだけのメニューボタン（右端）。押すとボタンの下に小さな一覧（ドロップダウン）が出る。
+ * 画面全体を覆う板にはしない（行き先が2つだけなので）
+ */
+function MobileMenuButton() {
+  const pathname = usePathname()
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon-lg" className="md:hidden" aria-label="メニューを開く">
+          <HugeiconsIcon icon={Menu01Icon} strokeWidth={2} className="size-6" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-40">
+        <DropdownMenuGroup>
+          {NAV_ITEMS.map((item) => {
+            const current = isCurrentNav(pathname, item.href)
+            return (
+              <DropdownMenuItem key={item.href} asChild className={cn(current && "font-bold text-primary")}>
+                <Link href={item.href} aria-current={current ? "page" : undefined}>
+                  <HugeiconsIcon icon={item.icon} strokeWidth={current ? 2.2 : 1.8} />
+                  {item.label}
+                </Link>
+              </DropdownMenuItem>
+            )
+          })}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
 
 /**
  * 画面上の帯。医院の名前（小さく）とその画面の題（h1）、右に画面ごとのボタン（actions）。
@@ -33,7 +78,13 @@ export function AppHeader({
           <p className="type-caption truncate">さいとう内科クリニック</p>
           <h1 className="type-title truncate">{title}</h1>
         </div>
-        {actions ? <div className="-mr-2 flex shrink-0 items-center gap-1">{actions}</div> : null}
+        {/* 右端：画面ごとのボタン、スマホはその右にメニューボタン */}
+        {actions || withSidebar ? (
+          <div className="-mr-2 flex shrink-0 items-center gap-1">
+            {actions}
+            {withSidebar ? <MobileMenuButton /> : null}
+          </div>
+        ) : null}
       </div>
     </header>
   )

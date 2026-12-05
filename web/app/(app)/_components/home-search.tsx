@@ -3,9 +3,8 @@
 import * as React from "react"
 import { flushSync } from "react-dom"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { QrCodeIcon, Search01Icon } from "@hugeicons/core-free-icons"
+import { Search01Icon } from "@hugeicons/core-free-icons"
 
-import { notYet } from "@/components/app/not-yet"
 import { Button } from "@/components/ui/button"
 
 /**
@@ -84,19 +83,3 @@ export function HomeSearchButton() {
   )
 }
 
-/**
- * 上の帯の QR ボタン（どの幅でも出す）。物品の QR を読んで「使った」を登録する入口。
- * 虫眼鏡ボタンの左に、同じ大きさのアイコンだけで置く
- */
-export function HomeQrButton() {
-  return (
-    <Button
-      variant="ghost"
-      size="icon-lg"
-      aria-label="QRを読む"
-      onClick={() => notYet("QRを読む")}
-    >
-      <HugeiconsIcon icon={QrCodeIcon} strokeWidth={2} className="size-6" />
-    </Button>
-  )
-}
