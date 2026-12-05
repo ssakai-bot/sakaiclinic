@@ -32,9 +32,9 @@ export function SheetProduct({
             {unit}
           </span>
           {after != null ? (
-            // マイナスになるとき（アプリの在庫より多く使った）は赤
-            <span className={cn(after < 0 && "text-status-low")}>
-              {/* 矢印は増える＝緑（入荷・納品のボタンと同じ）、減る＝琥珀（使ったのボタンと同じ）。マイナスになるときは赤 */}
+            <>
+              {/* 矢印は増える＝緑（入荷・納品のボタンと同じ）、減る＝琥珀（使ったのボタンと同じ）。マイナスになるときは赤。
+                  矢印を1つの並びの要素にして、前後の空きを同じ（gap の 6px）にする（空白文字は入れない） */}
               <span
                 aria-hidden="true"
                 className={cn(
@@ -42,12 +42,15 @@ export function SheetProduct({
                   after < 0 ? "text-status-low" : after >= stock ? "text-status-ok" : "text-status-warn"
                 )}
               >
-                →{" "}
+                →
               </span>
-              {afterLabel}{" "}
-              <span className={cn("type-num font-bold", after < 0 ? "text-status-low" : "text-foreground")}>{after}</span>
-              {unit}
-            </span>
+              {/* マイナスになるとき（アプリの在庫より多く使った）は赤 */}
+              <span className={cn(after < 0 && "text-status-low")}>
+                {afterLabel}{" "}
+                <span className={cn("type-num font-bold", after < 0 ? "text-status-low" : "text-foreground")}>{after}</span>
+                {unit}
+              </span>
+            </>
           ) : null}
         </p>
       </div>
