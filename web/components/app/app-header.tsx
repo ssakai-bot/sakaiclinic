@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { Menu01Icon } from "@hugeicons/core-free-icons"
+import { Home01Icon, Menu01Icon } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
@@ -12,19 +12,23 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { SidebarTrigger } from "@/components/ui/sidebar"
+import type { Role } from "@/lib/domain/types"
 
-import { isCurrentNav, NAV_ITEMS } from "./nav-items"
+import { allowedFor, MORE_MENU } from "./more-menu"
+import { notYet } from "./not-yet"
 import { PAGE_WIDTH } from "./page-width"
 
 /**
  * スマホだけのメニューボタン（右端）。押すとボタンの下に小さな一覧（ドロップダウン）が出る。
- * 画面全体を覆う板にはしない（行き先が2つだけなので）
+ * 中身：ホーム ＋「その他」の中身（その人が使える物だけ）。「その他」という入口は挟まない
  */
-function MobileMenuButton() {
+function MobileMenuButton({ role }: { role: Role }) {
   const pathname = usePathname()
+  const onHome = pathname === "/"
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -32,19 +36,23 @@ function MobileMenuButton() {
           <HugeiconsIcon icon={Menu01Icon} strokeWidth={2} className="size-6" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-40">
+      <DropdownMenuContent align="end" className="min-w-48">
         <DropdownMenuGroup>
-          {NAV_ITEMS.map((item) => {
-            const current = isCurrentNav(pathname, item.href)
-            return (
-              <DropdownMenuItem key={item.href} asChild className={cn(current && "font-bold text-primary")}>
-                <Link href={item.href} aria-current={current ? "page" : undefined}>
-                  <HugeiconsIcon icon={item.icon} strokeWidth={current ? 2.2 : 1.8} />
-                  {item.label}
-                </Link>
-              </DropdownMenuItem>
-            )
-          })}
+          <DropdownMenuItem asChild className={cn(onHome && "font-bold text-primary")}>
+            <Link href="/" aria-current={onHome ? "page" : undefined}>
+              <HugeiconsIcon icon={Home01Icon} strokeWidth={onHome ? 2.2 : 1.8} />
+              ホーム
+            </Link>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          {MORE_MENU.filter((m) => allowedFor(m.who, role)).map((m) => (
+            <DropdownMenuItem key={m.key} onSelect={() => notYet(m.title)}>
+              <HugeiconsIcon icon={m.icon} strokeWidth={1.8} />
+              {m.title}
+            </DropdownMenuItem>
+          ))}
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -60,12 +68,15 @@ export function AppHeader({
   title,
   actions,
   withSidebar,
+  role,
 }: {
   title: string
   /** 右端に置くボタン（例：ホームの検索ボタン） */
   actions?: React.ReactNode
   /** 左のサイドバーがある人か。あれば、タブレット・PC で開け閉めのボタンを出す */
   withSidebar: boolean
+  /** 使う人の役割。スマホのメニューに出す「その他」の項目を絞る */
+  role: Role
 }) {
   return (
     <header className="sticky top-0 z-30 bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur supports-backdrop-filter:bg-background/80">
@@ -82,7 +93,7 @@ export function AppHeader({
         {actions || withSidebar ? (
           <div className="-mr-2 flex shrink-0 items-center gap-1">
             {actions}
-            {withSidebar ? <MobileMenuButton /> : null}
+            {withSidebar ? <MobileMenuButton role={role} /> : null}
           </div>
         ) : null}
       </div>

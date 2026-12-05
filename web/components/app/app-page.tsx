@@ -20,12 +20,12 @@ export function AppPage({
   const hasNav = me.role !== "staff"
   return (
     <>
-      <AppHeader title={title} actions={actions} withSidebar={hasNav} />
+      <AppHeader title={title} actions={actions} withSidebar={hasNav} role={me.role} />
       <main
         className={cn(
           PAGE_WIDTH,
           // 下は iPhone のホームバーの分も空ける
-          "flex flex-1 flex-col gap-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom))] md:gap-6 md:pt-6 md:pb-10"
+          "flex flex-1 flex-col gap-4 pt-1 pb-[calc(2rem+env(safe-area-inset-bottom))] md:gap-6 md:pt-3 md:pb-10"
         )}
       >
         {children}

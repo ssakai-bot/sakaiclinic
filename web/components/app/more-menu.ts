@@ -1,0 +1,88 @@
+// 「その他」のメニュー。その他の画面と、スマホの上の帯のメニュー（AppHeader）で同じ物を使う
+import {
+  Clock01Icon,
+  Download04Icon,
+  QrCodeIcon,
+  RefreshIcon,
+  Settings01Icon,
+  TaskDone01Icon,
+  Upload04Icon,
+  UserSwitchIcon,
+} from "@hugeicons/core-free-icons"
+
+import type { Role } from "@/lib/domain/types"
+
+export type Who = "all" | "stock" | "admin"
+
+// 元のアプリの「その他」と同じ並び。who：使える人（stock＝在庫担当・管理者）
+export const MORE_MENU: {
+  key: string
+  title: string
+  description: string
+  icon: typeof Clock01Icon
+  who: Who
+}[] = [
+  {
+    key: "stock",
+    title: "棚卸し",
+    description: "数えた数を入れて、アプリの数を直します",
+    icon: TaskDone01Icon,
+    who: "stock",
+  },
+  {
+    key: "hist",
+    title: "履歴",
+    description: "いつ・誰が・何を・いくつ",
+    icon: Clock01Icon,
+    who: "all",
+  },
+  {
+    key: "qr",
+    title: "QRラベルの印刷",
+    description: "物品ごとのQR（スマホで読むと「使った」を登録）を印刷します",
+    icon: QrCodeIcon,
+    who: "stock",
+  },
+  {
+    key: "export",
+    title: "見積依頼データの出力",
+    description: "使っている物品の一覧を、卸業者に渡すCSVにします",
+    icon: Download04Icon,
+    who: "admin",
+  },
+  {
+    key: "import",
+    title: "見積の取り込み",
+    description:
+      "卸業者から返ってきたCSVを読み、単価と発注先（最安）を更新します",
+    icon: Upload04Icon,
+    who: "admin",
+  },
+  {
+    key: "admin",
+    title: "管理",
+    description: "物品・分類・卸業者・使う人の追加と編集",
+    icon: Settings01Icon,
+    who: "admin",
+  },
+  {
+    key: "user",
+    title: "使う人の切り替え（試作用）",
+    description: "本番ではログインした人になります",
+    icon: UserSwitchIcon,
+    who: "all",
+  },
+  {
+    key: "reset",
+    title: "例のデータに戻す",
+    description: "この端末で登録した内容を消して、最初の状態に戻します",
+    icon: RefreshIcon,
+    who: "admin",
+  },
+]
+
+export function allowedFor(who: Who, role: Role) {
+  if (who === "all") return true
+  if (who === "stock") return role === "buyer" || role === "admin"
+  return role === "admin"
+}
