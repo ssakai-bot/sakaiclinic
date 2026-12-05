@@ -75,8 +75,16 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>
-                  <Button variant="receive" size="sm" onClick={() => notYet("納品の登録")}>
-                    納品を登録
+                  {/* 「納品」「登録」の2行の正方形ボタン。読み上げは「納品を登録」 */}
+                  <Button
+                    variant="receive"
+                    size="sm"
+                    aria-label="納品を登録"
+                    onClick={() => notYet("納品の登録")}
+                    className="size-14 flex-col gap-0 px-0 leading-tight"
+                  >
+                    <span aria-hidden="true">納品</span>
+                    <span aria-hidden="true">登録</span>
                   </Button>
                 </ItemActions>
               </Item>
