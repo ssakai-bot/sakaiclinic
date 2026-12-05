@@ -2133,6 +2133,8 @@ const H = {
   qrPrint: () => { if (qrAddrOk()) window.print(); },
   tab: d => { U.tab = d.k; U.more = null; U.catOpen = false; render(); window.scrollTo(0, 0); },
   homeK: d => {
+    // 分類が開いているときに「物品」をもう一度押したら閉じる（選んでいた分類も外す）
+    if (isSimple() && d.k === 'low' && U.homeK === 'low' && (U.catOpen || U.cats.length || U.pv === 'all')) { U.catOpen = false; U.cats = []; U.pv = 'low'; render(); return; }
     U.homeK = d.k; if (d.k !== 'low') U.catOpen = false;
     if (isSimple() && d.k === 'low') { U.catOpen = false; render(); window.scrollTo(0, 0); $('#pq')?.focus(); return; }   // 「物品」を押したら、検索欄と分類を開く
     render();
