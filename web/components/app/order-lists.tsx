@@ -3,7 +3,7 @@
 // 発注・納品・使用期限の行。ホームと発注の画面で同じ物を使う
 import { Fragment } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { Task01Icon } from "@hugeicons/core-free-icons"
+import { PackageReceiveIcon, Task01Icon } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
 
 import { Badge } from "@/components/ui/badge"
@@ -75,16 +75,10 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>
-                  {/* 「納品」「登録」の2行の正方形ボタン。読み上げは「納品を登録」 */}
-                  <Button
-                    variant="receive"
-                    size="sm"
-                    aria-label="納品を登録"
-                    onClick={() => notYet("納品の登録")}
-                    className="size-14 flex-col gap-0 px-0 leading-tight"
-                  >
-                    <span aria-hidden="true">納品</span>
-                    <span aria-hidden="true">登録</span>
+                  {/* shadcn の Button をそのまま（塗りの default＝緑）。押せる物と一目で分かるように */}
+                  <Button size="lg" onClick={() => notYet("納品の登録")}>
+                    <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
+                    納品を登録
                   </Button>
                 </ItemActions>
               </Item>
