@@ -78,21 +78,23 @@ export function OrderSheet({ pid }: { pid: string }) {
 
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="order-qty">発注する数（{form.unit}）</FieldLabel>
+          {/* 見出しの行の右に、選んだ卸業者での合計（単価が分かる人＝在庫担当・管理者だけ）。数を変えるとすぐ変わる */}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <FieldLabel htmlFor="order-qty">発注する数（{form.unit}）</FieldLabel>
+            {form.showPrice && chosen ? (
+              <FieldDescription aria-live="polite">
+                {chosen.price == null ? (
+                  `${chosen.name}の単価は未登録です`
+                ) : (
+                  <>
+                    単価 {yen.format(chosen.price)} × {n ?? 0}
+                    {form.unit} ＝ <b className="type-num text-foreground">{yen.format(chosen.price * (n ?? 0))}</b>
+                  </>
+                )}
+              </FieldDescription>
+            ) : null}
+          </div>
           <QtyStepper id="order-qty" value={qty} onChange={setQty} />
-          {/* 単価が分かる人（在庫担当・管理者）には、選んだ卸業者での合計を見せる */}
-          {form.showPrice && chosen ? (
-            <FieldDescription>
-              {chosen.price == null ? (
-                `${chosen.name}の単価は未登録です`
-              ) : (
-                <>
-                  単価 {yen.format(chosen.price)} × {n ?? 0}
-                  {form.unit} ＝ <b className="type-num text-foreground">{yen.format(chosen.price * (n ?? 0))}</b>
-                </>
-              )}
-            </FieldDescription>
-          ) : null}
         </Field>
 
         {/* 卸業者は多くても4〜5社なので、全部並べて1つ選ぶ（ToggleGroup）。名前と建物のアイコンは卸業者の色 */}
