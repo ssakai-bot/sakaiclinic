@@ -137,7 +137,11 @@ export function OrderSheet({ pid }: { pid: string }) {
         </FieldSet>
 
         <Field>
-          <FieldLabel htmlFor="order-note">メモ（任意）</FieldLabel>
+          {/* 見出しの行の右に、書いてはいけない物の注意（入力欄の下より先に目に入る） */}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <FieldLabel htmlFor="order-note">メモ（任意）</FieldLabel>
+            <FieldDescription>患者さんの情報は書かないでください</FieldDescription>
+          </div>
           {/* Enter は改行（押しても発注しない）。3行までは伸び、それより長いと中でスクロール */}
           <AutoGrowTextarea
             id="order-note"
@@ -146,7 +150,6 @@ export function OrderSheet({ pid }: { pid: string }) {
             placeholder="例：急ぎ"
             maxLength={60}
           />
-          <FieldDescription>患者さんの情報は書かないでください</FieldDescription>
         </Field>
       </FieldGroup>
 
