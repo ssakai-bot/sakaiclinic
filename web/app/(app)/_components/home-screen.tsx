@@ -5,7 +5,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import {
   Cancel01Icon,
   CheckmarkCircle02Icon,
-  DashboardSquare01Icon,
   DeliveryTruck01Icon,
   FilterIcon,
   PackageReceiveIcon,
@@ -173,9 +172,10 @@ function CategoryChips({
   value: string[]
   onChange: (v: string[]) => void
 }) {
-  const chips = [
-    { id: "all", name: "すべて", icon: DashboardSquare01Icon },
-    { id: "fav", name: "お気に入り", icon: StarIcon },
+  // すべて＝文字だけ、お気に入り＝★だけ（名前は読み上げ用の aria-label に残す）、分類＝アイコン＋名前
+  const chips: { id: string; name: string; icon: typeof StarIcon | null; iconOnly?: boolean }[] = [
+    { id: "all", name: "すべて", icon: null },
+    { id: "fav", name: "お気に入り", icon: StarIcon, iconOnly: true },
     ...categories.map((c) => ({ ...c, icon: categoryIcon(c.id) })),
   ]
   return (
@@ -198,8 +198,15 @@ function CategoryChips({
           aria-label={c.name}
           className="h-8 rounded-full bg-card px-3 text-sm data-[state=on]:border-primary/40 data-[state=on]:bg-primary/10 data-[state=on]:font-bold data-[state=on]:text-primary"
         >
-          <HugeiconsIcon icon={c.icon} strokeWidth={2} data-icon="inline-start" className={cn(c.id === "fav" && "group-data-[state=on]/toggle:fill-current")} />
-          {c.name}
+          {c.icon ? (
+            <HugeiconsIcon
+              icon={c.icon}
+              strokeWidth={2}
+              data-icon={c.iconOnly ? undefined : "inline-start"}
+              className={cn(c.id === "fav" && "group-data-[state=on]/toggle:fill-current")}
+            />
+          ) : null}
+          {c.iconOnly ? null : c.name}
         </ToggleGroupItem>
       ))}
     </ToggleGroup>
