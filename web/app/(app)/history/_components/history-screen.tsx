@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from "@/components/ui/item"
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from "@/components/ui/item"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useStore } from "@/lib/store/store"
 import {
@@ -201,14 +201,15 @@ function HistoryRow({ entry: e, onCancel }: { entry: HistoryEntry; onCancel: () 
         <ProductThumb product={e.product} variant="row" />
       </ItemMedia>
       <ItemContent className="min-w-0">
-        {/* 種類のバッジ → 品名（長くても省略しない・折り返す）→ 数と単位（必ず見せる）。
+        {/* 1行目は行の右端まで使う：種類のバッジ → 品名（長くても省略しない・折り返す）→ 数と単位（途中で切らない）。
+            ひとつながりの文として流すので display:block（line-clamp-none は block になり flex の間隔が消えるため、間隔は余白でとる）。
             数は詳細の「最近の出入り」と同じく、増える＝緑・減る＝琥珀、取り消した記録と発注は色なし */}
-        <ItemTitle className={cn("line-clamp-none max-w-full items-start", e.cancelled && "line-through")}>
-          <Badge variant={KIND_BADGE[e.kind]} className="shrink-0">
+        <ItemTitle className={cn("line-clamp-none block w-full wrap-anywhere", e.cancelled && "line-through")}>
+          <Badge variant={KIND_BADGE[e.kind]} className="mr-2 align-middle">
             {e.kind}
           </Badge>
-          <span className="min-w-0 wrap-anywhere">{e.product.name}</span>
-          <span className="shrink-0">
+          {e.product.name}
+          <span className="ml-2 whitespace-nowrap">
             <span
               className={cn(
                 "type-num font-bold",
@@ -221,26 +222,26 @@ function HistoryRow({ entry: e, onCancel }: { entry: HistoryEntry; onCancel: () 
             {e.unit}
           </span>
         </ItemTitle>
-        {/* 期限・取り消した元の操作・メモも省略しない */}
-        <ItemDescription className="line-clamp-none">
-          <Meta icon={Calendar03Icon}>{e.at}</Meta>
-          {e.user ? (
-            <>
-              {" "}
-              ・ <Meta icon={UserIcon}>{e.user}</Meta>
-            </>
+        {/* 2行目：日時・人・期限・メモ（省略しない）と、右に「取り消し」 */}
+        <div className="flex items-end gap-3">
+          <ItemDescription className="line-clamp-none min-w-0 flex-1">
+            <Meta icon={Calendar03Icon}>{e.at}</Meta>
+            {e.user ? (
+              <>
+                {" "}
+                ・ <Meta icon={UserIcon}>{e.user}</Meta>
+              </>
+            ) : null}
+            {e.detail ? ` ・ ${e.detail}` : null}
+            {e.cancelled ? " ・ 取り消し済み" : null}
+          </ItemDescription>
+          {e.cancelGroup ? (
+            <Button variant="destructive" size="sm" className="shrink-0" onClick={onCancel}>
+              取り消し
+            </Button>
           ) : null}
-          {e.detail ? ` ・ ${e.detail}` : null}
-          {e.cancelled ? " ・ 取り消し済み" : null}
-        </ItemDescription>
+        </div>
       </ItemContent>
-      {e.cancelGroup ? (
-        <ItemActions>
-          <Button variant="destructive" size="sm" onClick={onCancel}>
-            取り消し
-          </Button>
-        </ItemActions>
-      ) : null}
     </Item>
   )
 }
