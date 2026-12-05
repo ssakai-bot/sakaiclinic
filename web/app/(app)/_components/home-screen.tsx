@@ -119,7 +119,7 @@ export function HomeScreen({ view }: { view: HomeView }) {
               </InputGroupButton>
             ) : null}
             {/* 物品のQRを読んで「使った」を登録する入口。検索欄の中に小さく置く */}
-            <InputGroupButton size="sm" variant="secondary" aria-label="QRを読む" onClick={() => notYet("QRを読む")}>
+            <InputGroupButton size="sm" aria-label="QRを読む" onClick={() => notYet("QRを読む")}>
               <HugeiconsIcon icon={QrCode01Icon} strokeWidth={2} data-icon="inline-start" />
               QR
             </InputGroupButton>

@@ -11,7 +11,7 @@ export default async function HomePage() {
   await connection()
   const view = buildHomeView(demoState, new Date())
   return (
-    <AppPage title="今日の在庫" subtitle={view.today}>
+    <AppPage title="今日の在庫">
       <HomeScreen view={view} />
     </AppPage>
   )

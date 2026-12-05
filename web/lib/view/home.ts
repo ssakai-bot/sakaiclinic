@@ -1,6 +1,6 @@
 // ホーム画面に渡す形。画面の部品は AppState を直接読まず、ここで作った形だけを受け取る。
 // （データの置き場所が localStorage でも Supabase でも、画面のコードを変えずに済むように）
-import { addDays, daysBetween, expiryLabel, monthDayJa, toYmd, todayLabel } from "@/lib/domain/dates"
+import { addDays, daysBetween, expiryLabel, monthDayJa, toYmd } from "@/lib/domain/dates"
 import { isOpen, stockState, totals } from "@/lib/domain/stock"
 import type { AppState, Product } from "@/lib/domain/types"
 
@@ -63,8 +63,6 @@ export interface SearchItem extends ProductTile {
 }
 
 export interface HomeView {
-  /** "12月5日（土）" */
-  today: string
   expiryDays: number
   /** 定数を下回っていて、まだ発注していない物 */
   low: ProductTile[]
@@ -141,7 +139,6 @@ export function buildHomeView(s: AppState, now: Date): HomeView {
     .sort((a, b) => a.daysLeft - b.daysLeft)
 
   return {
-    today: todayLabel(today),
     expiryDays: days,
     low: active.filter(isLow).map(tile),
     ordered,

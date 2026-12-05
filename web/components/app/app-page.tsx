@@ -6,13 +6,13 @@ import { AppHeader } from "./app-header"
 import { PAGE_WIDTH } from "./page-width"
 
 /** アプリの1画面：上の帯（題と使う人）＋ 中身 */
-export function AppPage({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
+export function AppPage({ title, children }: { title: string; children: React.ReactNode }) {
   // いまはデザイン確認用の例のデータ。ログインを作るときに差し替える
   const me = demoCurrentUser()
   const hasNav = me.role !== "staff"
   return (
     <>
-      <AppHeader title={title} subtitle={subtitle} userName={me.name} role={me.role} withSidebar={hasNav} />
+      <AppHeader title={title} userName={me.name} role={me.role} withSidebar={hasNav} />
       <main
         className={cn(
           PAGE_WIDTH,

@@ -19,18 +19,16 @@ export const ROLE_LABEL: Record<Role, string> = {
 }
 
 /**
- * 画面上の帯。その画面の題（h1）と補足（ホームなら今日の日付）、いま使っている人（押すと切り替え）。
+ * 画面上の帯。医院の名前（小さく）とその画面の題（h1）、いま使っている人（押すと切り替え）。
  * 題は画面ごとに違うので、レイアウトではなく各画面（AppPage）から渡す。
  */
 export function AppHeader({
   title,
-  subtitle,
   userName,
   role,
   withSidebar,
 }: {
   title: string
-  subtitle?: string
   userName: string
   role: Role
   /** 左のサイドバーがある人か。あれば、タブレット・PC で開け閉めのボタンを出す */
@@ -43,8 +41,9 @@ export function AppHeader({
           <SidebarTrigger aria-label="サイドバーを開く・閉じる" className="-ml-2 hidden md:inline-flex" />
         ) : null}
         <div className="flex min-w-0 flex-1 flex-col">
+          {/* 題の上に小さく、どの医院の在庫か */}
+          <p className="type-caption truncate">さいとう内科クリニック</p>
           <h1 className="type-title truncate">{title}</h1>
-          {subtitle ? <p className="type-caption truncate">{subtitle}</p> : null}
         </div>
         <Button
           variant="ghost"
