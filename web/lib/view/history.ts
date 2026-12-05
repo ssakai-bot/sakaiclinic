@@ -4,7 +4,7 @@ import { addDays, expiryLabel, monthDayJa, toYmd } from "@/lib/domain/dates"
 import type { AppState, Move, Role } from "@/lib/domain/types"
 
 import type { ProductTile } from "./home"
-import { personName } from "./user-name"
+import { personName, visibleNote } from "./user-name"
 
 /** 行の種類（画面の札と同じ言葉。元のデータの名前は MoveType） */
 export type HistoryKind = "使った" | "入荷" | "棚卸し" | "取り消し" | "発注依頼" | "発注" | "発注取り消し"
@@ -81,7 +81,7 @@ export function buildHistory(s: AppState, me: { id: string; role: Role }): Histo
       const orig = m.cancelsId ? moveOf.get(m.cancelsId) : undefined
       if (orig) detail = `${dateTime(orig.at)} の「${MOVE_KIND[orig.type]}」を取り消し`
     }
-    detail = join(detail, m.note)
+    detail = join(detail, visibleNote(m.note))
     const cancelled = m.type !== "取り消し" && ms.every((x) => cancelledIds.has(x.id))
     // 取り消せるのは、取り消しの記録でない・まだ取り消していない・自分の操作（管理者はだれの操作でも）
     const canCancel = m.type !== "取り消し" && !cancelled && (m.user === me.id || me.role === "admin")
@@ -122,8 +122,8 @@ export function buildHistory(s: AppState, me: { id: string; role: Role }): Histo
       cancelGroup: null,
     })
     // 依頼の段階があったころの注文だけ「発注依頼」も残す
-    if (o.reqAt && o.reqAt !== o.ordAt) out.push(row("発注依頼", o.reqAt, o.reqBy, join(w, o.note)))
-    if (o.ordAt) out.push(row("発注", o.ordAt, o.ordBy, join(w, o.reqAt === o.ordAt ? o.note : "")))
+    if (o.reqAt && o.reqAt !== o.ordAt) out.push(row("発注依頼", o.reqAt, o.reqBy, join(w, visibleNote(o.note))))
+    if (o.ordAt) out.push(row("発注", o.ordAt, o.ordBy, join(w, o.reqAt === o.ordAt ? visibleNote(o.note) : "")))
     if (o.canAt) out.push(row("発注取り消し", o.canAt, o.canBy ?? "", w))
   }
 

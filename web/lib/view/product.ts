@@ -5,7 +5,7 @@ import { isOpen, stockState, STOCK_STATE_LABEL, totals, type StockStateKey } fro
 import type { AppState, MoveType, Role } from "@/lib/domain/types"
 
 import { expiryBadge, wholesalerTone, type ProductTile, type Tone } from "./home"
-import { personName } from "./user-name"
+import { personName, visibleNote } from "./user-name"
 
 export interface LotRow {
   lotId: string
@@ -244,8 +244,6 @@ export interface ReceiveForm {
   } | null
 }
 
-/** AppSheet から移したときに付けた印。画面のメモとしては出さない */
-const MIGRATION_NOTE = "AppSheetから引き継ぎ"
 
 export function buildReceiveForm(
   s: AppState,
@@ -273,7 +271,7 @@ export function buildReceiveForm(
           wholesalerTone: wholesalerTone(s, o.wid),
           qty: o.qty,
           received: o.rec,
-          note: o.note === MIGRATION_NOTE ? "" : o.note,
+          note: visibleNote(o.note),
           canCancel: (o.ordBy || o.reqBy) === me.id || me.role === "buyer" || me.role === "admin",
         }
       : null,

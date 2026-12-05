@@ -10,3 +10,11 @@ export function personName(s: AppState, id: string): string | null {
   if (!u) return "不明"
   return u.system ? null : u.name
 }
+
+/** AppSheet から移したときに付けた印 */
+const MIGRATION_NOTE = "AppSheetから引き継ぎ"
+
+/** 画面に出すメモ。引き継ぎの印（人が書いたメモではない）は出さない。名前の AppSheet と同じ扱い */
+export function visibleNote(note: string): string {
+  return note === MIGRATION_NOTE ? "" : note
+}
