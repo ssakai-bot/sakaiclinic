@@ -29,10 +29,10 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
   return (
     <Card size="sm" className={cn("ring-2", tone.ring)}>
       <CardHeader>
-        {/* 件数は卸業者名のすぐ右に、本文より控えめな色で。卸業者名と件数はカード見出しの既定（14px）より大きい 16px */}
+        {/* 件数は卸業者名のすぐ右に、本文より控えめな色で。卸業者名は 16px、件数は一段小さい 14px */}
         <CardTitle className="flex min-w-0 items-baseline gap-2.5 text-base">
           <span className={cn("truncate font-bold", tone.text)}>{group.name}</span>
-          <span className="shrink-0 font-normal text-muted-foreground">
+          <span className="shrink-0 text-sm font-normal text-muted-foreground">
             <span className="type-num">{group.rows.length}</span>件
           </span>
         </CardTitle>
