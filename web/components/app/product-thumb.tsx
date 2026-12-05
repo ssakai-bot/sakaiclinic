@@ -23,12 +23,15 @@ export function ProductThumb({
   product,
   variant,
   showLow = false,
+  framed = true,
   className,
 }: {
   product: ProductTile
   variant: "tile" | "row"
   /** 「少ない」バッジを重ねる（少ない物だけの一覧では出さない） */
   showLow?: boolean
+  /** tile の外枠の線。物品の詳細（写真が1枚だけで、並べて見分ける必要がない）では付けない */
+  framed?: boolean
   className?: string
 }) {
   const isTile = variant === "tile"
@@ -38,7 +41,10 @@ export function ProductThumb({
       className={cn(
         "relative shrink-0 overflow-hidden",
         isTile
-          ? "aspect-square w-full rounded-lg ring-1 ring-foreground/10 transition-shadow duration-200 group-hover/tile:ring-foreground/30"
+          ? cn(
+              "aspect-square w-full rounded-lg",
+              framed && "ring-1 ring-foreground/10 transition-shadow duration-200 group-hover/tile:ring-foreground/30"
+            )
           : "size-16 rounded-md",
         // 写真のある・ない物とも白い枠。ダークでも白なので、中の文字・アイコンも明るさで切り替えない濃い色に固定
         "bg-white text-neutral-900",

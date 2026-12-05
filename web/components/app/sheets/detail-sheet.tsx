@@ -47,7 +47,7 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
           定数は在庫と見比べる数なので、下の情報の表ではなく在庫のすぐ下に置く */}
       <div className="flex items-center gap-4">
         <div className="w-28 shrink-0">
-          <ProductThumb product={d.product} variant="tile" />
+          <ProductThumb product={d.product} variant="tile" framed={false} />
         </div>
         <div className="flex min-w-0 flex-col gap-1">
           <p className={STATE_TEXT[d.state]}>
