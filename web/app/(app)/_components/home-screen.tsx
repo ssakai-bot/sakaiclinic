@@ -34,6 +34,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { HomeView, ProductTile } from "@/lib/view/home"
 
+import { HOME_SEARCH_ID, useHomeSearch } from "./home-search"
+
 type Panel = "low" | "ord" | "exp"
 
 /** 要約タブの中身。選んでいない物は隠し、PC（タブが無い）では全部出す */
@@ -111,7 +113,7 @@ function EmptyState({
   )
 }
 
-/** 要約のタブの中身：数と短い名前。数は選んでいないタブでも本文の色（黒）で、はっきり読めるように */
+/** 要約のタブの中身：数と短い名前。選んでいないタブの数は本文の色（黒）、選んでいるタブは数も名前も primary（緑） */
 function SummaryTrigger({
   value,
   count,
@@ -124,19 +126,25 @@ function SummaryTrigger({
   label: string
 }) {
   return (
-    <TabsTrigger value={value} className="h-auto flex-col gap-0.5 py-2">
-      <span className="type-figure text-foreground">
+    // 選んでいるタブ：数と名前を primary（緑）・名前を太字にし、白い面に薄い影と緑の細い線で浮かせる
+    <TabsTrigger
+      value={value}
+      className="group/summary h-auto flex-col gap-0.5 py-2 data-active:shadow-sm data-active:ring-1 data-active:ring-primary/40"
+    >
+      <span className="type-figure text-foreground group-data-[state=active]/summary:text-primary">
         {count}
         <span className="type-label">{unit}</span>
       </span>
-      <span>{label}</span>
+      <span className="group-data-[state=active]/summary:font-bold group-data-[state=active]/summary:text-primary">
+        {label}
+      </span>
     </TabsTrigger>
   )
 }
 
 export function HomeScreen({ view }: { view: HomeView }) {
   const [panel, setPanel] = React.useState<Panel>("low")
-  const [query, setQuery] = React.useState("")
+  const { open: searchOpen, query, setQuery, inputRef } = useHomeSearch()
 
   const q = query.trim().toLowerCase()
   // 検索の文字を入れたら、少ない物だけでなく、使っている物品すべてから探す。少ない物を先に
@@ -152,11 +160,12 @@ export function HomeScreen({ view }: { view: HomeView }) {
 
   return (
     <>
-      {/* 広い画面で検索欄が横に伸びすぎないよう、タブレット・PC は 576px まで */}
+      {/* スマホはふだん隠し、帯の虫眼鏡ボタンで出す。タブレット・PC はいつも出し、横に伸びすぎないよう 576px まで */}
       <form
+        id={HOME_SEARCH_ID}
         role="search"
         onSubmit={(e) => e.preventDefault()}
-        className="md:max-w-xl"
+        className={cn("md:block md:max-w-xl", !searchOpen && "hidden")}
       >
         <InputGroup size="lg">
           <InputGroupAddon>
@@ -167,6 +176,7 @@ export function HomeScreen({ view }: { view: HomeView }) {
             enterKeyHint="search"
             placeholder="品名・メーカー・JANで探す"
             aria-label="物品を探す"
+            ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

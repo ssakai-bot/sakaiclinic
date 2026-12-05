@@ -1,36 +1,24 @@
 "use client"
 
-import { HugeiconsIcon } from "@hugeicons/react"
-import { UserIcon } from "@hugeicons/core-free-icons"
-
 import { cn } from "cn"
 
-import { Button } from "@/components/ui/button"
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import type { Role } from "@/lib/domain/types"
 
-import { notYet } from "./not-yet"
 import { PAGE_WIDTH } from "./page-width"
 
-export const ROLE_LABEL: Record<Role, string> = {
-  staff: "現場看護師",
-  buyer: "在庫担当",
-  admin: "管理者",
-}
-
 /**
- * 画面上の帯。医院の名前（小さく）とその画面の題（h1）、いま使っている人（押すと切り替え）。
- * 題は画面ごとに違うので、レイアウトではなく各画面（AppPage）から渡す。
+ * 画面上の帯。医院の名前（小さく）とその画面の題（h1）、右に画面ごとのボタン（actions）。
+ * 題とボタンは画面ごとに違うので、レイアウトではなく各画面（AppPage）から渡す。
+ * 使う人の切り替えは「その他」のメニューから（帯には名前を出さない）。
  */
 export function AppHeader({
   title,
-  userName,
-  role,
+  actions,
   withSidebar,
 }: {
   title: string
-  userName: string
-  role: Role
+  /** 右端に置くボタン（例：ホームの検索ボタン） */
+  actions?: React.ReactNode
   /** 左のサイドバーがある人か。あれば、タブレット・PC で開け閉めのボタンを出す */
   withSidebar: boolean
 }) {
@@ -45,14 +33,7 @@ export function AppHeader({
           <p className="type-caption truncate">さいとう内科クリニック</p>
           <h1 className="type-title truncate">{title}</h1>
         </div>
-        <Button
-          variant="ghost"
-          aria-label={`使う人：${userName}（${ROLE_LABEL[role]}）。押すと切り替え`}
-          onClick={() => notYet("使う人の切り替え")}
-        >
-          <HugeiconsIcon icon={UserIcon} strokeWidth={2} data-icon="inline-start" />
-          {userName}
-        </Button>
+        {actions ? <div className="-mr-2 flex shrink-0 items-center gap-1">{actions}</div> : null}
       </div>
     </header>
   )
