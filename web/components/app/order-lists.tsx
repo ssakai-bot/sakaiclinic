@@ -49,7 +49,8 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
           {group.rows.map((r, i) => (
             <Fragment key={r.orderId}>
               {i > 0 ? <ItemSeparator /> : null}
-              <Item size="sm">
+              {/* 写真の列と文字の間は 16px（既定の 10px だと詰まって見える） */}
+              <Item size="sm" className="gap-4">
                 {/* 左の列：写真の下に「納品登録」。列の幅（96px）をボタンに合わせ、写真はその幅の正方形 */}
                 <ItemMedia>
                   <div className="flex w-24 flex-col gap-2">
