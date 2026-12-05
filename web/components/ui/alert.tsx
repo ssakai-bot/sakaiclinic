@@ -10,6 +10,8 @@ const alertVariants = cva(
         default: "bg-card text-card-foreground",
         destructive:
           "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
+        // 注意（追加）。止めはしないが確かめてほしいとき（例：アプリの在庫より多く使った）。琥珀色＝期限が近い・使ったと同じ系統
+        warn: "border-transparent bg-status-warn-soft text-status-warn *:data-[slot=alert-description]:text-status-warn *:[svg]:text-current",
       },
     },
     defaultVariants: {

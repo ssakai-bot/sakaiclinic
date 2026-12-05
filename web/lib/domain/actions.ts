@@ -1,0 +1,95 @@
+// 在庫を動かす操作（元のアプリの doUse / cancelGroup / syncOrder と同じ決まり）。
+// どれも AppState を書き換えず、新しい AppState を返す（React の state にそのまま渡せるように）。
+// データの置き場所（いまは画面のメモリ、のちに localStorage → Supabase）とは関係なく、ここは計算だけ
+import { totals } from "./stock"
+import type { AppState, Lot, Move, Order } from "./types"
+
+/** 操作した人・時刻・新しい ID の作り方。呼ぶ側（ストア）が用意する */
+export interface ActionContext {
+  userId: string
+  /** ISO の日時 */
+  now: string
+  newId: (prefix: string) => string
+}
+
+/** 使用期限の近い順（期限なしは最後） */
+export function byExpiry(a: Lot, b: Lot): number {
+  return Number(a.exp === null) - Number(b.exp === null) || (a.exp ?? "").localeCompare(b.exp ?? "")
+}
+
+function makeMove(ctx: ActionContext, m: Pick<Move, "pid" | "lotId" | "type" | "qty" | "g"> & Partial<Move>): Move {
+  return {
+    id: ctx.newId("M"),
+    at: ctx.now,
+    user: ctx.userId,
+    note: "",
+    orderId: null,
+    cancelsId: null,
+    ...m,
+  }
+}
+
+/**
+ * 使った分を記録する。使用期限の近いロットから順に減らす。
+ * 在庫より多く使ったとき（棚の数とアプリの数がずれている）は、残りを最初のロットからマイナスにして記録する
+ * （止めずに登録し、あとで棚卸しで直す）。
+ * group は取り消しの単位。呼ぶ側で先に決めて渡す（トーストの「取り消す」で使うため）
+ */
+export function recordUse(s: AppState, pid: string, n: number, group: string, ctx: ActionContext): AppState {
+  const { byLot } = totals(s.moves)
+  const lots = s.lots.filter((l) => l.pid === pid).sort(byExpiry)
+  const added: Move[] = []
+  let rest = n
+  for (const l of lots) {
+    const have = byLot.get(l.id) ?? 0
+    if (have <= 0 || rest <= 0) continue
+    const take = Math.min(have, rest)
+    added.push(makeMove(ctx, { pid, lotId: l.id, type: "使用", qty: -take, g: group }))
+    rest -= take
+  }
+  let nextLots = s.lots
+  if (rest > 0) {
+    let lot = lots[0]
+    if (!lot) {
+      lot = { id: ctx.newId("L"), pid, exp: null }
+      nextLots = [...s.lots, lot]
+    }
+    added.push(makeMove(ctx, { pid, lotId: lot.id, type: "使用", qty: -rest, g: group }))
+  }
+  return { ...s, lots: nextLots, moves: [...s.moves, ...added] }
+}
+
+/** 届いた数に合わせて、発注の状態（発注済み・一部納品・納品済み）を決め直す */
+export function syncOrder(o: Order, at: string | null = null): Order {
+  if (o.status === "取り消し") return o
+  if (o.rec >= o.qty) return { ...o, status: "納品済み", doneAt: at ?? new Date().toISOString() }
+  return { ...o, status: o.rec > 0 ? "一部納品" : "発注済み", doneAt: null }
+}
+
+/**
+ * 一度の操作（group）を取り消す。記録は消さずに、逆の数の「取り消し」を積む。
+ * 入荷を取り消したときは、発注の届いた数も戻す
+ */
+export function cancelGroup(s: AppState, group: string, ctx: ActionContext): AppState {
+  const alreadyCancelled = new Set(s.moves.map((m) => m.cancelsId).filter((id): id is string => id != null))
+  const targets = s.moves.filter((m) => m.g === group && m.type !== "取り消し" && !alreadyCancelled.has(m.id))
+  if (!targets.length) return s
+  const cancelGroupId = ctx.newId("G")
+  const added = targets.map((m) =>
+    makeMove(ctx, {
+      pid: m.pid,
+      lotId: m.lotId,
+      type: "取り消し",
+      qty: -m.qty,
+      cancelsId: m.id,
+      orderId: m.orderId,
+      g: cancelGroupId,
+    })
+  )
+  let orders = s.orders
+  for (const m of targets) {
+    if (m.type !== "入荷" || !m.orderId) continue
+    orders = orders.map((o) => (o.id === m.orderId ? syncOrder({ ...o, rec: o.rec - m.qty }) : o))
+  }
+  return { ...s, moves: [...s.moves, ...added], orders }
+}

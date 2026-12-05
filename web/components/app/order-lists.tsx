@@ -20,6 +20,7 @@ import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemSeparator
 import type { DeliveredRow, ExpiringRow, OrderedGroup, ProductTile } from "@/lib/view/home"
 
 import { notYet } from "./not-yet"
+import { useSheets } from "./sheets/sheets-context"
 import { ProductThumb } from "./product-thumb"
 import { TONE } from "./wholesaler-tone"
 
@@ -162,6 +163,7 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
 
 /** 納品済み。届いた順（新しい物が上）、卸業者では分けない */
 export function DeliveredList({ rows }: { rows: DeliveredRow[] }) {
+  const { openDetail } = useSheets()
   return (
     <Card size="sm" className="py-1">
       <ItemGroup className={ROWS_GAP}>
@@ -169,7 +171,7 @@ export function DeliveredList({ rows }: { rows: DeliveredRow[] }) {
           <Fragment key={r.orderId}>
             {i > 0 ? <ItemSeparator className="my-1" /> : null}
             <Item size="sm" asChild>
-              <button type="button" onClick={() => notYet("物品の詳細")}>
+              <button type="button" onClick={() => openDetail(r.product.id)}>
                 <ItemMedia>
                   <ProductThumb product={r.product} variant="row" />
                 </ItemMedia>

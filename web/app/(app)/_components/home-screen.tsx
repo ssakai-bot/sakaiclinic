@@ -32,7 +32,9 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import type { HomeView, ProductTile } from "@/lib/view/home"
+import { useSheets } from "@/components/app/sheets/sheets-context"
+import { useStore } from "@/lib/store/store"
+import { buildHomeView, type ProductTile } from "@/lib/view/home"
 
 import { HOME_SEARCH_ID, useHomeSearch } from "./home-search"
 
@@ -66,6 +68,7 @@ function TileGrid({
   showLow?: boolean
   wide?: boolean
 }) {
+  const { openDetail } = useSheets()
   return (
     <ul
       className={cn(
@@ -78,7 +81,7 @@ function TileGrid({
           <button
             type="button"
             aria-label={p.low && showLow ? `${p.name}（少ない）` : p.name}
-            onClick={() => notYet("物品の詳細")}
+            onClick={() => openDetail(p.id)}
             className="group/tile block w-full rounded-lg transition-transform outline-none focus-visible:ring-2 focus-visible:ring-ring/50 active:scale-[0.97]"
           >
             <ProductThumb product={p} variant="tile" showLow={showLow} />
@@ -143,7 +146,11 @@ function SummaryTrigger({
   )
 }
 
-export function HomeScreen({ view }: { view: HomeView }) {
+/** now：ページを開いた時刻（ISO）。「今日」「あと○日」の基準 */
+export function HomeScreen({ now }: { now: string }) {
+  const { state } = useStore()
+  // 使った・発注などでデータが変わるたびに作り直す
+  const view = React.useMemo(() => buildHomeView(state, new Date(now)), [state, now])
   const [panel, setPanel] = React.useState<Panel>("low")
   const { open: searchOpen, query, setQuery, inputRef } = useHomeSearch()
 

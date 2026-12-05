@@ -1,3 +1,4 @@
+import { AppProviders } from "@/components/app/app-providers"
 import { AppShell } from "@/components/app/app-shell"
 import { demoCurrentUser } from "@/lib/demo/state"
 
@@ -6,7 +7,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   // 画面の切り替え（スマホは上の帯のメニューボタンのドロップダウン、タブレット・PC は左のサイドバー）は在庫担当・管理者だけ。
   // 現場看護師はホーム1画面
   if (demoCurrentUser().role === "staff") {
-    return <div className="flex min-h-svh flex-col">{children}</div>
+    return (
+      <AppProviders>
+        <div className="flex min-h-svh flex-col">{children}</div>
+      </AppProviders>
+    )
   }
-  return <AppShell>{children}</AppShell>
+  return (
+    <AppProviders>
+      <AppShell>{children}</AppShell>
+    </AppProviders>
+  )
 }

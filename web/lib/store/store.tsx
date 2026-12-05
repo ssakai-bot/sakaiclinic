@@ -1,0 +1,70 @@
+"use client"
+
+// 画面のメモリに置いた在庫のデータ（デザインの段階の仮の置き場所）。
+// 例のデータ（demoState）から始まり、「使った」などの操作で中身が変わる。読み込み直すと例のデータに戻る。
+// のちに localStorage → Supabase に置き換えるときは、このファイルの中だけを変える（画面は useStore を使うだけ）
+import * as React from "react"
+
+import { cancelGroup, recordUse, type ActionContext } from "@/lib/domain/actions"
+import type { AppState, User } from "@/lib/domain/types"
+import { demoCurrentUserId, demoState } from "@/lib/demo/state"
+
+interface Store {
+  state: AppState
+  /** いま使っている人 */
+  me: User
+  /** 使った分を記録する。戻り値は取り消しに使う操作の番号（名前を use にしないのは、React の use フックと見分けるため） */
+  addUse: (pid: string, n: number) => string
+  /** 一度の操作を取り消す */
+  cancel: (group: string) => void
+}
+
+const StoreContext = React.createContext<Store | null>(null)
+
+export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = React.useState<AppState>(demoState)
+  // 新しい ID の通し番号。元のデータの ID（M12 など）と重ならないよう、時刻を混ぜる
+  const seq = React.useRef(0)
+
+  const context = React.useCallback(
+    (): ActionContext => ({
+      userId: demoCurrentUserId,
+      now: new Date().toISOString(),
+      newId: (prefix) => `${prefix}-${Date.now().toString(36)}${(++seq.current).toString(36)}`,
+    }),
+    []
+  )
+
+  const addUse = React.useCallback(
+    (pid: string, n: number) => {
+      const ctx = context()
+      // 取り消しの単位は先に決める（state の更新はあとで走るので、中で作った値は返せない）
+      const group = ctx.newId("G")
+      setState((s) => recordUse(s, pid, n, group, ctx))
+      return group
+    },
+    [context]
+  )
+
+  const cancel = React.useCallback(
+    (group: string) => {
+      const ctx = context()
+      setState((s) => cancelGroup(s, group, ctx))
+    },
+    [context]
+  )
+
+  const me = React.useMemo(
+    () => state.users.find((u) => u.id === demoCurrentUserId) ?? state.users[0],
+    [state.users]
+  )
+
+  const value = React.useMemo(() => ({ state, me, addUse, cancel }), [state, me, addUse, cancel])
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
+}
+
+export function useStore(): Store {
+  const store = React.useContext(StoreContext)
+  if (!store) throw new Error("useStore は StoreProvider の中で使う")
+  return store
+}

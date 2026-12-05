@@ -29,6 +29,11 @@ export interface OrderedRow {
 export type Tone = 1 | 2 | 3 | 4 | 5
 const TONE_COUNT = 5
 
+/** 卸業者の色はここだけで決める：卸業者の一覧の並び順（n 番目 → tone-(n%5+1)）。どの画面でも同じ社は同じ色 */
+export function wholesalerTone(s: Pick<AppState, "wholesalers">, wid: string): Tone {
+  return ((Math.max(0, s.wholesalers.findIndex((w) => w.id === wid)) % TONE_COUNT) + 1) as Tone
+}
+
 /** 卸業者ごとのまとまり */
 export interface OrderedGroup {
   wholesalerId: string
@@ -92,8 +97,7 @@ export function buildHomeView(s: AppState, now: Date): HomeView {
   const productOf = new Map(s.products.map((p) => [p.id, p]))
   const userName = (id: string) => s.users.find((u) => u.id === id)?.name ?? "不明"
   const whName = (id: string) => s.wholesalers.find((w) => w.id === id)?.name ?? "未設定"
-  // 卸業者の色はここだけで決める：卸業者の一覧の並び順（n 番目 → tone-(n%5+1)）。どの画面でも同じ社は同じ色
-  const whTone = (id: string): Tone => ((Math.max(0, s.wholesalers.findIndex((w) => w.id === id)) % TONE_COUNT) + 1) as Tone
+  const whTone = (id: string) => wholesalerTone(s, id)
 
   const isLow = (p: Product) => stockState(p, byProduct.get(p.id) ?? 0, openPids.has(p.id)) === "low"
   const tile = (p: Product): ProductTile => ({
