@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useStore } from "@/lib/store/store"
 
 import { DetailSheet } from "./detail-sheet"
 import { ExpirySheet } from "./expiry-sheet"
@@ -40,10 +41,11 @@ type Entry = { openedAt: number } & (
   | { kind: "orderList"; wid: string }
 )
 
-function titleOf(e: Entry): string {
+/** productName：物品の詳細の題は「物品の詳細」ではなく品名そのもの（中身の写真の横に品名を重ねて出さない） */
+function titleOf(e: Entry, productName: (pid: string) => string | undefined): string {
   switch (e.kind) {
     case "detail":
-      return "物品の詳細"
+      return productName(e.pid) ?? "物品の詳細"
     case "use":
       return "使用の登録"
     case "order":
@@ -95,13 +97,15 @@ export function SheetsProvider({ children }: { children: React.ReactNode }) {
 
   const back = React.useCallback(() => setStack((s) => s.slice(0, -1)), [])
   const top = stack.at(-1)
+  const { state } = useStore()
+  const productName = (pid: string) => state.products.find((p) => p.id === pid)?.name
 
   return (
     <SheetsContext.Provider value={sheets}>
       {children}
       <Sheet open={open} onOpenChange={setOpen}>
         {top ? (
-          <SheetFrame title={titleOf(top)} onBack={stack.length > 1 ? back : undefined}>
+          <SheetFrame title={titleOf(top, productName)} onBack={stack.length > 1 ? back : undefined}>
             <SheetBody key={top.openedAt} entry={top} />
           </SheetFrame>
         ) : null}
@@ -173,7 +177,8 @@ function SheetFrame({
             <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} />
           </Button>
         ) : null}
-        <SheetTitle className="type-section">{title}</SheetTitle>
+        {/* 品名が題になると長いことがあるので、2行まで出して残りは省く */}
+        <SheetTitle className="type-section line-clamp-2 min-w-0">{title}</SheetTitle>
       </SheetHeader>
       {/* 下は iPhone のホームバーの分も空ける */}
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pt-1 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">

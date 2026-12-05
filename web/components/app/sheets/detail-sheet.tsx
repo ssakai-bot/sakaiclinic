@@ -1,7 +1,7 @@
 "use client"
 
 // 物品の詳細（元のアプリの shDetail と同じ中身）。
-// 上：写真・品名・在庫・状態 → 操作（発注・使った・入荷） → 基本の情報 → 期限ごとの数 → 発注中。
+// 題：品名。上：写真・在庫・状態 → 操作（発注・使った・入荷） → 基本の情報 → 期限ごとの数 → 発注中。
 // 「くわしく見る」で、メーカー・JAN・物品ID・最近の出入りを出す（現場看護師には出さない）
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
@@ -29,8 +29,8 @@ import { useSheets } from "./sheets-context"
 
 const yen = new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" })
 
-/** 在庫の状態 → バッジの種類（「目安なし」は色を付けない） */
-const STATE_BADGE = { low: "low", ok: "ok", req: "req", none: "outline" } as const
+/** 在庫の状態 → 在庫の数の色（バッジは置かず、数そのものに色を付ける。「目安なし」は本文の色） */
+const STATE_TEXT = { low: "text-status-low", ok: "text-status-ok", req: "text-status-req", none: "" } as const
 
 export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }) {
   const { state, me } = useStore()
@@ -46,21 +46,17 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
 
   return (
     <>
-      {/* 写真・品名・在庫 */}
-      <div className="flex gap-4">
+      {/* 写真・在庫（品名はシートの題に出す）。横は在庫の数だけなので、写真の縦の真ん中にそろえる */}
+      <div className="flex items-center gap-4">
         <div className="w-28 shrink-0">
           <ProductThumb product={d.product} variant="tile" />
         </div>
-        <div className="flex min-w-0 flex-col gap-2 pt-1">
-          <p className="type-section line-clamp-3">{d.product.name}</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <span>
-              <span className="type-figure">{d.stock}</span>
-              <span className="type-label">{d.unit}</span>
-            </span>
-            <Badge variant={STATE_BADGE[d.state]}>{d.stateLabel}</Badge>
-          </div>
-        </div>
+        <p className={cn("min-w-0", STATE_TEXT[d.state])}>
+          <span className="type-figure">{d.stock}</span>
+          <span className="type-label">{d.unit}</span>
+          {/* 色だけでは伝わらない人のために、状態の名前を読み上げには残す */}
+          <span className="sr-only">（{d.stateLabel}）</span>
+        </p>
       </div>
 
       {/* 操作。色で取り違えを防ぐ：発注＝青、使った＝琥珀（減る）、入荷＝緑（増える）。現場看護師は入荷なし */}
