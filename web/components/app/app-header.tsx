@@ -33,7 +33,9 @@ function MenuButton({ role }: { role: Role }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-lg" aria-label="メニューを開く">
+        {/* タブレット・PC では題から離れて右端にぽつんと立つので、外枠を付けてボタンだと分かるようにする
+            （outline の枠と同じ色。スマホは題のすぐ横なので枠なし） */}
+        <Button variant="ghost" size="icon-lg" aria-label="メニューを開く" className="md:border-border">
           <HugeiconsIcon icon={Menu01Icon} strokeWidth={2} className="size-6" />
         </Button>
       </DropdownMenuTrigger>
@@ -101,7 +103,8 @@ export function AppHeader({
           <h1 className="type-title truncate">{title}</h1>
         </div>
         {/* 右端：画面ごとのボタン、その右にメニューボタン（現場看護師は使う人の切り替え） */}
-        <div className="-mr-2 flex shrink-0 items-center gap-1">
+        {/* スマホは枠なしのアイコンの余白ぶん右へ寄せる。枠の付くタブレット・PC は本文の右端にそろえる */}
+        <div className="-mr-2 flex shrink-0 items-center gap-1 md:mr-0">
           {actions}
           {hasMenu ? <MenuButton role={role} /> : <UserSwitchButton />}
         </div>

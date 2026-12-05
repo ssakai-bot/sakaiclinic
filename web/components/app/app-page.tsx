@@ -26,8 +26,8 @@ export function AppPage({
       <main
         className={cn(
           PAGE_WIDTH,
-          // 下は iPhone のホームバーの分も空ける
-          "flex flex-1 flex-col gap-4 pt-1 pb-[calc(2rem+env(safe-area-inset-bottom))] md:gap-6 md:pt-3 md:pb-10"
+          // まとまりの間は左右の余白と同じ --page-gap。下は少し多めに、iPhone のホームバーの分も空ける
+          "flex flex-1 flex-col gap-(--page-gap) pt-1 pb-[calc(var(--page-gap)*1.5+env(safe-area-inset-bottom))] md:pt-2"
         )}
       >
         {children}

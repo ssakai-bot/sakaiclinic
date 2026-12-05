@@ -177,7 +177,7 @@ export function HomeScreen({ now }: { now: string }) {
         id={HOME_SEARCH_ID}
         role="search"
         onSubmit={(e) => e.preventDefault()}
-        className={cn("md:block lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-8", !searchOpen && "hidden")}
+        className={cn("md:block lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-(--page-gap)", !searchOpen && "hidden")}
       >
         <InputGroup size="lg">
           <InputGroupAddon>
@@ -235,7 +235,7 @@ export function HomeScreen({ now }: { now: string }) {
         <Tabs
           value={panel}
           onValueChange={(v) => setPanel(v as Panel)}
-          className="gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-8"
+          className="gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-(--page-gap)"
         >
           {/* タブの間を少し空け、載せたときの薄い面が隣の（選んでいる）タブにくっつかないようにする */}
           <TabsList className="grid w-full grid-cols-3 gap-1 group-data-horizontal/tabs:h-auto lg:hidden">

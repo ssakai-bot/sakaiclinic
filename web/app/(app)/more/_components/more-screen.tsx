@@ -26,7 +26,7 @@ export function MoreScreen() {
   const run = useMoreAction()
   return (
     // スマホ・タブレットは1列。PC はホームと同じ 3:2 の2段で、左にメニュー、右に注意書き
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-8">
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-(--page-gap)">
       <Card size="sm" className="py-1">
         <ItemGroup>
           {MORE_MENU.map((m, i) => {
