@@ -249,6 +249,17 @@ input[type="search"]::-webkit-search-decoration {
   appearance: none;
 }
 
+/* 数の欄（type="number"）の上下ボタンを消す。Chrome は見えないときもボタンの幅をとるので、
+   右寄せの数字が右端から離れて見える。数は手で入れるのでボタンはいらない */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  appearance: textfield;
+}
+
 /* トースト（sonner）は自分の書体（ui-sans-serif）を [data-sonner-toaster] に直接指定し、
    その CSS を実行時に <head> の末尾へ足す。:root を前に付けて詳細度を上げ、アプリの書体にそろえる */
 :root [data-sonner-toaster] {

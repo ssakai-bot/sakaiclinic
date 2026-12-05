@@ -196,7 +196,7 @@ function CountInput({
       aria-label={label}
       value={value ?? ""}
       onChange={(e) => onChange(e.target.value)}
-      className="type-num w-20 shrink-0 text-right"
+      className="type-num w-14 shrink-0 text-right"
     />
   )
 }
@@ -300,7 +300,7 @@ function StocktakeRow({
             aria-label={`${item.product.name} その期限の数（${item.unit}）`}
             value={entries[newQty] ?? ""}
             onChange={(e) => onChange(newQty, e.target.value)}
-            className="type-num w-20 shrink-0 text-right"
+            className="type-num w-14 shrink-0 text-right"
           />
           <span className="w-12 shrink-0" aria-hidden="true" />
         </div>
