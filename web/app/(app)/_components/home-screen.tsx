@@ -8,7 +8,6 @@ import { cn } from "cn"
 import { notYet } from "@/components/app/not-yet"
 import { DeliveredList, ExpiringList, OrderedGroupCard } from "@/components/app/order-lists"
 import { ProductThumb } from "@/components/app/product-thumb"
-import { Button } from "@/components/ui/button"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -86,17 +85,6 @@ export function HomeScreen({ view }: { view: HomeView }) {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-col">
-          <h1 className="type-title">今日の在庫</h1>
-          <p className="type-caption">{view.today}</p>
-        </div>
-        <Button size="lg" onClick={() => notYet("QRを読む")}>
-          <HugeiconsIcon icon={QrCode01Icon} strokeWidth={2} data-icon="inline-start" />
-          QRを読む
-        </Button>
-      </div>
-
       <form role="search" onSubmit={(e) => e.preventDefault()}>
         <InputGroup>
           <InputGroupAddon>
@@ -110,13 +98,18 @@ export function HomeScreen({ view }: { view: HomeView }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          {query ? (
-            <InputGroupAddon align="inline-end">
+          <InputGroupAddon align="inline-end">
+            {query ? (
               <InputGroupButton size="icon-xs" aria-label="検索の文字を消す" onClick={() => setQuery("")}>
                 <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
               </InputGroupButton>
-            </InputGroupAddon>
-          ) : null}
+            ) : null}
+            {/* 物品のQRを読んで「使った」を登録する入口。検索欄の中に小さく置く */}
+            <InputGroupButton size="sm" variant="secondary" aria-label="QRを読む" onClick={() => notYet("QRを読む")}>
+              <HugeiconsIcon icon={QrCode01Icon} strokeWidth={2} data-icon="inline-start" />
+              QR
+            </InputGroupButton>
+          </InputGroupAddon>
         </InputGroup>
       </form>
 

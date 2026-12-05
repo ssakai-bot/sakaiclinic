@@ -6,7 +6,7 @@
 //   - 直近に納品済みになった発注を2件（P-001・P-011）
 // 日時は作った時点からの相対値なので、日がたつと「あと○日」はずれていく。
 // データの読み書き（localStorage → Supabase）は次の段階で、この形のまま差し替える。
-import type { AppState } from "@/lib/domain/types"
+import type { AppState, User } from "@/lib/domain/types"
 
 import demoStateJson from "./demo-state.json"
 
@@ -15,3 +15,7 @@ export const demoState: AppState = demoStateJson as AppState
 
 /** 画面を確かめるときの「いま使っている人」（管理者の 堺） */
 export const demoCurrentUserId = "u1"
+
+export function demoCurrentUser(): User {
+  return demoState.users.find((u) => u.id === demoCurrentUserId) ?? demoState.users[0]
+}

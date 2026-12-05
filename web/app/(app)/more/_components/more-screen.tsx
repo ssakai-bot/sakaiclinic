@@ -43,7 +43,6 @@ function allowed(who: Who, role: Role) {
 export function MoreScreen({ role }: { role: Role }) {
   return (
     <>
-      <h1 className="type-title">その他</h1>
       <Card size="sm" className="py-1">
         <ItemGroup>
           {MENU.map((m, i) => {

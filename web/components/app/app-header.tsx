@@ -14,14 +14,27 @@ export const ROLE_LABEL: Record<Role, string> = {
   admin: "管理者",
 }
 
-/** 画面上の帯。アプリ名と、いま使っている人（押すと切り替え） */
-export function AppHeader({ userName, role }: { userName: string; role: Role }) {
+/**
+ * 画面上の帯。その画面の題（h1）と補足（ホームなら今日の日付）、いま使っている人（押すと切り替え）。
+ * 題は画面ごとに違うので、レイアウトではなく各画面（AppPage）から渡す。
+ */
+export function AppHeader({
+  title,
+  subtitle,
+  userName,
+  role,
+}: {
+  title: string
+  subtitle?: string
+  userName: string
+  role: Role
+}) {
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur supports-backdrop-filter:bg-background/80">
-      <div className="mx-auto flex h-14 w-full max-w-lg items-center justify-between gap-2 px-4">
+      <div className="mx-auto flex min-h-16 w-full max-w-lg items-center justify-between gap-2 px-4 py-2">
         <div className="flex min-w-0 flex-col">
-          <span className="type-section truncate">在庫管理</span>
-          <span className="type-caption truncate">さいとう内科クリニック</span>
+          <h1 className="type-title truncate">{title}</h1>
+          {subtitle ? <p className="type-caption truncate">{subtitle}</p> : null}
         </div>
         <Button
           variant="ghost"
