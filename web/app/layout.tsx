@@ -1,17 +1,22 @@
-import { Geist_Mono, Inter, Noto_Sans } from "next/font/google"
+import type { Metadata, Viewport } from "next"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
+import { TooltipProvider } from "@/components/ui/tooltip"
 
-const notoSansHeading = Noto_Sans({subsets:['latin'],variable:'--font-heading'});
+// 書体は globals.css で Noto Sans JP を読み込む（next/font/google は使わない：
+// Vercel のビルドがまれに Google Fonts の取得で失敗するため、パッケージで同梱する）
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+export const metadata: Metadata = {
+  title: "在庫管理｜さいとう内科クリニック",
+  description: "さいとう内科クリニックの医療材料・消耗品の在庫管理",
+}
 
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-})
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+}
 
 export default function RootLayout({
   children,
@@ -19,13 +24,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable, notoSansHeading.variable)}
-    >
+    <html lang="ja" suppressHydrationWarning className="antialiased">
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <TooltipProvider>{children}</TooltipProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

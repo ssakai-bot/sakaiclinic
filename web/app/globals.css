@@ -1,8 +1,26 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* 和文・欧文とも Noto Sans JP 1書体に統一（見出し・本文とも）。ビルド時に Google Fonts を取りに行かないよう、パッケージで同梱する */
+@import "@fontsource-variable/noto-sans-jp";
 
 @custom-variant dark (&:is(.dark *));
+/* 指で操作する端末（スマホ・タブレット）。アプリ側で touch:… として使える */
+@custom-variant touch (@media (pointer: coarse));
+
+/* デザインシステムのページで、ホバー・フォーカス・押下の状態を data-preview で固定表示するため */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-preview~="hover"] {
+    @slot;
+  }
+}
+@custom-variant focus-visible (&:focus-visible, &[data-preview~="focus"]);
+@custom-variant active (&:active, &[data-preview~="active"]);
 
 :root {
     --background: oklch(1 0 0);
@@ -16,7 +34,8 @@
     --secondary: oklch(0.967 0.001 286.375);
     --secondary-foreground: oklch(0.21 0.006 285.885);
     --muted: oklch(0.966 0.005 106.5);
-    --muted-foreground: oklch(0.58 0.031 107.3);
+    /* 調整：Mira の 0.58 は白地で 4.26:1（AA 未満）。品名の規格・メーカーなど読ませる補足に使うので 0.54（白地 5.03 / muted 地 4.56）に下げる */
+    --muted-foreground: oklch(0.54 0.031 107.3);
     --accent: oklch(0.966 0.005 106.5);
     --accent-foreground: oklch(0.228 0.013 107.4);
     --destructive: oklch(0.577 0.245 27.325);
@@ -37,6 +56,16 @@
     --sidebar-accent-foreground: oklch(0.228 0.013 107.4);
     --sidebar-border: oklch(0.93 0.007 106.5);
     --sidebar-ring: oklch(0.737 0.021 106.9);
+
+    /* 追加：在庫の状態（文字色 / うすい背景）。どの組み合わせも 4.5:1 以上 */
+    --status-low: oklch(0.53 0.19 27);          /* 少ない */
+    --status-low-soft: oklch(0.955 0.03 27);
+    --status-ok: oklch(0.5 0.11 150);           /* 足りている */
+    --status-ok-soft: oklch(0.955 0.035 150);
+    --status-req: oklch(0.5 0.14 255);          /* 発注中・入荷 */
+    --status-req-soft: oklch(0.955 0.025 255);
+    --status-warn: oklch(0.52 0.11 65);         /* 期限が近い・使った */
+    --status-warn-soft: oklch(0.96 0.045 85);
 }
 
 .dark {
@@ -71,11 +100,29 @@
     --sidebar-accent-foreground: oklch(0.988 0.003 106.5);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.58 0.031 107.3);
+
+    --status-low: oklch(0.76 0.14 25);
+    --status-low-soft: oklch(0.3 0.07 25);
+    --status-ok: oklch(0.78 0.12 150);
+    --status-ok-soft: oklch(0.29 0.05 150);
+    --status-req: oklch(0.77 0.11 255);
+    --status-req-soft: oklch(0.3 0.06 255);
+    --status-warn: oklch(0.82 0.12 80);
+    --status-warn-soft: oklch(0.31 0.05 75);
 }
 
 @theme inline {
-    --font-sans: var(--font-sans);
-    --font-heading: var(--font-heading);
+    --font-sans: "Noto Sans JP Variable", "Hiragino Sans", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+    --font-heading: var(--font-sans);
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --color-status-low: var(--status-low);
+    --color-status-low-soft: var(--status-low-soft);
+    --color-status-ok: var(--status-ok);
+    --color-status-ok-soft: var(--status-ok-soft);
+    --color-status-req: var(--status-req);
+    --color-status-req-soft: var(--status-req-soft);
+    --color-status-warn: var(--status-warn);
+    --color-status-warn-soft: var(--status-warn-soft);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -129,4 +176,108 @@
   html {
     @apply font-sans;
     }
+}
+
+/* ---------- 文字の段（type-*）。text-* はテーマに足さない（cn() が色クラスとぶつけて消すため） ---------- */
+/* 和文は欧文より字面が大きく詰まって見えるので、行間は 1.6 前後を基本にする */
+@utility type-title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+@utility type-section {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+@utility type-body {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+@utility type-label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+@utility type-caption {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+/* 在庫数などの大きい数字。桁がそろうよう等幅数字 */
+@utility type-figure {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+/* 表や一覧の数字 */
+@utility type-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 指で操作する端末への調整（Mira からの意図的な逸脱） ----------
+   Mira はマウス前提の密なUI（ボタン高 28px・文字 12px）。PC ではそのまま使い、
+   pointer: coarse（スマホ・タブレット）のときだけ、次の3点を上書きする。
+   1. 押せる物は 44px 以上（Apple HIG / WCAG 2.5.5）。手袋・片手操作の看護師が押し間違えないように
+   2. 入力欄の文字は 16px 以上（未満だと iOS Safari がフォーカス時に画面を拡大する）
+   3. ボタン等の文字は 14px、状態バッジは 12px（10px の和文は読めない）
+   コンポーネントの cva は shadcn のまま残し（shadcn add --diff で更新できるように）、ここ1か所で上書きする。
+   レイヤー外のルールなので、Tailwind のユーティリティより優先される。 */
+@media (pointer: coarse) {
+  :is(
+    [data-slot="button"],
+    [data-slot="toggle"],
+    [data-slot="toggle-group-item"],
+    [data-slot="select-trigger"],
+    [data-slot="input"],
+    [data-slot="input-group"],
+    [data-slot="select-item"],
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"]
+  ) {
+    min-height: 44px;
+  }
+  /* アイコンだけのボタン・トグルは幅も 44px */
+  :is([data-slot="button"][data-size^="icon"], [data-slot="toggle"], [data-slot="toggle-group-item"]) {
+    min-width: 44px;
+  }
+  [data-slot="tabs-list"]:not([data-orientation="vertical"]) {
+    min-height: 44px;
+  }
+  [data-slot="tabs-trigger"] {
+    min-height: 38px;
+  }
+  :is(
+    [data-slot="button"],
+    [data-slot="toggle"],
+    [data-slot="toggle-group-item"],
+    [data-slot="tabs-trigger"],
+    [data-slot="select-trigger"],
+    [data-slot="select-item"],
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"]
+  ) {
+    font-size: 14px;
+  }
+  :is([data-slot="input"], [data-slot="input-group-control"], [data-slot="textarea"]) {
+    font-size: 16px;
+  }
+  [data-slot="badge"] {
+    height: auto;
+    min-height: 22px;
+    font-size: 12px;
+  }
+  [data-slot="checkbox"] {
+    width: 20px;
+    height: 20px;
+  }
 }

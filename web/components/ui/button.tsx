@@ -18,6 +18,11 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
+        // 「使った」と「入荷」は取り違えると在庫が逆に動くので、色で見分ける（追加）
+        // 使った＝琥珀色（在庫が減る）／入荷＝青（在庫が増える）
+        use: "bg-status-warn-soft text-status-warn hover:bg-[color-mix(in_oklab,var(--status-warn-soft),var(--status-warn)_12%)]",
+        receive:
+          "bg-status-req-soft text-status-req hover:bg-[color-mix(in_oklab,var(--status-req-soft),var(--status-req)_12%)]",
       },
       size: {
         default:
