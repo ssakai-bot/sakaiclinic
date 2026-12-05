@@ -220,6 +220,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* トースト（sonner）は自分の書体（ui-sans-serif）を [data-sonner-toaster] に直接指定し、
+   その CSS を実行時に <head> の末尾へ足す。:root を前に付けて詳細度を上げ、アプリの書体にそろえる */
+:root [data-sonner-toaster] {
+  font-family: var(--font-sans);
+}
+
 /* ---------- 指で操作する端末への調整（Mira からの意図的な逸脱） ----------
    Mira はマウス前提の密なUI（ボタン高 28px・文字 12px）。PC ではそのまま使い、
    pointer: coarse（スマホ・タブレット）のときだけ、次の3点を上書きする。
@@ -279,5 +285,26 @@
   [data-slot="checkbox"] {
     width: 20px;
     height: 20px;
+  }
+
+  /* トースト（sonner）。sonner は自分の CSS を実行時に <head> の末尾へ足すので、
+     同じ詳細度だと向こうが勝つ。先頭に [data-sonner-toaster] を足して詳細度を1段上げる */
+  [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+    font-size: 14px;
+  }
+  /* 「取り消す」等のボタンがあるトーストは、上下の余白を詰めて 44px のボタンを収める */
+  [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:has([data-button]) {
+    padding-block: 8px;
+  }
+  [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
+    min-height: 44px;
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+  /* 閉じる（×）ボタンは角に付く小さな丸。見た目は変えず、押せる範囲だけ広げる */
+  [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button]::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
   }
 }

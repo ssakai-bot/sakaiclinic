@@ -100,6 +100,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { toast } from "sonner"
 
 import { ColorPair } from "./_components/color-pair"
 import { StateMatrix, previewState } from "./_components/state-matrix"
@@ -482,7 +483,7 @@ export default function DesignSystemPage() {
       </Section>
 
       {/* ---------- 知らせ ---------- */}
-      <Section id="feedback" title="知らせ">
+      <Section id="feedback" title="知らせ" lead="画面に残す注意は Alert、操作の結果はトースト。登録・発注・入荷のトーストには必ず「取り消す」を付ける。">
         <div className="grid gap-4 md:grid-cols-2">
           <Alert>
             <Icon icon={Alert02Icon} />
@@ -504,6 +505,36 @@ export default function DesignSystemPage() {
             <EmptyDescription>発注すると、届くまでここに出ます。</EmptyDescription>
           </EmptyHeader>
         </Empty>
+        {/* トーストは押して出す。表示時間：ふつう 3秒（Toaster の既定）／取り消し付き 7秒（元のアプリと同じ） */}
+        <div className="flex flex-col gap-2">
+          <p className="type-label">トースト（押すと画面の下に出ます）</p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => toast("サージカルマスク を保存しました")}>
+              ふつう
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                toast("サージカルマスク 2箱 使用を登録しました", {
+                  duration: 7000,
+                  action: { label: "取り消す", onClick: () => toast("取り消しました") },
+                })
+              }
+            >
+              取り消し付き
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                toast.error("保存できませんでした", {
+                  description: "通信が切れています。電波の届く所で、もう一度押してください。",
+                })
+              }
+            >
+              失敗
+            </Button>
+          </div>
+        </div>
       </Section>
 
       {/* ---------- 重なる画面 ---------- */}

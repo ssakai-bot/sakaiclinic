@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
+import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
 // 書体は globals.css で Noto Sans JP を読み込む（next/font/google は使わない：
@@ -28,6 +29,8 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <TooltipProvider>{children}</TooltipProvider>
+          {/* 元のアプリと同じく画面下中央。表示時間などの決まりは DESIGN.md §4 */}
+          <Toaster position="bottom-center" duration={3000} containerAriaLabel="通知" />
         </ThemeProvider>
       </body>
     </html>

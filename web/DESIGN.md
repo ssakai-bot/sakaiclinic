@@ -79,8 +79,20 @@ Mira 그대로 (`--radius` 0.625rem 기준 배수). 카드는 테두리선 위�
 | 품목 한 줄 | `Item` (+ `ItemMedia` 사진) | |
 | 빈 목록 | `Empty` | |
 | 안내·경고 상자 | `Alert` | |
-| 알림(취소 버튼 달린 토스트) | `sonner` | **미설치** — 화면 이전 단계에서 설치 승인 후 추가 |
+| 조작 결과 알림 | `toast()` (`sonner`) | §4.1 참고. `<Toaster>` 는 `app/layout.tsx` 에 하나만 |
 | 아이콘 | Hugeicons 를 `HugeiconsIcon icon={…}` 로. 버튼 안에서는 `data-icon="inline-start"`, 크기 클래스 붙이지 않기 | |
+
+### 4.1 토스트 규칙 (원래 앱의 동작을 그대로 옮김)
+
+| 경우 | 쓰는 법 | 표시 시간 |
+|---|---|---|
+| 저장·전환 등 결과 알림 | `toast("○○ を保存しました")` | 3초 (Toaster 기본값) |
+| 재고가 움직이는 조작 (使った·発注·入荷) | `toast(msg, { duration: 7000, action: { label: "取り消す", onClick } })` | **7초** — 누를 시간을 준다 |
+| 실패 | `toast.error(제목, { description: 다음에 할 일 })` | 3초 |
+
+- 위치는 화면 아래 가운데 (`position="bottom-center"`). 하단 내비게이션이 생기면 `mobileOffset` 으로 그 위로 올린다.
+- 남아 있어야 하는 경고(재고 0인데 사용 등록 등)는 토스트가 아니라 `Alert`. 토스트는 사라진다.
+- 휴대폰·태블릿에서는 「取り消す」 버튼 44px·글자 14px (globals.css 의 터치 블록). sonner 는 자기 CSS 를 실행 중에 `<head>` 끝에 넣으므로, 덮어쓰는 셀렉터는 `[data-sonner-toaster]` 를 앞에 붙여 우선순위를 한 단계 올려 둠.
 
 ## 5. Do / Don't
 
@@ -92,5 +104,4 @@ Mira 그대로 (`--radius` 0.625rem 기준 배수). 카드는 테두리선 위�
 
 ## 6. 미결
 
-- `sonner` 설치 (토스트) — 의존성 추가라 별도 승인 필요.
 - 다크 모드 기본값: 현재 기기 설정을 따름(`system`). 개발 중 `d` 키로 전환.
