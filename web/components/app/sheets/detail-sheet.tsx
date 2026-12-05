@@ -260,7 +260,7 @@ function HistorySection({ d }: { d: ProductDetail }) {
                 <ItemContent className="min-w-0">
                   <ItemTitle className={cn("max-w-full", h.cancelled && "line-through")}>
                     {h.kind}
-                    {/* 数と単位は1つにまとめる（題の中は gap で離れるため）。数は増える＝緑・減る＝琥珀
+                    {/* 数と単位は1つにまとめ、間は半角の空白1つ（題の中の gap 8px では離れすぎる）。数は増える＝緑・減る＝琥珀
                         （入荷・使ったのボタンと同じ色）。取り消した記録は色を付けない */}
                     <span>
                       <span
@@ -271,7 +271,7 @@ function HistorySection({ d }: { d: ProductDetail }) {
                       >
                         {h.qty > 0 ? "+" : ""}
                         {h.qty}
-                      </span>
+                      </span>{" "}
                       {d.unit}
                     </span>
                   </ItemTitle>
