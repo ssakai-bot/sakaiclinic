@@ -23,6 +23,10 @@ const TONE: Record<OrderedGroup["tone"], { ring: string; text: string }> = {
   4: { ring: "ring-tone-4", text: "text-tone-4" },
 }
 
+// 行と行の間。既定（行の間 10px＋区切り線の上下 8px）だと行が離れすぎるので、区切り線の上下 4px だけにする
+// （行そのものの上下 10px は残す）。発注・納品・期限の3つの一覧で同じ間隔
+const ROWS_GAP = "gap-0 has-data-[size=sm]:gap-0"
+
 /**
  * 行の説明（小さな文字）の中で、項目の種類を示すアイコンと文字をひとまとまりにする。
  * 暦＝いつ、建物＝卸業者、人＝発注した人。改行してもアイコンと文字が離れないようにする（3つの一覧で共通）
@@ -67,10 +71,10 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
         </CardAction>
       </CardHeader>
       <CardContent className="px-0">
-        <ItemGroup>
+        <ItemGroup className={ROWS_GAP}>
           {group.rows.map((r, i) => (
             <Fragment key={r.orderId}>
-              {i > 0 ? <ItemSeparator /> : null}
+              {i > 0 ? <ItemSeparator className="my-1" /> : null}
               {/* 写真の列と文字の間は 16px（既定の 10px だと詰まって見える） */}
               <Item size="sm" className="gap-4">
                 {/* 左の列：写真の下に「納品登録」。列の幅（96px）をボタンに合わせ、写真はその幅の正方形 */}
@@ -119,10 +123,10 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
 export function DeliveredList({ rows }: { rows: DeliveredRow[] }) {
   return (
     <Card size="sm" className="py-1">
-      <ItemGroup>
+      <ItemGroup className={ROWS_GAP}>
         {rows.map((r, i) => (
           <Fragment key={r.orderId}>
-            {i > 0 ? <ItemSeparator /> : null}
+            {i > 0 ? <ItemSeparator className="my-1" /> : null}
             <Item size="sm" asChild>
               <button type="button" onClick={() => notYet("物品の詳細")}>
                 <ItemMedia>
@@ -161,10 +165,10 @@ function expiryText(daysLeft: number) {
 export function ExpiringList({ rows }: { rows: ExpiringRow[] }) {
   return (
     <Card size="sm" className="py-1">
-      <ItemGroup>
+      <ItemGroup className={ROWS_GAP}>
         {rows.map((r, i) => (
           <Fragment key={r.lotId}>
-            {i > 0 ? <ItemSeparator /> : null}
+            {i > 0 ? <ItemSeparator className="my-1" /> : null}
             <Item size="sm">
               <ItemMedia>
                 <ProductThumb product={r.product} variant="row" />
