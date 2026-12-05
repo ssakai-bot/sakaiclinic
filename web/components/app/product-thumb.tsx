@@ -50,7 +50,8 @@ export function ProductThumb({
           alt=""
           fill
           sizes={isTile ? "(max-width: 512px) 33vw, 168px" : "48px"}
-          className={cn("object-contain", isTile ? cn("p-1.5", ZOOM) : "p-0.5")}
+          // 枠との間に余白を置かず、写真の長い辺を枠いっぱいに（短い辺の残りは白い背景）
+          className={cn("object-contain", isTile ? ZOOM : "p-0.5")}
         />
       ) : isTile ? (
         // バッジを重ねるときは、上にバッジの分の余白をとって品名と重ならないようにする
