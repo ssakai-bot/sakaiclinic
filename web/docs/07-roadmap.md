@@ -98,6 +98,88 @@ sequenceDiagram
 - **だれでも開ける**：アドレスを知っていればだれでも開けます。段階A のデータは端末の中なので漏れる心配は少ないですが、気になる場合は Vercel の「Deployment Protection」でパスワードをかけられます。
 - **日付**：Vercel のサーバーは世界標準時（UTC）で動きます。このアプリは日付をすべて日本時間で計算しているので問題ありません（`lib/domain/dates.ts`）。
 
+### いまの Vercel の状態（2026年12月に確かめたこと）
+
+この PR を出したときに分かった、**今の公開の状態**と、**公開までにすること**をまとめます。
+
+#### (1) リポジトリと Vercel はつながっている
+
+- GitHub のリポジトリには Vercel のアプリが入っていて、push するたびに Vercel が組み立てを試みます（PR に「Vercel」というチェックが自動で付きます）。
+- 今の Vercel のプロジェクトは、リポジトリの**一番上**（`zaiko.html` がある所）を公開しています。新しいアプリ（`web/`）は、まだどこにも公開されていません。
+
+#### (2) `https://sakaiclinic.vercel.app/` を開くと「404 NOT_FOUND」になる
+
+| アドレス | 結果 |
+|---|---|
+| `https://sakaiclinic.vercel.app/` | **404 NOT_FOUND**（「This page doesn't exist」） |
+| `https://sakaiclinic.vercel.app/zaiko.html` | 正しく開く |
+
+- **原因**：Vercel は、アドレスの最後が `/` のとき **`index.html`** を探します。リポジトリの一番上には `zaiko.html` しかなく `index.html` がないので、一番上のアドレスだけ「ない」と答えています。公開そのものは正常です。
+- 404 の画面の下の `icn1::…` は Vercel の受付番号です（`icn1` はソウルの拠点という意味で、原因とは関係ありません）。
+- **直し方（おすすめ）**：リポジトリの一番上に `vercel.json` を置き、`/` を `zaiko.html` につなぎます。`zaiko.html` は変えず、今の `/zaiko.html` のアドレス（ブックマーク・QR）もそのまま使えます。
+
+```json
+{
+  "rewrites": [{ "source": "/", "destination": "/zaiko.html" }]
+}
+```
+
+- ほかの直し方：`index.html` を作って `zaiko.html` へ移動させる（アドレス欄に `/zaiko.html` が出る）、`zaiko.html` の名前を `index.html` に変える（今の `/zaiko.html` のアドレスが使えなくなる）。
+
+#### (3) 協力者のコミットは、Vercel の無料プランでは公開されない
+
+PR の「Vercel」のチェックは、次の理由で失敗しています。
+
+> Git author hsu3046 must have access to the project on Vercel to create deployments.
+
+- Vercel の **Hobby（無料）プランは、非公開（private）のリポジトリでの共同作業に対応していません**。Hobby では、**コミットを書いた人がその Vercel のチームの持ち主のときだけ**公開されます（[Vercel の説明](https://vercel.com/docs/deployments/troubleshoot-project-collaboration)）。
+- このリポジトリは今 **非公開**です。そのため、持ち主（`ssakai-bot`）以外が書いたコミットは、組み立ての前に止められます。コードの誤りではありません。
+
+```mermaid
+flowchart TB
+  P["GitHub に push"] --> Q1{"リポジトリは<br/>公開？"}
+  Q1 -- "はい" --> OK["Vercel が組み立てて公開"]
+  Q1 -- "いいえ（非公開）" --> Q2{"Vercel のプランは？"}
+  Q2 -- "Pro（有料）" --> OK
+  Q2 -- "Hobby（無料）" --> Q3{"コミットを書いたのは<br/>チームの持ち主？"}
+  Q3 -- "はい" --> OK
+  Q3 -- "いいえ（協力者）" --> NG["止められる<br/>Git author … must have access"]
+```
+
+#### (4) 決めたこと：今はデモの段階なので、リポジトリを公開にする
+
+協力者のコミットも公開できるようにする方法は、「Vercel を Pro にする」か「リポジトリを公開にする」の2つです。
+**今はデモの段階**で、クリニックの大事なデータは段階B で Supabase（データベース）に移すので、**リポジトリを公開にする**ことにしました（[08-decisions.md](08-decisions.md) D18）。
+
+公開にすると、**今までのすべてのファイルとコミットの記録**が、だれでも見られるようになります。
+
+| 公開されるもの | 中身 | 考え方 |
+|---|---|---|
+| `products.json`・`img/` | 物品の名前・規格・メーカー・卸業者・写真 | 問題なし |
+| `web/lib/demo/purchase-history.json` | 発注管理の Excel から作った購入の記録（日付・JAN・数・卸業者） | デモ用。本物のデータは Supabase に移す |
+| `web/lib/demo/demo-state.json` | 卸業者ごとの見積単価 | デモ用。本物のデータは Supabase に移す |
+| コミットの記録 | 書いた人の名前とメールアドレス | 問題なし |
+| API キー・パスワード | **記録の中に1つもない**ことを確かめた | — |
+| 患者さんの情報 | もともと入っていない | — |
+
+気をつけること：
+
+- **あとでファイルを消しても、過去のコミットには残ります。** 公開にするときは「この中身なら見られてもよい」と決めてから行います。
+- **商用の利用の決まりは変わりません。** 公開のリポジトリでも、Hobby（無料）は非商用のためのものです。クリニックで毎日使う本番にするときは **Pro** にします。
+- **これから、本物のデータ・キー・パスワードは、絶対にリポジトリに入れません。** データは Supabase、キーは Vercel の環境変数と `.env.local` に置きます（[7.5 安全のための決まり](#安全のための決まり作るときに必ず守る)）。
+- 公開のリポジトリに知らない人が PR を送っても、Vercel は持ち主が認めるまで公開しません。
+
+#### (5) 持ち主（`ssakai-bot`）がすること
+
+協力者のアカウントでは、次の設定は変えられません（リポジトリの「書き込み」の権限では足りないため）。
+
+| 順番 | すること | 場所 |
+|---|---|---|
+| 1 | リポジトリを公開にする | GitHub → Settings → General → Danger Zone → Change repository visibility |
+| 2 | 一番上の 404 を直す（上の `vercel.json` を置く） | 持ち主のコミットで入れると確実 |
+| 3 | 新しいアプリ用の Vercel プロジェクトを作る（**Root Directory = `web`**） | Vercel → Add New → Project（[手順](#手順)） |
+| 4 | 本番で使い始めるときに、Vercel を Pro にする | Vercel → Settings → Billing |
+
 ---
 
 ## 7.4 段階B：Supabase にデータを移す
