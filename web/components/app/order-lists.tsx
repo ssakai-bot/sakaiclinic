@@ -6,7 +6,7 @@ import { cn } from "cn"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from "@/components/ui/item"
 import type { DeliveredRow, ExpiringRow, OrderedGroup } from "@/lib/view/home"
 
@@ -27,8 +27,13 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
   return (
     <Card size="sm" className={cn("relative pl-1 before:absolute before:inset-y-0 before:left-0 before:w-1", tone.bar)}>
       <CardHeader>
-        <CardTitle className={tone.text}>{group.name}</CardTitle>
-        <CardDescription>{group.rows.length}件</CardDescription>
+        {/* 件数は卸業者名のすぐ右に、本文より控えめな色で */}
+        <CardTitle className="flex min-w-0 items-baseline gap-1.5">
+          <span className={cn("truncate", tone.text)}>{group.name}</span>
+          <span className="shrink-0 font-normal text-muted-foreground">
+            <span className="type-num">{group.rows.length}</span>件
+          </span>
+        </CardTitle>
         <CardAction>
           <Button variant="outline" size="sm" onClick={() => notYet("発注リスト")}>
             発注リスト
@@ -90,15 +95,18 @@ export function DeliveredList({ rows }: { rows: DeliveredRow[] }) {
                   <ProductThumb product={r.product} variant="row" />
                 </ItemMedia>
                 <ItemContent className="min-w-0">
-                  <ItemTitle>{r.product.name}</ItemTitle>
+                  {/* 「納品済み」は品名のすぐ右に。長い品名は省略して、バッジは必ず見せる */}
+                  <ItemTitle className="max-w-full">
+                    <span className="min-w-0 truncate">{r.product.name}</span>
+                    <Badge variant="ok" className="shrink-0">
+                      納品済み
+                    </Badge>
+                  </ItemTitle>
                   <ItemDescription>
                     {r.deliveredOn} 納品 ・ <span className="type-num">{r.qty}</span>
                     {r.unit} ・ {r.wholesaler} ・ 発注 {r.orderedBy}
                   </ItemDescription>
                 </ItemContent>
-                <ItemActions>
-                  <Badge variant="ok">納品済み</Badge>
-                </ItemActions>
               </button>
             </Item>
           </Fragment>

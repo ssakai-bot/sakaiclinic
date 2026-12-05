@@ -10,7 +10,7 @@ import { categoryIcon } from "./category-icon"
 /**
  * 物品の写真。
  * - tile：一覧の正方形の枠。写真がない物は、枠の中に品名（元のアプリと同じ。写真で探す人が多いので枠の大きさをそろえる）
- * - row：行の左に置く小さい写真（48px）。写真がない物は分類のアイコン
+ * - row：行の左に置く写真（64px、外枠の線なし）。写真がない物は分類のアイコン
  * 物品の写真は白い背景で撮ってあるので、ダークでも枠の中は白にする。
  * tile を押せるボタン（group/tile）に入れると、マウスを載せたとき枠の線が濃くなり、中身が少し拡大する。
  * 動きを減らす設定（prefers-reduced-motion）では拡大しない。
@@ -39,7 +39,7 @@ export function ProductThumb({
         "relative shrink-0 overflow-hidden",
         isTile
           ? "aspect-square w-full rounded-lg ring-1 ring-foreground/10 transition-shadow duration-200 group-hover/tile:ring-foreground/30"
-          : "size-12 rounded-md ring-1 ring-foreground/10",
+          : "size-16 rounded-md",
         product.img ? "bg-white" : "bg-muted",
         className
       )}
@@ -49,9 +49,9 @@ export function ProductThumb({
           src={product.img}
           alt=""
           fill
-          sizes={isTile ? "(max-width: 512px) 33vw, 168px" : "48px"}
+          sizes={isTile ? "(max-width: 512px) 33vw, 168px" : "64px"}
           // 枠との間に余白を置かず、写真の長い辺を枠いっぱいに（短い辺の残りは白い背景）
-          className={cn("object-contain", isTile ? ZOOM : "p-0.5")}
+          className={cn("object-contain", isTile && ZOOM)}
         />
       ) : isTile ? (
         // バッジを重ねるときは、上にバッジの分の余白をとって品名と重ならないようにする
