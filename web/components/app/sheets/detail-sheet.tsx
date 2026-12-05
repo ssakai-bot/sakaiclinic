@@ -154,7 +154,7 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
               ))}
             </List>
           ) : (
-            <p className="type-caption px-1">在庫はありません</p>
+            <p className="type-caption">在庫はありません</p>
           )}
           {/* 期限の日付や数を直す・別の期限を足す（在庫担当・管理者） */}
           {isNurse ? null : (
@@ -230,7 +230,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="type-label px-1 text-muted-foreground">{title}</h3>
+      {/* 上の情報の項目名（分類・定数 …）と同じ大きさ・色・左端にそろえる */}
+      <h3 className="type-body text-muted-foreground">{title}</h3>
       {children}
     </section>
   )
@@ -269,7 +270,7 @@ function HistorySection({ d }: { d: ProductDetail }) {
           ))}
         </List>
       ) : (
-        <p className="type-caption px-1">まだありません</p>
+        <p className="type-caption">まだありません</p>
       )}
     </Section>
   )
