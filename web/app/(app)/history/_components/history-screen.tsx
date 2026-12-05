@@ -1,7 +1,7 @@
 "use client"
 
 // 履歴（元のアプリの vHist と同じ中身）。いつ・誰が・何を・いくつ。
-// 上：品名・人の名前で探す＋期間（今日・7日・30日・すべて）＋種類の札。下：新しい順の一覧（200件まで）。
+// 品名・人の名前で探す＋期間（今日・7日・30日・すべて）＋種類の札、新しい順の一覧（200件まで）。
 // 自分の操作（管理者はだれの操作でも）は行の右の「取り消し」で戻せる（逆の数を「取り消し」として記録）
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
@@ -9,9 +9,12 @@ import { Calendar03Icon, Cancel01Icon, Clock01Icon, Search01Icon, UserIcon } fro
 import { cn } from "cn"
 import { toast } from "sonner"
 
+import { CHIP, CHIP_ROW, CHIP_ROW_SIDEBAR, CHIP_SIDEBAR } from "@/components/app/chip"
 import { Meta, ROWS_GAP } from "@/components/app/order-lists"
 import { ProductThumb } from "@/components/app/product-thumb"
+import { SectionHead } from "@/components/app/section-head"
 import { useSheets } from "@/components/app/sheets/sheets-context"
+import { SidebarCaption, SidebarLayout } from "@/components/app/sidebar-layout"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -57,10 +60,6 @@ const KIND_BADGE: Record<HistoryKind, "warn" | "ok" | "req" | "secondary" | "out
   発注取り消し: "outline",
 }
 
-/** 札（home の分類の札と同じ形）。選んでいる札は primary の淡い面＋緑の線＋太字 */
-const CHIP =
-  "h-8 rounded-full bg-card px-3 text-sm data-[state=on]:border-primary/40 data-[state=on]:bg-primary/10 data-[state=on]:font-bold data-[state=on]:text-primary"
-
 export function HistoryScreen({ now }: { now: string }) {
   const { state, me, cancel } = useStore()
   const { confirm, close } = useSheets()
@@ -93,75 +92,79 @@ export function HistoryScreen({ now }: { now: string }) {
   }
 
   return (
-    // スマホ・タブレット：上に絞り込み、下に一覧。
-    // PC：ほかの画面と同じ 3:2 の2段で、左に一覧、右に絞り込み（右は画面に止めておく）
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-(--page-gap)">
-      <form
-        role="search"
-        onSubmit={(e) => e.preventDefault()}
-        className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1"
-      >
-        <InputGroup size="lg">
-          <InputGroupAddon>
-            <HugeiconsIcon icon={Search01Icon} strokeWidth={2} />
-          </InputGroupAddon>
-          <InputGroupInput
-            type="search"
-            enterKeyHint="search"
-            placeholder="品名・人の名前で探す"
-            aria-label="履歴を探す"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {query ? (
-            <InputGroupAddon align="inline-end">
-              <InputGroupButton size="icon-xs" aria-label="検索の文字を消す" onClick={() => setQuery("")}>
-                <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-              </InputGroupButton>
+    // ホームと同じ形。スマホ・タブレット：検索欄 → 期間・種類の札 → 一覧。
+    // PC：左に止めておくサイドバー（期間・種類を縦の一覧に）、右の本文の一番上に検索欄
+    <SidebarLayout
+      top={
+        <form role="search" onSubmit={(e) => e.preventDefault()}>
+          <InputGroup size="lg">
+            <InputGroupAddon>
+              <HugeiconsIcon icon={Search01Icon} strokeWidth={2} />
             </InputGroupAddon>
-          ) : null}
-        </InputGroup>
-
-        {/* 期間はどれか1つ（外すことはできない） */}
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          aria-label="期間"
-          value={period}
-          onValueChange={(v) => v && setPeriod(v as HistoryPeriod)}
-          className="w-full flex-wrap"
-        >
-          {PERIODS.map((p) => (
-            <ToggleGroupItem key={p.value} value={p.value} className={CHIP}>
-              {p.value === "1" || p.value === "all" ? p.label : `この${p.label}`}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-
-        {/* 種類もどれか1つ。スマホは横に流して1行、タブレット・PC は折り返す */}
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          aria-label="種類"
-          value={kind}
-          onValueChange={(v) => v && setKind(v as HistoryKindFilter)}
-          className="w-full flex-nowrap overflow-x-auto py-0.5 [scrollbar-width:none] md:flex-wrap"
-        >
-          {KINDS.map((k) => (
-            <ToggleGroupItem key={k.value} value={k.value} className={CHIP}>
-              {k.value === "all" ? "すべての種類" : k.label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </form>
-
-      <section className="flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-start-1" aria-live="polite">
-        <div className="flex items-baseline justify-between gap-3 px-1">
-          <h2 className="type-section">新しい順</h2>
-          <p className="type-caption">
-            {rows.length > HISTORY_LIMIT ? `${rows.length}件のうち${HISTORY_LIMIT}件` : `${rows.length}件`}
-          </p>
-        </div>
+            <InputGroupInput
+              type="search"
+              enterKeyHint="search"
+              placeholder="品名・人の名前で探す"
+              aria-label="履歴を探す"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {query ? (
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton size="icon-xs" aria-label="検索の文字を消す" onClick={() => setQuery("")}>
+                  <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+                </InputGroupButton>
+              </InputGroupAddon>
+            ) : null}
+          </InputGroup>
+        </form>
+      }
+      aside={
+        <>
+          {/* 期間はどれか1つ（外すことはできない） */}
+          <div className="flex min-w-0 flex-col gap-2">
+            <SidebarCaption>期間</SidebarCaption>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              aria-label="期間"
+              value={period}
+              onValueChange={(v) => v && setPeriod(v as HistoryPeriod)}
+              className={cn(CHIP_ROW, CHIP_ROW_SIDEBAR)}
+            >
+              {PERIODS.map((p) => (
+                <ToggleGroupItem key={p.value} value={p.value} className={cn(CHIP, CHIP_SIDEBAR)}>
+                  {p.value === "1" || p.value === "all" ? p.label : `この${p.label}`}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
+          {/* 種類もどれか1つ */}
+          <div className="flex min-w-0 flex-col gap-2">
+            <SidebarCaption>種類</SidebarCaption>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              aria-label="種類"
+              value={kind}
+              onValueChange={(v) => v && setKind(v as HistoryKindFilter)}
+              className={cn(CHIP_ROW, CHIP_ROW_SIDEBAR)}
+            >
+              {KINDS.map((k) => (
+                <ToggleGroupItem key={k.value} value={k.value} className={cn(CHIP, CHIP_SIDEBAR)}>
+                  {k.value === "all" ? "すべての種類" : k.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
+        </>
+      }
+    >
+      <section className="flex min-w-0 flex-col gap-3" aria-live="polite">
+        <SectionHead
+          title="新しい順"
+          note={rows.length > HISTORY_LIMIT ? `${rows.length}件のうち${HISTORY_LIMIT}件` : `${rows.length}件`}
+        />
         {shown.length ? (
           <Card size="sm" className="py-1">
             <ItemGroup className={ROWS_GAP}>
@@ -187,7 +190,7 @@ export function HistoryScreen({ now }: { now: string }) {
           <p className="type-caption px-1">新しい順に{HISTORY_LIMIT}件まで出しています。期間や種類で絞り込んでください。</p>
         ) : null}
       </section>
-    </div>
+    </SidebarLayout>
   )
 }
 

@@ -7,10 +7,16 @@ import { cn } from "cn"
  * それより下に止めると、スクロールしていないときもサイドバーが下にずれる
  */
 export function SidebarLayout({
+  top,
   aside,
   children,
   className,
 }: {
+  /**
+   * 本文の上に置く物（検索欄など。ホームと同じ置き方）。
+   * スマホ・タブレットは一番上（サイドバーの中身より上）、PC は本文の列の一番上で、サイドバーはその行から始まる
+   */
+  top?: React.ReactNode
   aside: React.ReactNode
   children: React.ReactNode
   className?: string
@@ -19,13 +25,22 @@ export function SidebarLayout({
     <div
       className={cn(
         "flex flex-col gap-(--page-gap) lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start",
+        top != null && "lg:grid-rows-[auto_1fr]",
         className
       )}
     >
-      <aside className="flex min-w-0 flex-col gap-(--page-gap) lg:sticky lg:top-[calc(4.5rem+env(safe-area-inset-top))] lg:gap-6">
+      {top != null ? <div className="min-w-0 lg:col-start-2 lg:row-start-1">{top}</div> : null}
+      <aside
+        className={cn(
+          "flex min-w-0 flex-col gap-(--page-gap) lg:sticky lg:top-[calc(4.5rem+env(safe-area-inset-top))] lg:col-start-1 lg:row-start-1 lg:gap-6",
+          top != null && "lg:row-span-2"
+        )}
+      >
         {aside}
       </aside>
-      <div className="flex min-w-0 flex-col gap-(--page-gap)">{children}</div>
+      <div className={cn("flex min-w-0 flex-col gap-(--page-gap) lg:col-start-2", top != null ? "lg:row-start-2" : "lg:row-start-1")}>
+        {children}
+      </div>
     </div>
   )
 }
