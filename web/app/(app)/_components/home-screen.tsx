@@ -184,8 +184,8 @@ function CategoryChips({
       aria-label="分類で絞り込み"
       value={value}
       onValueChange={onChange}
-      // 横に流すとき、端の札がページの余白で切れて見えるよう、左右にはみ出させる
-      className="-mx-(--page-gap) w-auto flex-nowrap overflow-x-auto px-(--page-gap) py-0.5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0"
+      // 横に流す範囲は本文の幅のまま（ページの余白にははみ出さない。ほかのまとまりと左右をそろえる）
+      className="w-full flex-nowrap overflow-x-auto py-0.5 [scrollbar-width:none] md:flex-wrap"
     >
       {chips.map((c) => (
         <ToggleGroupItem
