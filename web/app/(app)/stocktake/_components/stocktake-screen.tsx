@@ -158,15 +158,16 @@ export function StocktakeScreen() {
   )
 }
 
-/** 数えた数とアプリの数の差：一致（色なし）／増えた（緑）／減った（琥珀） */
+/** 数えた数とアプリの数の差：一致（色なし）／増えた（緑）／減った（琥珀）。
+ *  「アプリ n箱」のすぐ後ろに出す（入力欄の右に列をとると、空のときも右に余白が残るため） */
 function Diff({ value, app }: { value: string | undefined; app: number }) {
   const n = countOf(value)
-  if (n == null) return <span className="w-12 shrink-0" aria-hidden="true" />
+  if (n == null) return null
   const d = n - app
   return (
     <span
       className={cn(
-        "type-num w-12 shrink-0 text-right text-sm font-bold",
+        "type-num ml-2 font-bold",
         d === 0 ? "font-normal text-muted-foreground" : d > 0 ? "text-status-ok" : "text-status-warn"
       )}
     >
@@ -227,17 +228,15 @@ function StocktakeRow({
           <ItemDescription>
             アプリ <span className="type-num">{item.stock}</span>
             {item.unit}
+            <Diff value={entries[key]} app={item.stock} />
           </ItemDescription>
         </ItemContent>
-        <div className="flex shrink-0 items-center gap-2">
-          <CountInput
-            value={entries[key]}
-            app={item.stock}
-            label={`${item.product.name} 数えた数（${item.unit}）`}
-            onChange={(v) => onChange(key, v)}
-          />
-          <Diff value={entries[key]} app={item.stock} />
-        </div>
+        <CountInput
+          value={entries[key]}
+          app={item.stock}
+          label={`${item.product.name} 数えた数（${item.unit}）`}
+          onChange={(v) => onChange(key, v)}
+        />
       </Item>
     )
   }
@@ -268,6 +267,7 @@ function StocktakeRow({
                 <span className="type-caption block">
                   アプリ <span className="type-num">{l.qty}</span>
                   {item.unit}
+                  <Diff value={entries[key]} app={l.qty} />
                 </span>
               </p>
               <CountInput
@@ -276,7 +276,6 @@ function StocktakeRow({
                 label={`${item.product.name} ${l.label} 数えた数`}
                 onChange={(v) => onChange(key, v)}
               />
-              <Diff value={entries[key]} app={l.qty} />
             </div>
           )
         })}
@@ -302,7 +301,6 @@ function StocktakeRow({
             onChange={(e) => onChange(newQty, e.target.value)}
             className="type-num w-14 shrink-0 text-right"
           />
-          <span className="w-12 shrink-0" aria-hidden="true" />
         </div>
       </div>
     </Item>
