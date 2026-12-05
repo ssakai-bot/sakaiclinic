@@ -158,7 +158,7 @@ export function ExpirySheet({ pid, openedAt }: { pid: string; openedAt: number }
               {addError ? <FieldError>追加する分は、期限の日付を入れてください</FieldError> : null}
             </Field>
           </FieldSet>
-          <Button type="submit" size="lg" className="w-full">
+          <Button type="submit" size="lg" className="h-12 touch:h-16 w-full">
             保存する
           </Button>
         </>

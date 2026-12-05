@@ -140,15 +140,15 @@ export function OrderSheet({ pid }: { pid: string }) {
 
       {form.pending.length ? (
         <div className="grid grid-cols-2 gap-2">
-          <Button type="button" variant="outline" size="lg" onClick={close}>
+          <Button type="button" variant="outline" size="lg" className="h-12 touch:h-16" onClick={close}>
             やめる
           </Button>
-          <Button type="submit" variant="order" size="lg" disabled={n == null}>
+          <Button type="submit" variant="order" size="lg" className="h-12 touch:h-16" disabled={n == null}>
             それでも発注する
           </Button>
         </div>
       ) : (
-        <Button type="submit" variant="order" size="lg" className="w-full" disabled={n == null}>
+        <Button type="submit" variant="order" size="lg" className="h-12 touch:h-16 w-full" disabled={n == null}>
           <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} data-icon="inline-start" />
           発注する
         </Button>

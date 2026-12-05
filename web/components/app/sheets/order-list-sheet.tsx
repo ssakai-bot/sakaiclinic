@@ -42,7 +42,7 @@ export function OrderListSheet({ wid, openedAt }: { wid: string; openedAt: numbe
         </FieldLabel>
         <Textarea id="order-list-text" ref={ref} readOnly value={list.text} className="type-body min-h-48" />
       </Field>
-      <Button size="lg" className="w-full" onClick={copy}>
+      <Button size="lg" className="h-12 touch:h-16 w-full" onClick={copy}>
         <HugeiconsIcon icon={Copy01Icon} strokeWidth={2} data-icon="inline-start" />
         コピーする
       </Button>

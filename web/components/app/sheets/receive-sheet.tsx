@@ -138,7 +138,7 @@ export function ReceiveSheet({ target }: { target: ReceiveTarget }) {
           高さは lg の 1.5 倍（PC 32→48px、タッチ 44→64px）で、このシートの一番の操作だと分かるようにする。
           取り消しのボタンはすぐ下に 8px で添える */}
       <div className="flex flex-col gap-2">
-        <Button type="submit" size="lg" className="h-12 w-full touch:h-16">
+        <Button type="submit" size="lg" className="h-12 touch:h-16 w-full">
           <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
           届いた分を登録する
         </Button>

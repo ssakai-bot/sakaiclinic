@@ -259,12 +259,21 @@ function HistorySection({ d }: { d: ProductDetail }) {
               <Item size="sm" className={cn(h.cancelled && "opacity-60")}>
                 <ItemContent className="min-w-0">
                   <ItemTitle className={cn("max-w-full", h.cancelled && "line-through")}>
-                    {h.kind}{" "}
-                    <span className="type-num">
-                      {h.qty > 0 ? "+" : ""}
-                      {h.qty}
+                    {h.kind}
+                    {/* 数と単位は1つにまとめる（題の中は gap で離れるため）。数は増える＝緑・減る＝琥珀
+                        （入荷・使ったのボタンと同じ色）。取り消した記録は色を付けない */}
+                    <span>
+                      <span
+                        className={cn(
+                          "type-num font-bold",
+                          !h.cancelled && (h.qty > 0 ? "text-status-ok" : h.qty < 0 ? "text-status-warn" : "")
+                        )}
+                      >
+                        {h.qty > 0 ? "+" : ""}
+                        {h.qty}
+                      </span>
+                      {d.unit}
                     </span>
-                    {d.unit}
                   </ItemTitle>
                   <ItemDescription>
                     {h.at}
