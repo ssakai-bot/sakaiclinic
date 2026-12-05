@@ -34,7 +34,7 @@ const STATE_BADGE = { low: "low", ok: "ok", req: "req", none: "outline" } as con
 
 export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }) {
   const { state, me } = useStore()
-  const { openUse, openOrder } = useSheets()
+  const { openUse, openOrder, openReceive } = useSheets()
   const [more, setMore] = React.useState(false)
   // 「あと○日」は開いた時点の日付で数える
   const d = React.useMemo(() => buildProductDetail(state, pid, new Date(openedAt), me.role), [state, pid, openedAt, me.role])
@@ -74,7 +74,7 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
           使った
         </Button>
         {isNurse ? null : (
-          <Button variant="receive" size="lg" onClick={() => notYet("入荷の登録")}>
+          <Button variant="receive" size="lg" onClick={() => openReceive({ pid }, "detail")}>
             <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
             入荷を登録
           </Button>

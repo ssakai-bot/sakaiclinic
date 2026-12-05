@@ -3,13 +3,28 @@
 // シートを開く・閉じる操作。シートの中身（詳細など）からも使うので、出す場所（sheet-host）とは別のファイルに置く
 import * as React from "react"
 
+/**
+ * どこから開いたか。渡すと今のシートに重ねて開き、左上の「‹」で戻れる。
+ * detail＝物品の詳細から、pick＝物品を選ぶシートから
+ */
+export type OpenedFrom = "detail" | "pick"
+
+/** 納品・入荷の登録の対象：発注から届いた（orderId）か、発注によらない入荷（pid） */
+export type ReceiveTarget = { orderId: string } | { pid: string }
+
 export interface Sheets {
   /** 物品の詳細を開く（開いているシートは閉じて、これだけにする） */
   openDetail: (pid: string) => void
-  /** 使用の登録。from="detail" なら詳細に重ねて開く（‹ で詳細に戻れる） */
-  openUse: (pid: string, from?: "detail") => void
-  /** 発注。from="detail" なら詳細に重ねて開く */
-  openOrder: (pid: string, from?: "detail") => void
+  /** 使用の登録 */
+  openUse: (pid: string, from?: OpenedFrom) => void
+  /** 発注 */
+  openOrder: (pid: string, from?: OpenedFrom) => void
+  /** 納品の登録（発注から）・入荷の登録（発注によらない） */
+  openReceive: (target: ReceiveTarget, from?: OpenedFrom) => void
+  /** 発注によらない入荷の物品を選ぶ → 選ぶと入荷の登録を重ねて開く */
+  openPickForReceive: () => void
+  /** 卸業者ごとの発注リスト（注文文のコピー） */
+  openOrderList: (wid: string) => void
   close: () => void
 }
 
@@ -20,4 +35,3 @@ export function useSheets(): Sheets {
   if (!sheets) throw new Error("useSheets は SheetsProvider の中で使う")
   return sheets
 }
-

@@ -6,6 +6,7 @@ import {
   Cancel01Icon,
   CheckmarkCircle02Icon,
   DeliveryTruck01Icon,
+  PackageReceiveIcon,
   QrCodeIcon,
   Search01Icon,
 } from "@hugeicons/core-free-icons"
@@ -18,6 +19,7 @@ import {
   OrderedGroupCard,
 } from "@/components/app/order-lists"
 import { ProductThumb } from "@/components/app/product-thumb"
+import { Button } from "@/components/ui/button"
 import {
   Empty,
   EmptyDescription,
@@ -148,7 +150,8 @@ function SummaryTrigger({
 
 /** now：ページを開いた時刻（ISO）。「今日」「あと○日」の基準 */
 export function HomeScreen({ now }: { now: string }) {
-  const { state } = useStore()
+  const { state, me } = useStore()
+  const { openPickForReceive } = useSheets()
   // 使った・発注などでデータが変わるたびに作り直す
   const view = React.useMemo(() => buildHomeView(state, new Date(now)), [state, now])
   const [panel, setPanel] = React.useState<Panel>("low")
@@ -293,6 +296,14 @@ export function HomeScreen({ now }: { now: string }) {
                 icon={DeliveryTruck01Icon}
                 title="納品済みの物はありません"
               />
+            )}
+            {/* 発注していない物（サンプルなど）が届いたとき。現場看護師は入荷を登録しない。
+                色は詳細の「入荷を登録」と同じ（緑の淡い面＝在庫が増える） */}
+            {me.role === "staff" ? null : (
+              <Button variant="receive" size="lg" className="w-full" onClick={openPickForReceive}>
+                <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
+                発注によらない入荷を登録（サンプルなど）
+              </Button>
             )}
           </TabsContent>
 

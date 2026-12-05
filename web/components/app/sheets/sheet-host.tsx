@@ -1,8 +1,8 @@
 "use client"
 
-// 作業のシート（物品の詳細・使った …）を出す場所。アプリの画面に1つだけ置き、どこからでも useSheets() で開く。
+// 作業のシート（物品の詳細・使った・発注・納品 …）を出す場所。アプリの画面に1つだけ置き、どこからでも useSheets() で開く。
 // スマホは下から、タブレット・PC は右から出す（広い画面で下から全幅に出ると、目と手の移動が長い）。
-// 詳細から「使った」などを開いたときは重ねて開き、左上の「‹」で詳細に戻る。✕ は全部閉じる
+// 詳細から「使った」などを開いたとき（物品を選ぶ → 入荷の登録も）は重ねて開き、左上の「‹」で戻る。✕ は全部閉じる
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons"
@@ -12,16 +12,37 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { useIsMobile } from "@/hooks/use-mobile"
 
 import { DetailSheet } from "./detail-sheet"
+import { OrderListSheet } from "./order-list-sheet"
 import { OrderSheet } from "./order-sheet"
-import { SheetsContext, type Sheets } from "./sheets-context"
+import { PickProductSheet } from "./pick-product-sheet"
+import { ReceiveSheet } from "./receive-sheet"
+import { SheetsContext, type OpenedFrom, type ReceiveTarget, type Sheets } from "./sheets-context"
 import { UseSheet } from "./use-sheet"
 
-type Entry = { kind: "detail" | "use" | "order"; pid: string; openedAt: number }
+/** 積み重ねたシート1枚分。openedAt は開いた時刻（中身を作り直す key と、「あと○日」の基準に使う） */
+type Entry = { openedAt: number } & (
+  | { kind: "detail" | "use" | "order"; pid: string }
+  | { kind: "receive"; target: ReceiveTarget }
+  | { kind: "pick" }
+  | { kind: "orderList"; wid: string }
+)
 
-const TITLE: Record<Entry["kind"], string> = {
-  detail: "物品の詳細",
-  use: "使用の登録",
-  order: "発注",
+function titleOf(e: Entry): string {
+  switch (e.kind) {
+    case "detail":
+      return "物品の詳細"
+    case "use":
+      return "使用の登録"
+    case "order":
+      return "発注"
+    case "receive":
+      // 発注から届いた物は「納品」、発注によらない物（サンプルなど）は「入荷」
+      return "orderId" in e.target ? "納品の登録" : "入荷の登録"
+    case "pick":
+      return "物品を選ぶ"
+    case "orderList":
+      return "発注リスト"
+  }
 }
 
 export function SheetsProvider({ children }: { children: React.ReactNode }) {
@@ -30,18 +51,18 @@ export function SheetsProvider({ children }: { children: React.ReactNode }) {
   const [stack, setStack] = React.useState<Entry[]>([])
 
   const sheets = React.useMemo<Sheets>(() => {
-    // 詳細から開いたときは重ねる（‹ で詳細に戻れる）。ほかの場所からなら、それだけを開く
-    const push = (entry: Entry, from?: "detail") => {
-      setStack((s) => (from === "detail" ? [...s, entry] : [entry]))
+    // 詳細・物品を選ぶシートから開いたときは重ねる（‹ で戻れる）。ほかの場所からなら、それだけを開く
+    const push = (entry: Entry, from?: OpenedFrom) => {
+      setStack((s) => (from ? [...s, entry] : [entry]))
       setOpen(true)
     }
     return {
-      openDetail: (pid) => {
-        setStack([{ kind: "detail", pid, openedAt: Date.now() }])
-        setOpen(true)
-      },
+      openDetail: (pid) => push({ kind: "detail", pid, openedAt: Date.now() }),
       openUse: (pid, from) => push({ kind: "use", pid, openedAt: Date.now() }, from),
       openOrder: (pid, from) => push({ kind: "order", pid, openedAt: Date.now() }, from),
+      openReceive: (target, from) => push({ kind: "receive", target, openedAt: Date.now() }, from),
+      openPickForReceive: () => push({ kind: "pick", openedAt: Date.now() }),
+      openOrderList: (wid) => push({ kind: "orderList", wid, openedAt: Date.now() }),
       close: () => setOpen(false),
     }
   }, [])
@@ -54,19 +75,31 @@ export function SheetsProvider({ children }: { children: React.ReactNode }) {
       {children}
       <Sheet open={open} onOpenChange={setOpen}>
         {top ? (
-          <SheetFrame title={TITLE[top.kind]} onBack={stack.length > 1 ? back : undefined}>
-            {top.kind === "detail" ? (
-              <DetailSheet key={top.openedAt} pid={top.pid} openedAt={top.openedAt} />
-            ) : top.kind === "use" ? (
-              <UseSheet key={top.openedAt} pid={top.pid} />
-            ) : (
-              <OrderSheet key={top.openedAt} pid={top.pid} />
-            )}
+          <SheetFrame title={titleOf(top)} onBack={stack.length > 1 ? back : undefined}>
+            <SheetBody key={top.openedAt} entry={top} />
           </SheetFrame>
         ) : null}
       </Sheet>
     </SheetsContext.Provider>
   )
+}
+
+/** シート1枚の中身 */
+function SheetBody({ entry }: { entry: Entry }) {
+  switch (entry.kind) {
+    case "detail":
+      return <DetailSheet pid={entry.pid} openedAt={entry.openedAt} />
+    case "use":
+      return <UseSheet pid={entry.pid} />
+    case "order":
+      return <OrderSheet pid={entry.pid} />
+    case "receive":
+      return <ReceiveSheet target={entry.target} />
+    case "pick":
+      return <PickProductSheet />
+    case "orderList":
+      return <OrderListSheet wid={entry.wid} openedAt={entry.openedAt} />
+  }
 }
 
 /** シートの外枠：題（と戻るボタン）、その下にスクロールする中身 */

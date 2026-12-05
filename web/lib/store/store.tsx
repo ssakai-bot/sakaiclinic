@@ -5,7 +5,7 @@
 // のちに localStorage → Supabase に置き換えるときは、このファイルの中だけを変える（画面は useStore を使うだけ）
 import * as React from "react"
 
-import { cancelGroup, cancelOrder, createOrder, recordUse, type ActionContext } from "@/lib/domain/actions"
+import { cancelGroup, cancelOrder, createOrder, recordReceive, recordUse, type ActionContext } from "@/lib/domain/actions"
 import type { AppState, User } from "@/lib/domain/types"
 import { demoCurrentUserId, demoState } from "@/lib/demo/state"
 
@@ -21,6 +21,8 @@ interface Store {
   addOrder: (o: { pid: string; wid: string; qty: number; note: string }) => string
   /** 発注を取り消す */
   cancelOrder: (orderId: string) => void
+  /** 届いた分を記録する（発注から届いたときは orderId）。戻り値は取り消しに使う操作の番号 */
+  addReceive: (r: { pid: string; n: number; exp: string | null; orderId: string | null }) => string
 }
 
 const StoreContext = React.createContext<Store | null>(null)
@@ -76,13 +78,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [context]
   )
 
+  const addReceive = React.useCallback(
+    (r: { pid: string; n: number; exp: string | null; orderId: string | null }) => {
+      const ctx = context()
+      const group = ctx.newId("G")
+      setState((s) => recordReceive(s, { ...r, group }, ctx))
+      return group
+    },
+    [context]
+  )
+
   const me = React.useMemo(
     () => state.users.find((u) => u.id === demoCurrentUserId) ?? state.users[0],
     [state.users]
   )
 
-  const value = React.useMemo(() => ({ state, me, addUse, cancel, addOrder, cancelOrder: cancelOrderById }),
-    [state, me, addUse, cancel, addOrder, cancelOrderById])
+  const value = React.useMemo(
+    () => ({ state, me, addUse, cancel, addOrder, cancelOrder: cancelOrderById, addReceive }),
+    [state, me, addUse, cancel, addOrder, cancelOrderById, addReceive]
+  )
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }
 

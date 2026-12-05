@@ -19,7 +19,6 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/componen
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from "@/components/ui/item"
 import type { DeliveredRow, ExpiringRow, OrderedGroup, ProductTile } from "@/lib/view/home"
 
-import { notYet } from "./not-yet"
 import { useSheets } from "./sheets/sheets-context"
 import { ProductThumb } from "./product-thumb"
 import { TONE } from "./wholesaler-tone"
@@ -92,6 +91,7 @@ function ActionRow({
 
 /** 卸業者ごとの「発注済み（未納品）」。カードの外枠（2px）と名前の色で卸業者を見分ける */
 export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
+  const { openReceive, openOrderList } = useSheets()
   const tone = TONE[group.tone]
   return (
     <Card size="sm" className={cn("ring-2", tone.ring)}>
@@ -109,7 +109,7 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
         </CardTitle>
         <CardAction>
           {/* 外枠のないボタン。何を開くかはアイコン（発注リスト＝書類の束）で示す */}
-          <Button variant="ghost" size="sm" onClick={() => notYet("発注リスト")}>
+          <Button variant="ghost" size="sm" onClick={() => openOrderList(group.wholesalerId)}>
             <HugeiconsIcon icon={Task01Icon} strokeWidth={2} data-icon="inline-start" />
             発注リスト
           </Button>
@@ -147,7 +147,7 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
                 }
                 // shadcn の Button そのまま（塗りの default＝緑）
                 action={
-                  <Button size="lg" className={ACTION_WIDTH} onClick={() => notYet("納品の登録")}>
+                  <Button size="lg" className={ACTION_WIDTH} onClick={() => openReceive({ orderId: r.orderId })}>
                     <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
                     納品登録
                   </Button>

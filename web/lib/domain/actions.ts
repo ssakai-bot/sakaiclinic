@@ -59,6 +59,32 @@ export function recordUse(s: AppState, pid: string, n: number, group: string, ct
   return { ...s, lots: nextLots, moves: [...s.moves, ...added] }
 }
 
+/**
+ * 届いた分を記録する（元のアプリの doReceive）。同じ物品・同じ使用期限のロットに足す（なければ作る）。
+ * 期限を管理しない物品は期限なしのロットにまとめる。
+ * 発注から届いたとき（orderId あり）は、その発注の届いた数を増やし、状態を決め直す（全部届けば納品済み）
+ */
+export function recordReceive(
+  s: AppState,
+  r: { pid: string; n: number; exp: string | null; orderId: string | null; group: string },
+  ctx: ActionContext
+): AppState {
+  const p = s.products.find((x) => x.id === r.pid)
+  if (!p) return s
+  const exp = p.track ? r.exp : null
+  let lot = s.lots.find((l) => l.pid === r.pid && l.exp === exp)
+  let lots = s.lots
+  if (!lot) {
+    lot = { id: ctx.newId("L"), pid: r.pid, exp }
+    lots = [...s.lots, lot]
+  }
+  const move = makeMove(ctx, { pid: r.pid, lotId: lot.id, type: "入荷", qty: r.n, orderId: r.orderId, g: r.group })
+  const orders = r.orderId
+    ? s.orders.map((o) => (o.id === r.orderId ? syncOrder({ ...o, rec: o.rec + r.n }, ctx.now) : o))
+    : s.orders
+  return { ...s, lots, orders, moves: [...s.moves, move] }
+}
+
 /** 届いた数に合わせて、発注の状態（発注済み・一部納品・納品済み）を決め直す */
 export function syncOrder(o: Order, at: string | null = null): Order {
   if (o.status === "取り消し") return o

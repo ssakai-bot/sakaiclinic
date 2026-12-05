@@ -211,3 +211,96 @@ export function buildOrderForm(s: AppState, pid: string, role: Role): OrderForm 
     })),
   }
 }
+
+/** 納品・入荷のシートの中身（元のアプリの shRecv） */
+export interface ReceiveForm {
+  product: ProductTile
+  unit: string
+  stock: number
+  /** 使用期限を入れる物品か */
+  track: boolean
+  /** 最初に入れておく届いた数（発注からなら、まだ届いていない数。少なくとも1） */
+  defaultQty: number
+  /** 発注から届いたとき。発注によらない入荷（サンプルなど）は null */
+  order: {
+    id: string
+    orderedOn: string
+    by: string
+    wholesaler: string
+    wholesalerTone: Tone
+    qty: number
+    received: number
+    /** 引き継ぎの印（AppSheetから引き継ぎ）は出さない */
+    note: string
+    /** この人が取り消してよいか（発注した本人か、在庫担当・管理者） */
+    canCancel: boolean
+  } | null
+}
+
+/** AppSheet から移したときに付けた印。画面のメモとしては出さない */
+const MIGRATION_NOTE = "AppSheetから引き継ぎ"
+
+export function buildReceiveForm(
+  s: AppState,
+  target: { orderId: string } | { pid: string },
+  me: { id: string; role: Role }
+): ReceiveForm | null {
+  const o = "orderId" in target ? s.orders.find((x) => x.id === target.orderId) : undefined
+  if ("orderId" in target && !o) return null
+  const pid = o ? o.pid : (target as { pid: string }).pid
+  const p = s.products.find((x) => x.id === pid)
+  if (!p) return null
+  const { byProduct } = totals(s.moves)
+  const userName = (id: string) => s.users.find((u) => u.id === id)?.name ?? "不明"
+  return {
+    product: { id: p.id, name: p.name, img: p.img ? `/${p.img}` : null, cat: p.cat, low: false },
+    unit: p.unit,
+    stock: byProduct.get(pid) ?? 0,
+    track: p.track,
+    defaultQty: o ? Math.max(1, o.qty - o.rec) : 1,
+    order: o
+      ? {
+          id: o.id,
+          orderedOn: monthDayJa(o.ordAt),
+          by: userName(o.ordBy || o.reqBy),
+          wholesaler: s.wholesalers.find((w) => w.id === o.wid)?.name ?? "未設定",
+          wholesalerTone: wholesalerTone(s, o.wid),
+          qty: o.qty,
+          received: o.rec,
+          note: o.note === MIGRATION_NOTE ? "" : o.note,
+          canCancel: (o.ordBy || o.reqBy) === me.id || me.role === "buyer" || me.role === "admin",
+        }
+      : null,
+  }
+}
+
+/** 物品を選ぶシートの行（使っている物品だけ。品名で絞り、多くても40件） */
+export function buildPickProducts(s: AppState, query: string): { product: ProductTile; spec: string }[] {
+  const q = query.trim().toLowerCase()
+  return s.products
+    .filter((p) => p.active && (!q || p.name.toLowerCase().includes(q)))
+    .slice(0, 40)
+    .map((p) => ({
+      product: { id: p.id, name: p.name, img: p.img ? `/${p.img}` : null, cat: p.cat, low: false },
+      spec: p.spec,
+    }))
+}
+
+/**
+ * 発注リスト：卸業者ごとの、まだ届いていない発注の注文文（元のアプリの shCopy と同じ文面）。
+ * メールや FAX に貼り付けて使う。数は「まだ届いていない数」
+ */
+export function buildOrderListText(s: AppState, wid: string, now: Date): { wholesaler: string; count: number; text: string } {
+  const wholesaler = s.wholesalers.find((w) => w.id === wid)?.name ?? "未設定"
+  const os = s.orders.filter((o) => o.wid === wid && isOpen(o))
+  const [y, m, d] = toYmd(now).split("-").map(Number)
+  const lines = os.map((o) => {
+    const p = s.products.find((x) => x.id === o.pid)
+    return `・${p?.name ?? o.pid}（${p?.spec ?? ""}）　${o.qty - (o.rec || 0)}${p?.unit ?? ""}`
+  })
+  const text =
+    `【発注のお願い】${wholesaler} 御中\n${y}年${m}月${d}日\n\n` +
+    lines.join("\n") +
+    `\n\n以上 ${os.length}品目\nさいとう内科クリニック`
+  return { wholesaler, count: os.length, text }
+}
