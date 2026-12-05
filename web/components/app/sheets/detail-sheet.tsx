@@ -73,16 +73,16 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
 
       {/* 操作。色で取り違えを防ぐ：発注＝青、使った＝琥珀（減る）、入荷＝緑（増える）。現場看護師は入荷なし */}
       <div className="grid grid-cols-2 gap-2">
-        <Button variant="order" size="lg" className="col-span-2" onClick={() => openOrder(pid, "detail")}>
+        <Button variant="order" size="lg" className="h-12 touch:h-16 col-span-2" onClick={() => openOrder(pid, "detail")}>
           <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} data-icon="inline-start" />
           発注
         </Button>
-        <Button variant="use" size="lg" className={cn(isNurse && "col-span-2")} onClick={() => openUse(pid, "detail")}>
+        <Button variant="use" size="lg" className={cn("h-12 touch:h-16", isNurse && "col-span-2")} onClick={() => openUse(pid, "detail")}>
           <HugeiconsIcon icon={PackageMinusIcon} strokeWidth={2} data-icon="inline-start" />
           使った
         </Button>
         {isNurse ? null : (
-          <Button variant="receive" size="lg" onClick={() => openReceive({ pid }, "detail")}>
+          <Button variant="receive" size="lg" className="h-12 touch:h-16" onClick={() => openReceive({ pid }, "detail")}>
             <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
             入荷を登録
           </Button>
