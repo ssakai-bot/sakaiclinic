@@ -40,25 +40,11 @@ type Panel = "low" | "ord" | "exp"
 const PANEL =
   "flex flex-col gap-3 data-[state=inactive]:hidden lg:data-[state=inactive]:flex"
 
-/**
- * 区切りの見出し（左に題、右に短い補足）。
- * count は PC だけ題の横に出す（スマホ・タブレットは上の要約タブに数が出ているので）
- */
-function SectionHead({
-  title,
-  note,
-  count,
-}: {
-  title: string
-  note?: string
-  count?: string
-}) {
+/** 区切りの見出し（左に題、右に短い補足）。いまは検索結果だけ（タブの中身は見出しを置かない） */
+function SectionHead({ title, note }: { title: string; note?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 px-1">
-      <h2 className="type-section">
-        {title}
-        {count ? <span className="ml-2 hidden lg:inline">{count}</span> : null}
-      </h2>
+      <h2 className="type-section">{title}</h2>
       {note ? <p className="type-caption">{note}</p> : null}
     </div>
   )
@@ -259,7 +245,6 @@ export function HomeScreen({ view }: { view: HomeView }) {
             forceMount
             className={cn(PANEL, "lg:col-start-1 lg:row-span-2 lg:row-start-1")}
           >
-            <SectionHead title="少ない物" count={`${view.low.length}品`} />
             {view.low.length ? (
               <TileGrid items={view.low} />
             ) : (
@@ -275,10 +260,6 @@ export function HomeScreen({ view }: { view: HomeView }) {
             forceMount
             className={cn(PANEL, "lg:col-start-2 lg:row-start-1")}
           >
-            <SectionHead
-              title="発注済み（未納品）"
-              count={`${view.orderedCount}件`}
-            />
             {view.ordered.length ? (
               view.ordered.map((g) => (
                 <OrderedGroupCard key={g.wholesalerId} group={g} />
@@ -290,7 +271,6 @@ export function HomeScreen({ view }: { view: HomeView }) {
                 description="発注すると、届くまでここに出ます。"
               />
             )}
-            <SectionHead title={`納品済み（直近${view.recentDays}日）`} />
             {view.delivered.length ? (
               <DeliveredList rows={view.delivered} />
             ) : (
@@ -306,10 +286,6 @@ export function HomeScreen({ view }: { view: HomeView }) {
             forceMount
             className={cn(PANEL, "lg:col-start-2 lg:row-start-2")}
           >
-            <SectionHead
-              title={`使用期限が${view.expiryDays}日以内`}
-              count={`${view.expiring.length}件`}
-            />
             {view.expiring.length ? (
               <ExpiringList rows={view.expiring} />
             ) : (
