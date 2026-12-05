@@ -1,9 +1,9 @@
-"""serve.ps1 의 macOS/Linux 판 — 동작 동일.
+"""serve.ps1 の macOS／Linux 版 — 動きは同じ。
 
-zaiko.html 은 <html>/<head> 없는 조각 파일이므로, charset·viewport 메타가 든
-HTML 틀로 감싸서 내보낸다. img/<이름>.jpg 만 파일 그대로, 나머지 경로는 전부 앱 본문.
+zaiko.html は <html>／<head> のない断片のファイルなので、charset・viewport の meta を入れた
+HTML の枠で包んで返す。img/<名前>.jpg だけはファイルをそのまま返し、ほかの道はすべてアプリの本体を返す。
 
-사용: python3 .claude/serve.py --file zaiko.html [--port 8765]
+使い方：python3 .claude/serve.py --file zaiko.html [--port 8765]
 """
 import argparse
 import re
@@ -28,7 +28,7 @@ def make_handler(app_file: Path):
             if IMG_PATH.match(path) and img.is_file():
                 body, ctype = img.read_bytes(), "image/jpeg"
             else:
-                # 요청마다 다시 읽는다 — 파일을 고치면 새로고침만으로 반영
+                # 要求のたびに読み直す — ファイルを直したら、再読み込みだけで反映される
                 text = app_file.read_text(encoding="utf-8-sig")
                 body = (HEAD + text + "</body></html>").encode("utf-8")
                 ctype = "text/html; charset=utf-8"
