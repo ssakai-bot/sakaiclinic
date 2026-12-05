@@ -197,8 +197,14 @@ export function HistoryScreen({ now }: { now: string }) {
 function HistoryRow({ entry: e, onCancel }: { entry: HistoryEntry; onCancel: () => void }) {
   return (
     <Item size="sm" className={cn(e.cancelled && "opacity-60")}>
-      <ItemMedia>
+      {/* 写真の下に「取り消し」（写真と同じ幅）。文の側は行の右端まで使える */}
+      <ItemMedia className="flex-col">
         <ProductThumb product={e.product} variant="row" />
+        {e.cancelGroup ? (
+          <Button variant="destructive" size="sm" className="w-full px-1" onClick={onCancel}>
+            取り消し
+          </Button>
+        ) : null}
       </ItemMedia>
       <ItemContent className="min-w-0">
         {/* 1行目は行の右端まで使う：種類のバッジ → 品名（長くても省略しない・折り返す）→ 数と単位（途中で切らない）。
@@ -222,25 +228,18 @@ function HistoryRow({ entry: e, onCancel }: { entry: HistoryEntry; onCancel: () 
             {e.unit}
           </span>
         </ItemTitle>
-        {/* 2行目：日時・人・期限・メモ（省略しない）と、右に「取り消し」 */}
-        <div className="flex items-end gap-3">
-          <ItemDescription className="line-clamp-none min-w-0 flex-1">
-            <Meta icon={Calendar03Icon}>{e.at}</Meta>
-            {e.user ? (
-              <>
-                {" "}
-                ・ <Meta icon={UserIcon}>{e.user}</Meta>
-              </>
-            ) : null}
-            {e.detail ? ` ・ ${e.detail}` : null}
-            {e.cancelled ? " ・ 取り消し済み" : null}
-          </ItemDescription>
-          {e.cancelGroup ? (
-            <Button variant="destructive" size="sm" className="shrink-0" onClick={onCancel}>
-              取り消し
-            </Button>
+        {/* 2行目：日時・人・期限・メモ（省略しない） */}
+        <ItemDescription className="line-clamp-none">
+          <Meta icon={Calendar03Icon}>{e.at}</Meta>
+          {e.user ? (
+            <>
+              {" "}
+              ・ <Meta icon={UserIcon}>{e.user}</Meta>
+            </>
           ) : null}
-        </div>
+          {e.detail ? ` ・ ${e.detail}` : null}
+          {e.cancelled ? " ・ 取り消し済み" : null}
+        </ItemDescription>
       </ItemContent>
     </Item>
   )
