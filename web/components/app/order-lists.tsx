@@ -142,14 +142,17 @@ export function ExpiringList({ rows }: { rows: ExpiringRow[] }) {
                 <ProductThumb product={r.product} variant="row" />
               </ItemMedia>
               <ItemContent className="min-w-0">
-                <ItemTitle>{r.product.name}</ItemTitle>
+                {/* 残りの日数は品名のすぐ右に（納品済み・一部納品と同じ置き方） */}
+                <ItemTitle className="max-w-full">
+                  <span className="min-w-0 truncate">{r.product.name}</span>
+                  <Badge variant={r.daysLeft <= 7 ? "low" : "warn"} className="shrink-0">
+                    {expiryText(r.daysLeft)}
+                  </Badge>
+                </ItemTitle>
                 <ItemDescription>
                   期限 <span className="type-num">{r.expiry}</span> ・ 残り <span className="type-num">{r.remaining}</span>
                   {r.unit}
                 </ItemDescription>
-                <Badge variant={r.daysLeft <= 7 ? "low" : "warn"} className="w-fit">
-                  {expiryText(r.daysLeft)}
-                </Badge>
               </ItemContent>
               <ItemActions>
                 {r.ordering ? (
