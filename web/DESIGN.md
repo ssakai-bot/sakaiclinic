@@ -54,8 +54,8 @@
 | 토큰 | 뜻 | 문자/옅은 배경 대비 (라이트 · 다크) |
 |---|---|---|
 | `status-low` / `status-low-soft` | 少ない (정수 미만) | 5.00 · 6.17 |
-| `status-ok` / `status-ok-soft` | 足りている | 5.06 · 7.25 |
-| `status-req` / `status-req-soft` | 発注中, 入荷 | 5.31 · 6.59 |
+| `status-ok` / `status-ok-soft` | 足りている, 納品（`receive` 버튼） | 5.06 · 7.25 |
+| `status-req` / `status-req-soft` | 発注中 | 5.31 · 6.59 |
 | `status-warn` / `status-warn-soft` | 期限が近い, 使った | 5.04 · 7.51 |
 
 - 사용: `<Badge variant="low">少ない</Badge>` 처럼 **Badge 변형**으로. 직접 `text-status-low` 를 쓰는 것은 큰 숫자(재고 수량 강조) 정도로 한정.
