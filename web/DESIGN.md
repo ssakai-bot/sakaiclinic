@@ -55,7 +55,7 @@
 |---|---|---|
 | `status-low` / `status-low-soft` | 少ない (정수 미만) | 5.00 · 6.17 |
 | `status-ok` / `status-ok-soft` | 足りている, 納品（`receive` 버튼） | 5.06 · 7.25 |
-| `status-req` / `status-req-soft` | 発注中 | 5.31 · 6.59 |
+| `status-req` / `status-req-soft` | 発注中, 「発注」 버튼(`order`, 채움: 글자 = 페이지 배경색 6.05 · 9.46) | 5.31 · 6.59 |
 | `status-warn` / `status-warn-soft` | 期限が近い, 使った | 5.04 · 7.51 |
 
 - 사용: `<Badge variant="low">少ない</Badge>` 처럼 **Badge 변형**으로. 직접 `text-status-low` 를 쓰는 것은 큰 숫자(재고 수량 강조) 정도로 한정.
@@ -106,6 +106,7 @@ Mira 그대로 (`--radius` 0.625rem 기준 배수). 카드는 테두리선 위�
 | 확인 (발주 취소, 재고 조사 확정) | `AlertDialog` | |
 | 재고 상태 표시 | `Badge` `low` `ok` `req` `warn` | |
 | 「使った」「入荷」 버튼 | `Button variant="use"` / `variant="receive"` | 색 + 동사로 구분. 서로 같은 색 금지 |
+| 목록 행의 「発注」 버튼 | `Button variant="order" size="lg"` (파랑 채움, `ShoppingCart01Icon`) | 「納品登録」(초록 `default`)과 같은 자리·크기(행 왼쪽 열, 사진 아래, 열 폭). 이미 발주한 물건은 같은 자리에 `Badge req` 「発注中」(같은 폭·높이) |
 | 화면의 주 행동 (発注する, 確定する) | `Button` 기본(primary) | **한 묶음에 primary 1개** |
 | 2~5개 중 하나 고르기 (少ない/全部, 분류) | `ToggleGroup` | Button 을 반복하며 직접 active 상태 만들지 않기 |
 | 선택 목록 | `Select` | 네이티브 `<select>` 금지 (Tailwind v4 환경에서 열리지 않는 문제) |
@@ -141,7 +142,7 @@ shadcn 부품을 조합해 만든, 이 앱에만 있는 패턴. 화면은 데이
 | `ProductThumb` `row` | 목록 행의 왼쪽 | 64px, 외곽선·안쪽 여백 없이 사진의 긴 변이 꽉 차게. 사진이 없으면 분류 아이콘 |
 | 요약 탭 (홈) | 定数以下·発注済み·期限間近 | `Tabs` 로 만든다(누르면 아래 내용이 바뀌므로 탭). 숫자는 상태색을 쓰지 않는다. 고르지 않은 탭: 숫자 검정·이름 흐리게. **고른 탭: 숫자·이름 `primary`(초록) + 이름 굵게 + 흰 면에 옅은 그림자·초록 가는 테두리**. 트리거 높이를 `h-auto` 로 바꾸는 것은 **이 패턴에서만** 허용. 내용 3개는 `forceMount` 로 늘 그리고, 고르지 않은 것은 PC 외에서 숨김 → PC 는 탭을 숨기고 3개를 동시에 표시. 탭 안 내용에는 **구획 제목을 두지 않는다**(요약 탭 이름이 제목 역할) |
 | `OrderedGroupCard` | 발주済み(未納品) | 도매상별 카드. 카드 외곽선(2px)·이름에 구분색(§3.5). 행 왼쪽 열(96px)에 사진(정사각형, 열 폭) + 그 아래 「納品登録」 버튼(shadcn `Button` 기본 `default` 녹색 채움·`lg`, 아이콘, 열 폭) |
-| `DeliveredList` / `ExpiringList` | 納品済み / 使用期限 | 행 = `Item`. 기한 배지는 7일 이내·기한 지남 `low`, 그 밖 `warn`. 세 목록(발주 카드 포함) 모두 행 사이는 `ItemGroup` 간격 0 + 구분선 위아래 4px(`my-1`) — 기본값(행 사이 10px + 구분선 8px)은 너무 벌어짐 |
+| `DeliveredList` / `ExpiringList` | 納品済み / 使用期限 | 행 = `Item`. `ExpiringList` 행은 발주 카드와 같은 틀(왼쪽 96px 열 = 사진 + 「発注」 버튼, 글자는 사진 위 끝에서 10px 아래, 공용 `PhotoColumn`). 기한 배지는 7일 이내·기한 지남 `low`, 그 밖 `warn`. 세 목록(발주 카드 포함) 모두 행 사이는 `ItemGroup` 간격 0 + 구분선 위아래 4px(`my-1`) — 기본값(행 사이 10px + 구분선 8px)은 너무 벌어짐 |
 | 행 설명의 아이콘 (`Meta`) | 세 목록의 작은 글씨 줄 | 항목 종류를 아이콘으로: 날짜 `Calendar03Icon`, 도매상(회사) `Building03Icon`, 발주한 사람 `UserIcon`. 14px·글자색. 아이콘과 글자는 줄이 바뀌어도 떨어지지 않게 한 덩어리. 도매상 이름과 그 건물 아이콘은 구분색(§3.5), 날짜·사람은 글자색 |
 | `notYet()` | 아직 안 만든 화면으로 가는 버튼 | 「…は、これから作ります」 토스트. 화면을 만들면 호출을 지운다 (`grep notYet` 으로 남은 것 확인) |
 

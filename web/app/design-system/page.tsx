@@ -329,6 +329,18 @@ export default function DesignSystemPage() {
             )}
           />
         </Block>
+        <Block title="「発注」（追加した種類）" when="塗りの青。行の左の列で写真の下に置く（「納品登録」の緑と同じ位置・大きさ）。発注済みの物は同じ場所に「発注中」バッジ。">
+          <StateMatrix
+            rows={["order"] as const}
+            states={["default", "hover", "focus", "disabled"]}
+            render={(variant, state) => (
+              <Button variant={variant} size="lg" {...previewState(state)}>
+                <Icon icon={ShoppingCart01Icon} data-icon="inline-start" />
+                発注
+              </Button>
+            )}
+          />
+        </Block>
         <Block title="大きさ" when="PC での大きさ。スマホ・タブレットでは、どれも 44px 以上になる。">
           <div className="flex flex-wrap items-center gap-2">
             {(["xs", "sm", "default", "lg"] as const).map((size) => (

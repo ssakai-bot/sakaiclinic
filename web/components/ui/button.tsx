@@ -23,6 +23,9 @@ const buttonVariants = cva(
         use: "bg-status-warn-soft text-status-warn hover:bg-[color-mix(in_oklab,var(--status-warn-soft),var(--status-warn)_12%)]",
         receive:
           "bg-status-ok-soft text-status-ok hover:bg-[color-mix(in_oklab,var(--status-ok-soft),var(--status-ok)_12%)]",
+        // 「発注」（追加）。塗りの青＝発注中と同じ色の系統。主な操作（緑の default＝納品登録）と並んでも取り違えない
+        // 文字はページの背景色（ライト＝白 6.05:1、ダーク＝濃い色 9.46:1）
+        order: "bg-status-req text-background hover:bg-status-req/80",
       },
       size: {
         default:
