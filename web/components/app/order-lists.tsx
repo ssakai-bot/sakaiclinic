@@ -23,6 +23,18 @@ const TONE: Record<OrderedGroup["tone"], { ring: string; text: string }> = {
   4: { ring: "ring-tone-4", text: "text-tone-4" },
 }
 
+/** 日付の前に置く小さな暦のアイコン。行の中で「いつ」がすぐ目に入るように（発注・納品・期限の3つの一覧で共通） */
+function DateIcon() {
+  return (
+    <HugeiconsIcon
+      icon={Calendar03Icon}
+      strokeWidth={2}
+      aria-hidden="true"
+      className="mr-1 inline-block size-3.5 align-[-2px]"
+    />
+  )
+}
+
 /** 卸業者ごとの「発注済み（未納品）」。カードの外枠（2px）と名前の色で卸業者を見分ける */
 export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
   const tone = TONE[group.tone]
@@ -74,13 +86,7 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
                     ) : null}
                   </ItemTitle>
                   <ItemDescription>
-                    {/* 日付の前に小さな暦のアイコン。行の中で「いつ」がすぐ目に入るように */}
-                    <HugeiconsIcon
-                      icon={Calendar03Icon}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                      className="mr-1 inline-block size-3.5 align-[-2px]"
-                    />
+                    <DateIcon />
                     {r.orderedOn} 発注 ・ <span className="type-num">{r.qty}</span>
                     {r.unit}
                     {r.received > 0 ? (
@@ -122,6 +128,7 @@ export function DeliveredList({ rows }: { rows: DeliveredRow[] }) {
                     </Badge>
                   </ItemTitle>
                   <ItemDescription>
+                    <DateIcon />
                     {r.deliveredOn} 納品 ・ <span className="type-num">{r.qty}</span>
                     {r.unit} ・ {r.wholesaler} ・ 発注 {r.orderedBy}
                   </ItemDescription>
@@ -162,6 +169,7 @@ export function ExpiringList({ rows }: { rows: ExpiringRow[] }) {
                   </Badge>
                 </ItemTitle>
                 <ItemDescription>
+                  <DateIcon />
                   期限 <span className="type-num">{r.expiry}</span> ・ 残り <span className="type-num">{r.remaining}</span>
                   {r.unit}
                 </ItemDescription>
