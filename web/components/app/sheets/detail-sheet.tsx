@@ -49,7 +49,8 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
         <div className="w-28 shrink-0">
           <ProductThumb product={d.product} variant="tile" framed={false} />
         </div>
-        <div className="flex min-w-0 flex-col gap-1">
+        {/* 写真に外枠が無いので、数が写真にくっついて見えないよう左を少し多めに空ける（写真との間 32px） */}
+        <div className="flex min-w-0 flex-col gap-1 pl-4">
           <p className={STATE_TEXT[d.state]}>
             <span className="type-figure">{d.stock}</span>
             <span className="type-label">{d.unit}</span>
