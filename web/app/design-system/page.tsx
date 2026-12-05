@@ -329,7 +329,7 @@ export default function DesignSystemPage() {
             )}
           />
         </Block>
-        <Block title="「発注」（追加した種類）" when="塗りの青。行の左の列で写真の下に置く（「納品登録」の緑と同じ位置・大きさ）。発注済みの物は同じ場所に「発注中」バッジ。">
+        <Block title="「発注」（追加した種類）" when="塗りの青。行の日付の下に置く（「納品登録」の緑と同じ位置・大きさ）。発注済みの物は同じ場所に「発注中」バッジ。">
           <StateMatrix
             rows={["order"] as const}
             states={["default", "hover", "focus", "disabled"]}

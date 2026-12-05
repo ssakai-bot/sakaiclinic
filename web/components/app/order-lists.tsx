@@ -56,17 +56,36 @@ function Meta({
 }
 
 /**
- * 行の左の列（96px）：写真（列の幅の正方形）と、その下にその行の操作ボタン（列の幅いっぱい）。
- * 発注済みの「納品登録」と期限間近の「発注」で、位置と大きさをそろえる
+ * 操作ボタンのある行（発注済みの「納品登録」・期限間近の「発注」）の形。
+ * 左に写真（96px の正方形）、右に品名・説明、その下（日付の行の下）にボタン。
+ * ボタンの幅は 2つの一覧でそろえる（112px。「発注中」バッジも同じ幅・高さ）
  */
-function PhotoColumn({ product, children }: { product: ProductTile; children: React.ReactNode }) {
+const ACTION_WIDTH = "w-28"
+
+function ActionRow({
+  product,
+  title,
+  description,
+  action,
+}: {
+  product: ProductTile
+  title: React.ReactNode
+  description: React.ReactNode
+  action: React.ReactNode
+}) {
   return (
-    <ItemMedia>
-      <div className="flex w-24 flex-col gap-2">
-        <ProductThumb product={product} variant="row" className="aspect-square h-auto w-full" />
-        {children}
-      </div>
-    </ItemMedia>
+    // 写真と文字の間は 16px（既定の 10px だと詰まって見える）
+    <Item size="sm" className="gap-4">
+      <ItemMedia>
+        <ProductThumb product={product} variant="row" className="size-24" />
+      </ItemMedia>
+      {/* 文字は写真の上端にそろえ、そこから 10px 下げる（ぴったり上だと窮屈に見えるため） */}
+      <ItemContent className="min-w-0 self-start pt-2.5">
+        <ItemTitle className="max-w-full">{title}</ItemTitle>
+        <ItemDescription>{description}</ItemDescription>
+        <div className="pt-1.5">{action}</div>
+      </ItemContent>
+    </Item>
   )
 }
 
@@ -100,27 +119,21 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
           {group.rows.map((r, i) => (
             <Fragment key={r.orderId}>
               {i > 0 ? <ItemSeparator className="my-1" /> : null}
-              {/* 写真の列と文字の間は 16px（既定の 10px だと詰まって見える） */}
-              <Item size="sm" className="gap-4">
-                {/* 左の列：写真の下に「納品登録」（shadcn の Button そのまま、塗りの default＝緑） */}
-                <PhotoColumn product={r.product}>
-                  <Button size="lg" className="w-full" onClick={() => notYet("納品の登録")}>
-                    <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
-                    納品登録
-                  </Button>
-                </PhotoColumn>
-                {/* 文字は写真の上端にそろえ、そこから 10px 下げる（ぴったり上だと窮屈に見えるため） */}
-                <ItemContent className="min-w-0 self-start pt-2.5">
-                  {/* 「一部納品」は品名のすぐ右に（納品済みと同じ置き方） */}
-                  <ItemTitle className="max-w-full">
+              <ActionRow
+                product={r.product}
+                // 「一部納品」は品名のすぐ右に（納品済みと同じ置き方）
+                title={
+                  <>
                     <span className="min-w-0 truncate">{r.product.name}</span>
                     {r.received > 0 ? (
                       <Badge variant="warn" className="shrink-0">
                         一部納品
                       </Badge>
                     ) : null}
-                  </ItemTitle>
-                  <ItemDescription>
+                  </>
+                }
+                description={
+                  <>
                     <Meta icon={Calendar03Icon}>{r.orderedOn} 発注</Meta> ・ <span className="type-num">{r.qty}</span>
                     {r.unit}
                     {r.received > 0 ? (
@@ -129,9 +142,16 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
                         {r.unit} 届いた
                       </>
                     ) : null}
-                  </ItemDescription>
-                </ItemContent>
-              </Item>
+                  </>
+                }
+                // shadcn の Button そのまま（塗りの default＝緑）
+                action={
+                  <Button size="lg" className={ACTION_WIDTH} onClick={() => notYet("納品の登録")}>
+                    <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
+                    納品登録
+                  </Button>
+                }
+              />
             </Fragment>
           ))}
         </ItemGroup>
@@ -192,39 +212,42 @@ export function ExpiringList({ rows }: { rows: ExpiringRow[] }) {
         {rows.map((r, i) => (
           <Fragment key={r.lotId}>
             {i > 0 ? <ItemSeparator className="my-1" /> : null}
-            {/* 発注済みのカードと同じ形：左の列に写真＋ボタン、文字は写真の上端から 10px 下げる */}
-            <Item size="sm" className="gap-4">
-              <PhotoColumn product={r.product}>
-                {r.ordering ? (
-                  // もう発注している物はボタンの代わりに「発注中」（同じ位置・同じ幅）
-                  <Badge variant="req" className="h-8 w-full justify-center touch:h-11">
-                    発注中
-                  </Badge>
-                ) : (
-                  // 塗りの青（order）。緑の「納品登録」とは別の色で、発注中バッジと同じ系統
-                  <Button variant="order" size="lg" className="w-full" onClick={() => notYet("発注")}>
-                    <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} data-icon="inline-start" />
-                    発注
-                  </Button>
-                )}
-              </PhotoColumn>
-              <ItemContent className="min-w-0 self-start pt-2.5">
-                {/* 残りの日数は品名のすぐ右に（納品済み・一部納品と同じ置き方） */}
-                <ItemTitle className="max-w-full">
+            {/* 発注済みのカードと同じ形（写真・品名・日付の下にボタン） */}
+            <ActionRow
+              product={r.product}
+              // 残りの日数は品名のすぐ右に（納品済み・一部納品と同じ置き方）
+              title={
+                <>
                   <span className="min-w-0 truncate">{r.product.name}</span>
                   <Badge variant={r.daysLeft <= 7 ? "low" : "warn"} className="shrink-0">
                     {expiryText(r.daysLeft)}
                   </Badge>
-                </ItemTitle>
-                <ItemDescription>
+                </>
+              }
+              description={
+                <>
                   <Meta icon={Calendar03Icon}>
                     期限 <span className="type-num">{r.expiry}</span>
                   </Meta>{" "}
                   ・ 残り <span className="type-num">{r.remaining}</span>
                   {r.unit}
-                </ItemDescription>
-              </ItemContent>
-            </Item>
+                </>
+              }
+              action={
+                r.ordering ? (
+                  // もう発注している物はボタンの代わりに「発注中」（同じ位置・同じ幅・同じ高さ）
+                  <Badge variant="req" className={cn("h-8 justify-center touch:h-11", ACTION_WIDTH)}>
+                    発注中
+                  </Badge>
+                ) : (
+                  // 塗りの青（order）。緑の「納品登録」とは別の色で、発注中バッジと同じ系統
+                  <Button variant="order" size="lg" className={ACTION_WIDTH} onClick={() => notYet("発注")}>
+                    <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} data-icon="inline-start" />
+                    発注
+                  </Button>
+                )
+              }
+            />
           </Fragment>
         ))}
       </ItemGroup>
