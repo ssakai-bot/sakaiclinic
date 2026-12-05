@@ -92,7 +92,7 @@ export function ProductThumb({
         </div>
       )}
       {withBadge ? (
-        <Badge variant="low" className="absolute top-1 right-1">
+        <Badge variant="low" className="absolute right-1 bottom-1">
           少ない
         </Badge>
       ) : null}
