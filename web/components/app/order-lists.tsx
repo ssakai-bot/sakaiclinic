@@ -28,6 +28,9 @@ import { TONE } from "./wholesaler-tone"
 // （行そのものの上下 10px は残す）。発注・納品・期限の3つの一覧で同じ間隔
 export const ROWS_GAP = "gap-0 has-data-[size=sm]:gap-0"
 
+/** PC（wide）で行を横に並べる列：1024px〜 2列、1280px〜 3列 */
+const WIDE_COLUMNS = "lg:grid lg:grid-cols-2 xl:grid-cols-3"
+
 /**
  * 行の説明（小さな文字）の中で、項目の種類を示すアイコンと文字をひとまとまりにする。
  * 暦＝いつ、建物＝卸業者、人＝発注した人。改行してもアイコンと文字が離れないようにする（3つの一覧で共通）
@@ -67,15 +70,17 @@ function ActionRow({
   title,
   description,
   action,
+  className,
 }: {
   product: ProductTile
   title: React.ReactNode
   description: React.ReactNode
   action: React.ReactNode
+  className?: string
 }) {
   return (
     // 写真と文字の間は 16px（既定の 10px だと詰まって見える）
-    <Item size="sm" className="gap-4">
+    <Item size="sm" className={cn("gap-4", className)}>
       <ItemMedia>
         <ProductThumb product={product} variant="row" className="size-24" />
       </ItemMedia>
@@ -89,8 +94,12 @@ function ActionRow({
   )
 }
 
-/** 卸業者ごとの「発注済み（未納品）」。カードの外枠（2px）と名前の色で卸業者を見分ける */
-export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
+/**
+ * 卸業者ごとの「発注済み（未納品）」。カードの外枠（2px）と名前の色で卸業者を見分ける。
+ * wide＝PC で本文の幅いっぱいに出すとき。カードの中の行を横に並べる（2列、1280px〜 3列）。
+ * 横に並ぶと区切り線が列をまたいでずれるので、線は消して行の間を空ける
+ */
+export function OrderedGroupCard({ group, wide }: { group: OrderedGroup; wide?: boolean }) {
   const { openReceive, openOrderList } = useSheets()
   const tone = TONE[group.tone]
   return (
@@ -116,10 +125,10 @@ export function OrderedGroupCard({ group }: { group: OrderedGroup }) {
         </CardAction>
       </CardHeader>
       <CardContent className="px-0">
-        <ItemGroup className={ROWS_GAP}>
+        <ItemGroup className={cn(ROWS_GAP, wide && cn(WIDE_COLUMNS, "lg:gap-x-(--page-gap) lg:gap-y-2"))}>
           {group.rows.map((r, i) => (
             <Fragment key={r.orderId}>
-              {i > 0 ? <ItemSeparator className="my-1" /> : null}
+              {i > 0 ? <ItemSeparator className={cn("my-1", wide && "lg:hidden")} /> : null}
               <ActionRow
                 product={r.product}
                 // 「一部納品」は品名のすぐ右に（納品済みと同じ置き方）
@@ -213,20 +222,22 @@ function expiryText(daysLeft: number) {
 
 /**
  * 使用期限が近いロット。期限の近い順。7日以内（と期限切れ）は赤、それより先は琥珀。
- * wide＝PC で画面の幅いっぱいに出すとき。行を横に並べる（2列、1280px〜 3列）。
- * 横に並ぶと区切り線が列をまたいでずれるので、線は消して行の間を空ける
+ * wide＝PC で本文の幅いっぱいに出すとき。定数以下の写真と同じく1品ずつ別のカードにして、
+ * 横に並べる（2列、1280px〜 3列）。外のカードは PC では枠と面を消し、区切り線も出さない
  */
 export function ExpiringList({ rows, wide }: { rows: ExpiringRow[]; wide?: boolean }) {
   const { openOrder } = useSheets()
   return (
-    <Card size="sm" className="py-1">
-      <ItemGroup className={cn(ROWS_GAP, wide && "lg:grid lg:grid-cols-2 lg:gap-x-(--page-gap) lg:gap-y-2 xl:grid-cols-3")}>
+    <Card size="sm" className={cn("py-1", wide && "lg:overflow-visible lg:rounded-none lg:bg-transparent lg:py-0 lg:ring-0")}>
+      <ItemGroup className={cn(ROWS_GAP, wide && cn(WIDE_COLUMNS, "lg:gap-3"))}>
         {rows.map((r, i) => (
           <Fragment key={r.lotId}>
             {i > 0 ? <ItemSeparator className={cn("my-1", wide && "lg:hidden")} /> : null}
             {/* 発注済みのカードと同じ形（写真・品名・日付の下にボタン） */}
             <ActionRow
               product={r.product}
+              // PC では1品ずつのカード（外のカードと同じ白い面・細い枠・角丸）
+              className={cn(wide && "lg:rounded-lg lg:bg-card lg:ring-1 lg:ring-foreground/10")}
               // 残りの日数は品名のすぐ右に（納品済み・一部納品と同じ置き方）
               title={
                 <>

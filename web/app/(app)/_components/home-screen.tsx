@@ -133,7 +133,8 @@ function SummaryTrigger({
       // PC のサイドバーでは横長の1行（左に名前、右に数）。選んでいる行は分類の札と同じ primary の淡い面
       className="group/summary h-auto flex-col gap-0.5 py-2 data-active:shadow-sm data-active:ring-1 data-active:ring-primary/40 focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none lg:flex-row-reverse lg:items-baseline lg:justify-between lg:px-3 lg:hover:bg-muted lg:data-active:bg-primary/10 lg:data-active:shadow-none"
     >
-      <span className="type-figure text-foreground group-data-[state=active]/summary:text-primary lg:text-xl">
+      {/* PC のサイドバーでは数を小さく・細く（太い 28px のままだと一覧の中で目立ちすぎる） */}
+      <span className="type-figure text-foreground group-data-[state=active]/summary:text-primary lg:text-xl lg:font-semibold">
         {count}
         <span className="type-label">{unit}</span>
       </span>
@@ -181,9 +182,11 @@ function CategoryChips({
           aria-label={c.name}
           className={cn(
             "h-8 rounded-full bg-card px-3 text-sm data-[state=on]:border-primary/40 data-[state=on]:bg-primary/10 data-[state=on]:font-bold data-[state=on]:text-primary",
-            "lg:h-9 lg:w-full lg:justify-start lg:rounded-md lg:border-transparent lg:bg-transparent lg:px-3 lg:data-[state=on]:border-transparent lg:data-[state=on]:bg-primary/10",
+            "lg:h-9 lg:w-full lg:justify-start lg:rounded-md lg:border-transparent lg:bg-transparent lg:px-3 lg:font-normal lg:data-[state=on]:border-transparent lg:data-[state=on]:bg-primary/10 lg:data-[state=on]:font-semibold",
             // ★の札はスマホ・タブレットでは正円（外枠はほかの札と同じ）。タッチでは他の札と同じ 44px の円になる
-            c.iconOnly && "max-lg:size-8 max-lg:px-0"
+            c.iconOnly && "max-lg:size-8 max-lg:px-0",
+            // PC の縦の一覧では★もほかの札のアイコンと同じ左の位置に（ほかの札は data-icon で左の余白が 6px になっている）
+            c.iconOnly && "lg:pl-1.5"
           )}
         >
           <HugeiconsIcon
@@ -371,10 +374,10 @@ export function HomeScreen({ now }: { now: string }) {
             <TabsContent value="ord" forceMount className={PANEL}>
               <SectionHead title="発注済み" note={`${view.orderedCount}件`} className={PC_ONLY} />
               {view.ordered.length ? (
-                // 本文が広い PC（1280px〜）では卸業者のカードを2列に
-                <div className="grid gap-3 xl:grid-cols-2 xl:items-start">
+                // 卸業者のカードは縦に積む（PC ではカードの中の行を2〜3列に並べる）
+                <div className="flex flex-col gap-3">
                   {view.ordered.map((g) => (
-                    <OrderedGroupCard key={g.wholesalerId} group={g} />
+                    <OrderedGroupCard key={g.wholesalerId} group={g} wide />
                   ))}
                 </div>
               ) : (
