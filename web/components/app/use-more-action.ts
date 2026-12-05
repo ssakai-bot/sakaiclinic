@@ -2,6 +2,7 @@
 
 // 「その他」の項目を押したときの動き。その他の画面と、スマホの上の帯のメニュー（AppHeader）で同じ物を使う
 import * as React from "react"
+import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 
 import { useStore } from "@/lib/store/store"
@@ -12,11 +13,16 @@ import { useSheets } from "./sheets/sheets-context"
 export function useMoreAction() {
   const { openUsers, confirm, close } = useSheets()
   const { reset } = useStore()
+  const router = useRouter()
   return React.useCallback(
-    (m: { key: string; title: string }) => {
+    (m: { key: string; title: string; href?: string }) => {
       // ドロップダウンから押したときは、メニューが閉じ切ってから開く（閉じる途中で別の窓を開くと、
       // 閉じたあとも画面が押せないままになることがある）
       setTimeout(() => {
+        if (m.href) {
+          router.push(m.href)
+          return
+        }
         switch (m.key) {
           case "user":
             openUsers()
@@ -39,6 +45,6 @@ export function useMoreAction() {
         }
       }, 0)
     },
-    [openUsers, confirm, close, reset]
+    [openUsers, confirm, close, reset, router]
   )
 }

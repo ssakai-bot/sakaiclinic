@@ -51,8 +51,13 @@ function MenuButton({ role }: { role: Role }) {
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           {MORE_MENU.filter((m) => allowedFor(m.who, role)).map((m) => (
-            <DropdownMenuItem key={m.key} onSelect={() => run(m)}>
-              <HugeiconsIcon icon={m.icon} strokeWidth={1.8} />
+            <DropdownMenuItem
+              key={m.key}
+              onSelect={() => run(m)}
+              aria-current={m.href && pathname === m.href ? "page" : undefined}
+              className={cn(m.href && pathname === m.href && "font-bold text-primary")}
+            >
+              <HugeiconsIcon icon={m.icon} strokeWidth={m.href && pathname === m.href ? 2.2 : 1.8} />
               {m.title}
             </DropdownMenuItem>
           ))}

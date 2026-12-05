@@ -21,6 +21,8 @@ export const MORE_MENU: {
   description: string
   icon: typeof Clock01Icon
   who: Who
+  /** 画面がある項目はその道（押すとそこへ移る。メニューでは今の画面を太字にする） */
+  href?: string
 }[] = [
   {
     key: "stock",
@@ -35,6 +37,7 @@ export const MORE_MENU: {
     description: "いつ・誰が・何を・いくつ",
     icon: Clock01Icon,
     who: "all",
+    href: "/history",
   },
   {
     key: "qr",

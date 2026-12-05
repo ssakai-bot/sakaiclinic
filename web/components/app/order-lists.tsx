@@ -26,13 +26,13 @@ import { TONE } from "./wholesaler-tone"
 
 // 行と行の間。既定（行の間 10px＋区切り線の上下 8px）だと行が離れすぎるので、区切り線の上下 4px だけにする
 // （行そのものの上下 10px は残す）。発注・納品・期限の3つの一覧で同じ間隔
-const ROWS_GAP = "gap-0 has-data-[size=sm]:gap-0"
+export const ROWS_GAP = "gap-0 has-data-[size=sm]:gap-0"
 
 /**
  * 行の説明（小さな文字）の中で、項目の種類を示すアイコンと文字をひとまとまりにする。
  * 暦＝いつ、建物＝卸業者、人＝発注した人。改行してもアイコンと文字が離れないようにする（3つの一覧で共通）
  */
-function Meta({
+export function Meta({
   icon,
   className,
   children,
