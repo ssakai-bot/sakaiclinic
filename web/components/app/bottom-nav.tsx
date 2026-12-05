@@ -16,7 +16,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="画面の切り替え"
-      className="fixed inset-x-0 bottom-0 z-30 border-t md:hidden bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-backdrop-filter:bg-background/80"
+      className="fixed inset-x-0 bottom-0 z-30 md:hidden bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-backdrop-filter:bg-background/80"
     >
       <ul className="mx-auto grid h-14 w-full max-w-lg grid-cols-2">
         {ITEMS.map((item) => {
@@ -31,11 +31,7 @@ export function BottomNav() {
                   current ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {/* 選んでいるタブの上の線。色だけでなく線の有無でも分かるように */}
-                <span
-                  aria-hidden="true"
-                  className={cn("absolute inset-x-8 top-0 h-0.5 rounded-full bg-primary transition-opacity", current ? "opacity-100" : "opacity-0")}
-                />
+                {/* 選んでいるタブは色に加えてアイコンの線の太さでも分かるように（区切りの線は置かない） */}
                 <HugeiconsIcon icon={item.icon} strokeWidth={current ? 2.2 : 1.8} className="size-5" />
                 {item.label}
               </Link>

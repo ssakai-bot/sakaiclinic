@@ -190,6 +190,8 @@
     }
   html {
     @apply font-sans;
+    /* スクロールバーの溝（と溝の境目の線）を消して、つまみだけ薄く出す */
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent) transparent;
     }
 }
 
