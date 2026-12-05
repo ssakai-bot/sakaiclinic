@@ -213,7 +213,8 @@ function CategoryChips({
 
 /**
  * 検索の文字・分類の札で探した結果。少ない物を先に。
- * 文字を入れていないで札を2つ以上選んだときは、少ない物のまとまり（見出しなし。写真の「少ない」で分かる）のあとを分類ごとの見出しで分ける
+ * 文字を入れていないで札を2つ以上選んだときは、分類ごとの見出しで分け、それぞれの中で少ない物を先に。
+ * （少ない物を分類をまたいで一番上に集めると、すぐ下の分類の見出しの物に見えてしまうので、分類の中で並べる）
  */
 function FilteredResults({
   items,
@@ -239,10 +240,9 @@ function FilteredResults({
   const title = query ? "探した結果" : cats.length === 1 ? chipName(cats[0]) : "絞り込みの結果"
   const grouped = !query && cats.length > 1
   const groups = grouped
-    ? [
-        { key: "low", name: "少ない物", rows: results.filter((p) => p.low) },
-        ...categories.map((c) => ({ key: c.id, name: c.name, rows: results.filter((p) => !p.low && p.cat === c.id) })),
-      ].filter((g) => g.rows.length)
+    ? categories
+        .map((c) => ({ key: c.id, name: c.name, rows: results.filter((p) => p.cat === c.id) }))
+        .filter((g) => g.rows.length)
     : []
   const onlyFav = !query && cats.length === 1 && cats[0] === "fav"
 
@@ -260,8 +260,7 @@ function FilteredResults({
       ) : grouped ? (
         groups.map((g) => (
           <div key={g.key} className="flex flex-col gap-2">
-            {/* 少ない物は写真に「少ない」が付くので、見出しは出さない（重ねて書かない） */}
-            {g.key === "low" ? null : <h3 className="type-body px-1 text-muted-foreground">{g.name}</h3>}
+            <h3 className="type-body px-1 text-muted-foreground">{g.name}</h3>
             <TileGrid items={g.rows} showLow wide />
           </div>
         ))
