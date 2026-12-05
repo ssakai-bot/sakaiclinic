@@ -141,25 +141,25 @@ export function OrderSheet({ pid }: { pid: string }) {
         </Field>
       </FieldGroup>
 
-      <p className="type-caption">
-        卸業者への注文（電話・FAX・発注システム）をしたら記録してください。「発注リスト」から注文文をコピーすることもできます。
-      </p>
-
-      {form.pending.length ? (
-        <div className="grid grid-cols-2 gap-2">
-          <Button type="button" variant="outline" size="lg" className="h-12 touch:h-16" onClick={close}>
-            やめる
+      {/* 発注ボタンのすぐ下に、このボタンの意味（記録するだけで、卸業者には送らない）を短く添える */}
+      <div className="flex flex-col gap-2">
+        {form.pending.length ? (
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant="outline" size="lg" className="h-12 touch:h-16" onClick={close}>
+              やめる
+            </Button>
+            <Button type="submit" variant="order" size="lg" className="h-12 touch:h-16" disabled={n == null}>
+              それでも発注する
+            </Button>
+          </div>
+        ) : (
+          <Button type="submit" variant="order" size="lg" className="h-12 touch:h-16 w-full" disabled={n == null}>
+            <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} data-icon="inline-start" />
+            発注する
           </Button>
-          <Button type="submit" variant="order" size="lg" className="h-12 touch:h-16" disabled={n == null}>
-            それでも発注する
-          </Button>
-        </div>
-      ) : (
-        <Button type="submit" variant="order" size="lg" className="h-12 touch:h-16 w-full" disabled={n == null}>
-          <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} data-icon="inline-start" />
-          発注する
-        </Button>
-      )}
+        )}
+        <p className="type-caption">卸業者に注文してから記録します。注文文は「発注リスト」でコピーできます。</p>
+      </div>
     </form>
   )
 }
