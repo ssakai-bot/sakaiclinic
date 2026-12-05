@@ -1,5 +1,5 @@
 // 物品の詳細・使用の登録などのシートに渡す形（ホームと同じく、画面は AppState を直接読まない）
-import { byExpiry } from "@/lib/domain/actions"
+import { byExpiry, defaultOrderQty } from "@/lib/domain/actions"
 import { daysBetween, expiryLabel, monthDayJa, toYmd } from "@/lib/domain/dates"
 import { isOpen, stockState, STOCK_STATE_LABEL, totals, type StockStateKey } from "@/lib/domain/stock"
 import type { AppState, MoveType, Role } from "@/lib/domain/types"
@@ -157,5 +157,57 @@ export function buildProductDetail(s: AppState, pid: string, now: Date, role: Ro
     lots,
     openOrders,
     history,
+  }
+}
+
+/** 発注のシートで選ぶ卸業者 */
+export interface OrderWholesaler {
+  id: string
+  name: string
+  tone: Tone
+  /** この卸業者の見積単価（円）。未登録か、現場看護師には null */
+  price: number | null
+}
+
+export interface OrderForm {
+  product: ProductTile
+  unit: string
+  stock: number
+  /** 最初に入れておく数（定数まで足りない分） */
+  defaultQty: number
+  /** 最初に選んでおく卸業者（いつもの卸業者。使っていなければ先頭） */
+  defaultWid: string
+  wholesalers: OrderWholesaler[]
+  showPrice: boolean
+  /** まだ届いていない同じ物品の発注（二重発注の注意に使う） */
+  pending: { orderId: string; orderedOn: string; by: string; qty: number; received: number }[]
+}
+
+export function buildOrderForm(s: AppState, pid: string, role: Role): OrderForm | null {
+  const p = s.products.find((x) => x.id === pid)
+  if (!p) return null
+  const { byProduct } = totals(s.moves)
+  const stock = byProduct.get(pid) ?? 0
+  const pending = s.orders.filter((o) => o.pid === pid && isOpen(o))
+  const showPrice = role !== "staff"
+  const wholesalers = s.wholesalers
+    .filter((w) => w.active)
+    .map((w) => ({ id: w.id, name: w.name, tone: wholesalerTone(s, w.id), price: showPrice ? (p.quote[w.id] ?? null) : null }))
+  const userName = (id: string) => s.users.find((u) => u.id === id)?.name ?? "不明"
+  return {
+    product: { id: p.id, name: p.name, img: p.img ? `/${p.img}` : null, cat: p.cat, low: false },
+    unit: p.unit,
+    stock,
+    defaultQty: defaultOrderQty(p.par, p.oqd, stock),
+    defaultWid: wholesalers.some((w) => w.id === p.wh) ? p.wh : (wholesalers[0]?.id ?? p.wh),
+    wholesalers,
+    showPrice,
+    pending: pending.map((o) => ({
+      orderId: o.id,
+      orderedOn: monthDayJa(o.ordAt),
+      by: userName(o.ordBy || o.reqBy),
+      qty: o.qty,
+      received: o.rec,
+    })),
   }
 }

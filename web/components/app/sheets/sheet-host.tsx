@@ -12,16 +12,16 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { useIsMobile } from "@/hooks/use-mobile"
 
 import { DetailSheet } from "./detail-sheet"
+import { OrderSheet } from "./order-sheet"
 import { SheetsContext, type Sheets } from "./sheets-context"
 import { UseSheet } from "./use-sheet"
 
-type Entry =
-  | { kind: "detail"; pid: string; openedAt: number }
-  | { kind: "use"; pid: string; openedAt: number }
+type Entry = { kind: "detail" | "use" | "order"; pid: string; openedAt: number }
 
 const TITLE: Record<Entry["kind"], string> = {
   detail: "物品の詳細",
   use: "使用の登録",
+  order: "発注",
 }
 
 export function SheetsProvider({ children }: { children: React.ReactNode }) {
@@ -29,21 +29,22 @@ export function SheetsProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = React.useState(false)
   const [stack, setStack] = React.useState<Entry[]>([])
 
-  const sheets = React.useMemo<Sheets>(
-    () => ({
+  const sheets = React.useMemo<Sheets>(() => {
+    // 詳細から開いたときは重ねる（‹ で詳細に戻れる）。ほかの場所からなら、それだけを開く
+    const push = (entry: Entry, from?: "detail") => {
+      setStack((s) => (from === "detail" ? [...s, entry] : [entry]))
+      setOpen(true)
+    }
+    return {
       openDetail: (pid) => {
         setStack([{ kind: "detail", pid, openedAt: Date.now() }])
         setOpen(true)
       },
-      openUse: (pid, from) => {
-        const entry: Entry = { kind: "use", pid, openedAt: Date.now() }
-        setStack((s) => (from === "detail" ? [...s, entry] : [entry]))
-        setOpen(true)
-      },
+      openUse: (pid, from) => push({ kind: "use", pid, openedAt: Date.now() }, from),
+      openOrder: (pid, from) => push({ kind: "order", pid, openedAt: Date.now() }, from),
       close: () => setOpen(false),
-    }),
-    []
-  )
+    }
+  }, [])
 
   const back = React.useCallback(() => setStack((s) => s.slice(0, -1)), [])
   const top = stack.at(-1)
@@ -56,8 +57,10 @@ export function SheetsProvider({ children }: { children: React.ReactNode }) {
           <SheetFrame title={TITLE[top.kind]} onBack={stack.length > 1 ? back : undefined}>
             {top.kind === "detail" ? (
               <DetailSheet key={top.openedAt} pid={top.pid} openedAt={top.openedAt} />
-            ) : (
+            ) : top.kind === "use" ? (
               <UseSheet key={top.openedAt} pid={top.pid} />
+            ) : (
+              <OrderSheet key={top.openedAt} pid={top.pid} />
             )}
           </SheetFrame>
         ) : null}

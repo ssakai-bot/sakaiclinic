@@ -208,6 +208,7 @@ function expiryText(daysLeft: number) {
 
 /** 使用期限が近いロット。期限の近い順。7日以内（と期限切れ）は赤、それより先は琥珀 */
 export function ExpiringList({ rows }: { rows: ExpiringRow[] }) {
+  const { openOrder } = useSheets()
   return (
     <Card size="sm" className="py-1">
       <ItemGroup className={ROWS_GAP}>
@@ -243,7 +244,7 @@ export function ExpiringList({ rows }: { rows: ExpiringRow[] }) {
                   </Badge>
                 ) : (
                   // 塗りの青（order）。緑の「納品登録」とは別の色で、発注中バッジと同じ系統
-                  <Button variant="order" size="lg" className={ACTION_WIDTH} onClick={() => notYet("発注")}>
+                  <Button variant="order" size="lg" className={ACTION_WIDTH} onClick={() => openOrder(r.product.id)}>
                     <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} data-icon="inline-start" />
                     発注
                   </Button>

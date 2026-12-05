@@ -1,0 +1,158 @@
+"use client"
+
+// 発注（元のアプリの shReq と同じ流れ）。
+// 数（最初は定数まで足りない分）・卸業者・メモを決めて記録 → シートを閉じて「取り消す」付きのトースト（7秒）。
+// まだ届いていない同じ物の発注があれば、先に注意を出し、「やめる」「それでも発注する」の2つにする（二重発注を防ぐ）
+import * as React from "react"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { Alert02Icon, Building03Icon, ShoppingCart01Icon } from "@hugeicons/core-free-icons"
+import { cn } from "cn"
+import { toast } from "sonner"
+
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { useStore } from "@/lib/store/store"
+import { buildOrderForm } from "@/lib/view/product"
+
+import { TONE } from "../wholesaler-tone"
+import { parseQty, QtyStepper } from "./qty-stepper"
+import { SheetProduct } from "./sheet-product"
+import { useSheets } from "./sheets-context"
+
+const yen = new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" })
+
+export function OrderSheet({ pid }: { pid: string }) {
+  const { state, me, addOrder, cancelOrder } = useStore()
+  const { close } = useSheets()
+  // シートを開いた時点の中身で決める（開いている間に数が変わっても、入れた値は動かさない）
+  const [form] = React.useState(() => buildOrderForm(state, pid, me.role))
+  const [qty, setQty] = React.useState(() => String(form?.defaultQty ?? 1))
+  const [wid, setWid] = React.useState(() => form?.defaultWid ?? "")
+  const [note, setNote] = React.useState("")
+
+  if (!form) return <p className="type-body">この物品は見つかりませんでした。</p>
+
+  const n = parseQty(qty)
+  const chosen = form.wholesalers.find((w) => w.id === wid)
+  const name = form.product.name
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (n == null || !chosen) return
+    const orderId = addOrder({ pid, wid: chosen.id, qty: n, note: note.trim() })
+    close()
+    toast(`${name} ${n}${form.unit} を発注しました`, {
+      duration: 7000,
+      action: {
+        label: "取り消す",
+        onClick: () => {
+          cancelOrder(orderId)
+          toast("取り消しました")
+        },
+      },
+    })
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-5">
+      <SheetProduct product={form.product} stock={form.stock} unit={form.unit} />
+
+      {form.pending.length ? (
+        <Alert variant="warn">
+          <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} />
+          <AlertTitle>まだ届いていない発注があります</AlertTitle>
+          <AlertDescription>
+            {form.pending.map((o) => (
+              <p key={o.orderId}>
+                {o.orderedOn}に {o.by} さんが {o.qty}
+                {form.unit} 発注済みです（届いた {o.received}
+                {form.unit}）
+              </p>
+            ))}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="order-qty">発注する数（{form.unit}）</FieldLabel>
+          <QtyStepper id="order-qty" value={qty} onChange={setQty} />
+          {/* 単価が分かる人（在庫担当・管理者）には、選んだ卸業者での合計を見せる */}
+          {form.showPrice && chosen ? (
+            <FieldDescription>
+              {chosen.price == null ? (
+                `${chosen.name}の単価は未登録です`
+              ) : (
+                <>
+                  単価 {yen.format(chosen.price)} × {n ?? 0}
+                  {form.unit} ＝ <b className="type-num text-foreground">{yen.format(chosen.price * (n ?? 0))}</b>
+                </>
+              )}
+            </FieldDescription>
+          ) : null}
+        </Field>
+
+        {/* 卸業者は多くても4〜5社なので、全部並べて1つ選ぶ（ToggleGroup）。名前と建物のアイコンは卸業者の色 */}
+        <FieldSet>
+          <FieldLegend variant="label">卸業者</FieldLegend>
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            spacing={2}
+            value={wid}
+            // もう一度押しても選択を外さない（必ずどれか1つ）
+            onValueChange={(v) => v && setWid(v)}
+            className="grid w-full grid-cols-2 sm:grid-cols-3"
+          >
+            {form.wholesalers.map((w) => (
+              <ToggleGroupItem
+                key={w.id}
+                value={w.id}
+                className="h-auto min-h-11 flex-col gap-0.5 py-2 data-[state=on]:border-primary data-[state=on]:bg-primary/5"
+              >
+                <span className={cn("inline-flex items-center gap-1 font-bold", TONE[w.tone].text)}>
+                  <HugeiconsIcon icon={Building03Icon} strokeWidth={2} aria-hidden="true" className="size-4" />
+                  {w.name}
+                </span>
+                {form.showPrice ? (
+                  <span className="type-num font-normal text-muted-foreground">
+                    {w.price == null ? "単価なし" : yen.format(w.price)}
+                  </span>
+                ) : null}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </FieldSet>
+
+        <Field>
+          <FieldLabel htmlFor="order-note">メモ（任意）</FieldLabel>
+          <Input id="order-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="例：急ぎ" maxLength={60} />
+          <FieldDescription>患者さんの情報は書かないでください</FieldDescription>
+        </Field>
+      </FieldGroup>
+
+      <p className="type-caption">
+        卸業者への注文（電話・FAX・発注システム）をしたら記録してください。「発注リスト」から注文文をコピーすることもできます。
+      </p>
+
+      {form.pending.length ? (
+        <div className="grid grid-cols-2 gap-2">
+          <Button type="button" variant="outline" size="lg" onClick={close}>
+            やめる
+          </Button>
+          <Button type="submit" variant="order" size="lg" disabled={n == null}>
+            それでも発注する
+          </Button>
+        </div>
+      ) : (
+        <Button type="submit" variant="order" size="lg" className="w-full" disabled={n == null}>
+          <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} data-icon="inline-start" />
+          発注する
+        </Button>
+      )}
+    </form>
+  )
+}

@@ -8,6 +8,8 @@ export interface Sheets {
   openDetail: (pid: string) => void
   /** 使用の登録。from="detail" なら詳細に重ねて開く（‹ で詳細に戻れる） */
   openUse: (pid: string, from?: "detail") => void
+  /** 発注。from="detail" なら詳細に重ねて開く */
+  openOrder: (pid: string, from?: "detail") => void
   close: () => void
 }
 

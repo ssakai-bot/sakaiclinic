@@ -93,3 +93,40 @@ export function cancelGroup(s: AppState, group: string, ctx: ActionContext): App
   }
   return { ...s, moves: [...s.moves, ...added], orders }
 }
+
+/** 発注を記録する（元のアプリでは「依頼」と「発注」を分けず、記録した時点で発注済み）。id は呼ぶ側で決める */
+export function createOrder(
+  s: AppState,
+  o: { id: string; pid: string; wid: string; qty: number; note: string },
+  ctx: ActionContext
+): AppState {
+  const order: Order = {
+    id: o.id,
+    pid: o.pid,
+    wid: o.wid,
+    qty: o.qty,
+    status: "発注済み",
+    rec: 0,
+    reqBy: ctx.userId,
+    reqAt: ctx.now,
+    ordBy: ctx.userId,
+    ordAt: ctx.now,
+    note: o.note,
+  }
+  return { ...s, orders: [...s.orders, order] }
+}
+
+/** 発注を取り消す（記録は残し、状態を「取り消し」にする） */
+export function cancelOrder(s: AppState, orderId: string, ctx: ActionContext): AppState {
+  return {
+    ...s,
+    orders: s.orders.map((o) =>
+      o.id === orderId ? { ...o, status: "取り消し", canBy: ctx.userId, canAt: ctx.now } : o
+    ),
+  }
+}
+
+/** 発注する数の最初の値：定数まで足りない分（少なくとも1）。定数がなければ、いつもの発注数（なければ1） */
+export function defaultOrderQty(par: number | null, usualQty: number | null, stock: number): number {
+  return par != null ? Math.max(1, Math.ceil(par - stock)) : (usualQty ?? 1)
+}
