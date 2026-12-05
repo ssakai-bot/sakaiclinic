@@ -23,7 +23,6 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemSeparat
 import { useStore } from "@/lib/store/store"
 import { buildProductDetail, type ProductDetail } from "@/lib/view/product"
 
-import { notYet } from "../not-yet"
 import { ProductThumb } from "../product-thumb"
 import { TONE } from "../wholesaler-tone"
 import { useSheets } from "./sheets-context"
@@ -35,7 +34,7 @@ const STATE_TEXT = { low: "text-status-low", ok: "text-status-ok", req: "text-st
 
 export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }) {
   const { state, me, toggleFav } = useStore()
-  const { openUse, openOrder, openReceive, openExpiry } = useSheets()
+  const { openUse, openOrder, openReceive, openExpiry, openEditProduct } = useSheets()
   // 「あと○日」は開いた時点の日付で数える
   const d = React.useMemo(() => buildProductDetail(state, pid, new Date(openedAt), me.role), [state, pid, openedAt, me.role])
 
@@ -236,7 +235,7 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
       {isNurse ? null : <HistorySection d={d} />}
 
       {me.role === "admin" ? (
-        <Button variant="outline" onClick={() => notYet("物品の編集")}>
+        <Button variant="outline" onClick={() => openEditProduct(pid, "detail")}>
           この物品を編集する
         </Button>
       ) : null}

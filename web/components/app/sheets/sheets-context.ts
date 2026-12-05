@@ -29,6 +29,8 @@ export interface Sheets {
   openExpiry: (pid: string, from?: OpenedFrom) => void
   /** 使う人の切り替え（試作用） */
   openUsers: () => void
+  /** 物品の編集（pid）・追加（null）。管理者だけ */
+  openEditProduct: (pid: string | null, from?: OpenedFrom) => void
   /** 取り返しのつかない操作の前の確認（AlertDialog）。シートの上にも出せる */
   confirm: (c: ConfirmOptions) => void
   close: () => void

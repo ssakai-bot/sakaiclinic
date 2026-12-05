@@ -27,6 +27,7 @@ import { ExpirySheet } from "./expiry-sheet"
 import { OrderListSheet } from "./order-list-sheet"
 import { OrderSheet } from "./order-sheet"
 import { PickProductSheet } from "./pick-product-sheet"
+import { ProductEditSheet } from "./product-edit-sheet"
 import { ReceiveSheet } from "./receive-sheet"
 import { SheetsContext, type ConfirmOptions, type OpenedFrom, type ReceiveTarget, type Sheets } from "./sheets-context"
 import { UseSheet } from "./use-sheet"
@@ -36,6 +37,7 @@ import { UsersSheet } from "./users-sheet"
 type Entry = { openedAt: number } & (
   | { kind: "detail" | "use" | "order" | "expiry"; pid: string }
   | { kind: "users" }
+  | { kind: "editProduct"; pid: string | null }
   | { kind: "receive"; target: ReceiveTarget }
   | { kind: "pick" }
   | { kind: "orderList"; wid: string }
@@ -67,6 +69,8 @@ function titleOf(e: Entry, productName: (pid: string) => string | undefined, ord
       return productName(e.pid) ?? "使用期限の登録"
     case "users":
       return "使う人の切り替え"
+    case "editProduct":
+      return (e.pid && productName(e.pid)) || "物品の追加"
   }
 }
 
@@ -93,6 +97,7 @@ export function SheetsProvider({ children }: { children: React.ReactNode }) {
       openOrderList: (wid) => push({ kind: "orderList", wid, openedAt: Date.now() }),
       openExpiry: (pid, from) => push({ kind: "expiry", pid, openedAt: Date.now() }, from),
       openUsers: () => push({ kind: "users", openedAt: Date.now() }),
+      openEditProduct: (pid, from) => push({ kind: "editProduct", pid, openedAt: Date.now() }, from),
       confirm: (c) => {
         setConfirmOptions(c)
         setConfirmOpen(true)
@@ -156,6 +161,8 @@ function SheetBody({ entry }: { entry: Entry }) {
       return <ExpirySheet pid={entry.pid} openedAt={entry.openedAt} />
     case "users":
       return <UsersSheet />
+    case "editProduct":
+      return <ProductEditSheet pid={entry.pid} />
   }
 }
 
