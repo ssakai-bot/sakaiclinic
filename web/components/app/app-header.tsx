@@ -52,7 +52,6 @@ export function AppHeader({
         >
           <HugeiconsIcon icon={UserIcon} strokeWidth={2} data-icon="inline-start" />
           {userName}
-          <span className="text-muted-foreground">{ROLE_LABEL[role]}</span>
         </Button>
       </div>
     </header>

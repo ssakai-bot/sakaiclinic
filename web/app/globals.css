@@ -322,6 +322,10 @@ input[type="search"]::-webkit-search-decoration {
     align-self: stretch;
     height: auto;
   }
+  /* 大きい検索欄（InputGroup size="lg"）は 44px の約3割増しの 56px。中の小さいボタン（QR など）は 44px のまま */
+  [data-slot="input-group"][data-size="lg"] {
+    min-height: 56px;
+  }
   [data-slot="badge"] {
     height: auto;
     min-height: 22px;

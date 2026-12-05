@@ -100,7 +100,7 @@ export function HomeScreen({ view }: { view: HomeView }) {
     <>
       {/* 広い画面で検索欄が横に伸びすぎないよう、タブレット・PC は 576px まで */}
       <form role="search" onSubmit={(e) => e.preventDefault()} className="md:max-w-xl">
-        <InputGroup>
+        <InputGroup size="lg">
           <InputGroupAddon>
             <HugeiconsIcon icon={Search01Icon} strokeWidth={2} />
           </InputGroupAddon>
@@ -158,7 +158,6 @@ export function HomeScreen({ view }: { view: HomeView }) {
           >
             <SectionHead
               title="少ない物"
-              note="まだ発注していない物です"
               count={{ value: `${view.low.length}品`, tone: "text-status-low" }}
             />
             {view.low.length ? (
@@ -189,7 +188,6 @@ export function HomeScreen({ view }: { view: HomeView }) {
           <TabsContent value="exp" forceMount className={cn(PANEL, "lg:col-start-2 lg:row-start-2")}>
             <SectionHead
               title={`使用期限が${view.expiryDays}日以内`}
-              note="先に使う物です"
               count={{ value: `${view.expiring.length}件`, tone: "text-status-warn" }}
             />
             {view.expiring.length ? (
