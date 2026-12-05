@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input"
 import { useStore } from "@/lib/store/store"
 import { buildReceiveForm } from "@/lib/view/product"
 
+import { CautionIcon } from "../caution-icon"
 import { TONE } from "../wholesaler-tone"
 import { parseQty, QtyStepper } from "./qty-stepper"
 import { SheetProduct } from "./sheet-product"
@@ -112,7 +113,10 @@ export function ReceiveSheet({ target }: { target: ReceiveTarget }) {
         <Field data-invalid={qtyError || undefined}>
           <FieldLabel htmlFor="receive-qty">届いた数（{form.unit}）</FieldLabel>
           <QtyStepper id="receive-qty" value={qty} onChange={setQty} />
-          {qtyError ? <FieldError>届いた数を1以上で入れてください</FieldError> : null}
+          {qtyError ? <FieldError>
+              <CautionIcon />
+              届いた数を1以上で入れてください
+            </FieldError> : null}
         </Field>
 
         {form.track ? (
@@ -127,7 +131,10 @@ export function ReceiveSheet({ target }: { target: ReceiveTarget }) {
               className="type-num h-8"
             />
             {expError ? (
-              <FieldError>使用期限を入れてください（箱に書いてある日付）</FieldError>
+              <FieldError>
+                <CautionIcon />
+                使用期限を入れてください（箱に書いてある日付）
+              </FieldError>
             ) : (
               <FieldDescription>箱に書いてある日付を入れてください</FieldDescription>
             )}

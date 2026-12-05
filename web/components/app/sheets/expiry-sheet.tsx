@@ -4,6 +4,8 @@
 // 保存すると、変えた分だけ「棚卸し調整」（メモ：期限の登録）として記録する → 7秒「取り消す」付きのトースト。
 // 期限の登録は在庫担当・管理者だけ（現場看護師には入力欄を出さない）
 import * as React from "react"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { InformationCircleIcon } from "@hugeicons/core-free-icons"
 import { toast } from "sonner"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -14,6 +16,7 @@ import { expiryOps } from "@/lib/domain/actions"
 import { useStore } from "@/lib/store/store"
 import { buildExpiryForm } from "@/lib/view/product"
 
+import { CautionIcon } from "../caution-icon"
 import { SheetProduct } from "./sheet-product"
 import { useSheets } from "./sheets-context"
 
@@ -155,7 +158,12 @@ export function ExpirySheet({ pid, openedAt }: { pid: string; openedAt: number }
                   className="type-num h-8 text-right"
                 />
               </div>
-              {addError ? <FieldError>追加する分は、期限の日付を入れてください</FieldError> : null}
+              {addError ? (
+                <FieldError>
+                  <CautionIcon />
+                  追加する分は、期限の日付を入れてください
+                </FieldError>
+              ) : null}
             </Field>
           </FieldSet>
           <Button type="submit" size="lg" className="h-12 touch:h-16 w-full">
@@ -164,6 +172,8 @@ export function ExpirySheet({ pid, openedAt }: { pid: string; openedAt: number }
         </>
       ) : (
         <Alert>
+          {/* 注意ではなくお知らせなので「i」の印 */}
+          <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />
           <AlertDescription>期限の登録は在庫担当・管理者ができます。</AlertDescription>
         </Alert>
       )}

@@ -1,7 +1,7 @@
 "use client"
 
 import { HugeiconsIcon } from "@hugeicons/react"
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
+import { Alert02Icon, ArrowRight01Icon, InformationCircleIcon } from "@hugeicons/core-free-icons"
 
 import { allowedFor, MORE_MENU } from "@/components/app/more-menu"
 import { useMoreAction } from "@/components/app/use-more-action"
@@ -69,13 +69,16 @@ export function MoreScreen() {
         </ItemGroup>
       </Card>
       <div className="flex flex-col gap-4">
+        {/* お知らせは「i」、守ってほしい注意は「!」と琥珀色（シートの注意と同じ warn） */}
         <Alert>
+          <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />
           <AlertTitle>試作版です</AlertTitle>
           <AlertDescription>
             物品・分類・卸業者・写真は、今の発注管理データベースから取り込みました。在庫数・使用期限は例の値です。
           </AlertDescription>
         </Alert>
-        <Alert>
+        <Alert variant="warn">
+          <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} />
           <AlertTitle>患者さんの情報は入れないでください</AlertTitle>
           <AlertDescription>
             患者さんの名前・カルテ番号などは、メモ欄も含めてどこにも入力しないでください。

@@ -115,6 +115,7 @@ Mira 그대로 (`--radius` 0.625rem 기준 배수). 카드는 테두리선 위�
 | 품목 한 줄 | `Item` (+ `ItemMedia` 사진) | |
 | 빈 목록 | `Empty` | |
 | 안내·경고 상자 | `Alert` | 막지는 않지만 확인할 일(재고보다 많이 사용 등)은 `variant="warn"`(추가, 호박색) |
+| 아이콘 (주의·안내) | `Alert` 안: 주의는 `Alert02Icon`(「!」) + `warn`, 알림은 `InformationCircleIcon`(「i」) + 기본. 한 줄 주의문·입력 오류(`FieldError`)는 앞에 `CautionIcon`(`components/app/caution-icon.tsx`, 14px, 글자색 따라감). 환자 정보 금지 안내는 호박색 `text-status-warn` | **모든 페이지에서 주의문에는 「!」** — 아이콘 없이 회색 글만 있으면 일반 설명과 구별이 안 됨 |
 | 조작 결과 알림 | `toast()` (`sonner`) | §4.1 참고. `<Toaster>` 는 `app/layout.tsx` 에 하나만 |
 | 아이콘 | Hugeicons 를 `HugeiconsIcon icon={…}` 로. 버튼 안에서는 `data-icon="inline-start"`, 크기 클래스 붙이지 않기 | |
 

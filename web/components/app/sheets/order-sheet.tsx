@@ -17,6 +17,7 @@ import { useStore } from "@/lib/store/store"
 import { buildOrderForm } from "@/lib/view/product"
 
 import { AutoGrowTextarea } from "../auto-grow-textarea"
+import { CautionIcon } from "../caution-icon"
 import { TONE } from "../wholesaler-tone"
 import { parseQty, QtyStepper } from "./qty-stepper"
 import { SheetProduct } from "./sheet-product"
@@ -140,7 +141,10 @@ export function OrderSheet({ pid }: { pid: string }) {
           {/* 見出しの行の右に、書いてはいけない物の注意（入力欄の下より先に目に入る） */}
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <FieldLabel htmlFor="order-note">メモ（任意）</FieldLabel>
-            <FieldDescription>患者さんの情報は書かないでください</FieldDescription>
+            <FieldDescription className="text-status-warn">
+              <CautionIcon />
+              患者さんの情報は書かないでください
+            </FieldDescription>
           </div>
           {/* Enter は改行（押しても発注しない）。3行までは伸び、それより長いと中でスクロール */}
           <AutoGrowTextarea
