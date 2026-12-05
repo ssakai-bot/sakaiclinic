@@ -22,9 +22,9 @@ export function SheetProduct({
   /** after の前に「いま」と同じ形で出す言葉（納品後・入荷後・使用後） */
   afterLabel?: string
 }) {
-  // 写真は 80px（行の既定 64px では箱の文字が読めない）。写真の白い余白があるので、文字との間は 8px に詰める
+  // 写真は 80px（行の既定 64px では箱の文字が読めない）。写真の白い余白があるので、文字との間は 16px
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-4">
       <ProductThumb product={product} variant="row" className="size-20" />
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="type-body flex items-baseline gap-1.5 text-muted-foreground">
