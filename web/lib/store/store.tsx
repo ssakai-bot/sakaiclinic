@@ -65,9 +65,12 @@ interface Store {
 /** 保存する場所の名前。形を変えたら番号を上げる（古い保存は読まずに例のデータから始める） */
 const STORAGE_KEY = "saito-zaiko-web"
 const STORAGE_VERSION = 1
+/** 例のデータの「使う・使わない」の版。直したら上げる */
+const DEMO_REV = 2
 
 interface Saved {
   v: number
+  rev?: number
   state: AppState
   userId: string
 }
@@ -103,9 +106,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (saved) {
       /* eslint-disable react-hooks/set-state-in-effect -- 外の保存場所（localStorage）から一度だけ読み込む */
       // あとから足した写真（public/img）を、保存済みの物品にも出す。物品の写真が空のときだけ入れる（自分で撮った写真は上書きしない）
+      // 例のデータの「使う・使わない」を直したときは DEMO_REV を上げる。その1回だけ、保存済みの端末にも反映する
+      const applyActive = saved.rev !== DEMO_REV
+      const demoActive = new Map(demoState.products.map((p) => [p.id, p.active]))
       setState({
         ...saved.state,
-        products: saved.state.products.map((p) => (!p.img && PHOTO_IDS.has(p.id) ? { ...p, img: `img/${p.id}.jpg` } : p)),
+        products: saved.state.products.map((p) => {
+          let q = !p.img && PHOTO_IDS.has(p.id) ? { ...p, img: `img/${p.id}.jpg` } : p
+          if (applyActive && demoActive.has(q.id)) q = { ...q, active: demoActive.get(q.id) as boolean }
+          return q
+        }),
       })
       if (saved.state.users.some((u) => u.id === saved.userId)) {
         userRef.current = saved.userId
@@ -120,7 +130,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     if (!loaded) return
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: STORAGE_VERSION, state, userId } satisfies Saved))
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: STORAGE_VERSION, rev: DEMO_REV, state, userId } satisfies Saved))
     } catch {
       // 容量いっぱいなど。保存できなくても操作は続けられる
     }
