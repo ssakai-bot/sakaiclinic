@@ -22,6 +22,7 @@ import {
 import { saveProduct as saveProductTo, type ProductFields } from "@/lib/domain/master"
 import { isSimple } from "@/lib/domain/simple"
 import type { AppState, User } from "@/lib/domain/types"
+import { PHOTO_IDS } from "@/lib/demo/photo-ids"
 import { demoCurrentUserId, demoState } from "@/lib/demo/state"
 
 interface Store {
@@ -101,7 +102,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const saved = loadSaved()
     if (saved) {
       /* eslint-disable react-hooks/set-state-in-effect -- 外の保存場所（localStorage）から一度だけ読み込む */
-      setState(saved.state)
+      // あとから足した写真（public/img）を、保存済みの物品にも出す。物品の写真が空のときだけ入れる（自分で撮った写真は上書きしない）
+      setState({
+        ...saved.state,
+        products: saved.state.products.map((p) => (!p.img && PHOTO_IDS.has(p.id) ? { ...p, img: `img/${p.id}.jpg` } : p)),
+      })
       if (saved.state.users.some((u) => u.id === saved.userId)) {
         userRef.current = saved.userId
         setUserId(saved.userId)
