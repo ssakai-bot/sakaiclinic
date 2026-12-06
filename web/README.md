@@ -44,8 +44,7 @@ npm run dev        # 開発用のサーバーを起動する
 | 命令 | すること |
 |---|---|
 | `npm run dev` | 開発用のサーバーを起動（保存すると画面が自動で変わる） |
-| `npm run build` | 本番用に組み立てる |
-| `npm run start` | 組み立てた物を動かす |
+| `npm run build` | 本番用に組み立てる（静的なファイルを `out/` に書き出し、元のアプリを `out/legacy/` に写す） |
 | `npm run typecheck` | データの形の誤りがないか確かめる（TypeScript） |
 | `npm run lint` | 書き方の誤りがないか確かめる（ESLint） |
 | `npm run format` | コードの書き方（空白・改行）をそろえる（Prettier） |

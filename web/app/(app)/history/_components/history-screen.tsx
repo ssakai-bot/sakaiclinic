@@ -22,6 +22,7 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empt
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from "@/components/ui/item"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { useNow } from "@/hooks/use-now"
 import { useStore } from "@/lib/store/store"
 import {
   buildHistory,
@@ -60,7 +61,9 @@ const KIND_BADGE: Record<HistoryKind, "warn" | "ok" | "req" | "secondary" | "out
   発注取り消し: "outline",
 }
 
-export function HistoryScreen({ now }: { now: string }) {
+export function HistoryScreen() {
+  // ページを開いた時刻（ISO）。期間の「今日」の基準
+  const now = useNow()
   const { state, me, cancel } = useStore()
   const { confirm, close } = useSheets()
   const [query, setQuery] = React.useState("")

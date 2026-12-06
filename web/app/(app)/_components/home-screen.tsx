@@ -39,6 +39,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useSheets } from "@/components/app/sheets/sheets-context"
+import { useNow } from "@/hooks/use-now"
 import { useStore } from "@/lib/store/store"
 import { buildHomeView, type CategoryChip, type ProductTile, type SearchItem } from "@/lib/view/home"
 
@@ -283,9 +284,10 @@ function AllByCategory({ items, categories }: { items: SearchItem[]; categories:
   )
 }
 
-/** now：ページを開いた時刻（ISO）。「今日」「あと○日」の基準 */
-export function HomeScreen({ now }: { now: string }) {
+export function HomeScreen() {
   const { state, me } = useStore()
+  // ページを開いた時刻（ISO）。「今日」「あと○日」の基準
+  const now = useNow()
   const { openPickForReceive } = useSheets()
   // 使った・発注などでデータが変わるたびに作り直す
   const view = React.useMemo(() => buildHomeView(state, new Date(now)), [state, now])

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm --prefix web ci",
+  "buildCommand": "npm --prefix web run build",
+  "outputDirectory": "web/out",
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/zaiko.html", "destination": "/", "permanent": false },
+    { "source": "/index.html", "destination": "/", "permanent": false }
+  ]
+}

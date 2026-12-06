@@ -1,20 +1,14 @@
-import { connection } from "next/server"
-
 import { HomeAppPage } from "./_components/home-page"
 import { HomeScreen } from "./_components/home-screen"
 import { HomeSearchProvider } from "./_components/home-search"
 
-export default async function HomePage() {
-  // 「今日」「あと○日」はアクセスした時点で計算する（ビルドした日で止まらないように）。
-  // 中身は画面のメモリのデータから作るので（使った分などがすぐ反映される）、ここでは「いま」だけ決めて渡す。
-  // サーバーとブラウザで同じ時刻を使うので、最初の表示がずれない
-  await connection()
-  const now = new Date().toISOString()
+export default function HomePage() {
+  // 「今日」「あと○日」の基準の時刻は、ブラウザで開いた時点で決める（HomeScreen の useNow）
   return (
     // 帯の虫眼鏡ボタンと中身の検索欄で、出す・隠すと検索の文字を分け合う
     <HomeSearchProvider>
       <HomeAppPage>
-        <HomeScreen now={now} />
+        <HomeScreen />
       </HomeAppPage>
     </HomeSearchProvider>
   )
