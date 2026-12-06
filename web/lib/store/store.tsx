@@ -1,0 +1,301 @@
+"use client"
+
+// 在庫のデータの置き場所。例のデータ（demoState）から始まり、「使った」などの操作で中身が変わる。
+// 中身はこの端末のブラウザ（localStorage）に保存し、読み込み直しても残る（元のアプリと同じ。ほかの人とは共有しない）。
+// 「例のデータに戻す」で最初の状態に戻る。のちに Supabase に置き換えるときは、このファイルの中だけを変える（画面は useStore を使うだけ）
+import * as React from "react"
+
+import {
+  cancelGroup,
+  cancelOrder,
+  createOrder,
+  recordExpiryOps,
+  recordReceive,
+  recordUse,
+  recordUsedUp,
+  toggleFavorite,
+  recordStocktake,
+  type ActionContext,
+  type ExpiryOp,
+  type StocktakeChange,
+} from "@/lib/domain/actions"
+import { saveProduct as saveProductTo, type ProductFields } from "@/lib/domain/master"
+import { isSimple } from "@/lib/domain/simple"
+import type { AppState, User } from "@/lib/domain/types"
+import { demoCurrentUserId, demoState } from "@/lib/demo/state"
+
+interface Store {
+  state: AppState
+  /** いま使っている人 */
+  me: User
+  /** 使った分を記録する。戻り値は取り消しに使う操作の番号（名前を use にしないのは、React の use フックと見分けるため） */
+  addUse: (pid: string, n: number) => string
+  /** 一度の操作を取り消す */
+  cancel: (group: string) => void
+  /** 発注を記録する。戻り値は発注の ID（取り消しに使う） */
+  addOrder: (o: { pid: string; wid: string; qty: number; note: string }) => string
+  /** 発注を取り消す */
+  cancelOrder: (orderId: string) => void
+  /** 届いた分を記録する（発注から届いたときは orderId）。戻り値は取り消しに使う操作の番号 */
+  addReceive: (r: { pid: string; n: number; exp: string | null; orderId: string | null }) => string
+  /** 使用期限の登録（棚卸し調整として記録）。戻り値は取り消しに使う操作の番号 */
+  addExpiryEdit: (pid: string, ops: ExpiryOp[]) => string
+  /** 期限間近の物を使い切った（その期限の残りを0にする）。戻り値は取り消しに使う操作の番号 */
+  addUsedUp: (lotId: string) => string
+  /** お気に入りに入れる・外す */
+  toggleFav: (pid: string) => void
+  /** 使う人を切り替える（試作用。本番ではログインした人） */
+  setUser: (userId: string) => void
+  /** 例のデータに戻す（この画面で登録した内容を消す。使っている人はそのまま） */
+  reset: () => void
+  /** 棚卸しを確定する（ずれを「棚卸し調整」として物品ごとに記録）。戻り値は記録した物品の数 */
+  addStocktake: (changes: StocktakeChange[]) => number
+  /** 物品を保存する（id が null なら追加）。戻り値は物品の ID */
+  saveProduct: (r: { id: string | null; newId: string; fields: ProductFields; photo: string | null }) => string
+  /**
+   * マスタ（物品の使う・使わない、分類・卸業者・使う人・設定、見積）を直す。
+   * 中身の計算は lib/domain/master.ts の関数を渡す。newId は分類・使う人を足すときの ID
+   */
+  edit: (recipe: (s: AppState, newId: (prefix: string) => string) => AppState) => void
+  /** この端末に保存した中身を読み終えたか（読む前に記録すると、読んだ中身で消えてしまう） */
+  loaded: boolean
+}
+
+/** 保存する場所の名前。形を変えたら番号を上げる（古い保存は読まずに例のデータから始める） */
+const STORAGE_KEY = "saito-zaiko-web"
+const STORAGE_VERSION = 1
+
+interface Saved {
+  v: number
+  state: AppState
+  userId: string
+}
+
+function loadSaved(): Saved | null {
+  try {
+    const text = window.localStorage.getItem(STORAGE_KEY)
+    if (!text) return null
+    const saved = JSON.parse(text) as Saved
+    return saved?.v === STORAGE_VERSION && saved.state ? saved : null
+  } catch {
+    return null
+  }
+}
+
+const StoreContext = React.createContext<Store | null>(null)
+
+export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = React.useState<AppState>(demoState)
+  // いま使っている人。サーバーで描くときも最初は同じ人（demoCurrentUserId）なので、描いた中身がずれない
+  const [userId, setUserId] = React.useState(demoCurrentUserId)
+  // 記録に残す「操作した人」。関数を作り直さずに最新の人を読むため ref にも持つ
+  const userRef = React.useRef(userId)
+  // 新しい ID の通し番号。元のデータの ID（M12 など）と重ならないよう、時刻を混ぜる
+  const seq = React.useRef(0)
+  // 保存した中身を読み終えたか。読む前に書くと、保存した中身を例のデータで上書きしてしまう
+  const [loaded, setLoaded] = React.useState(false)
+
+  // 開いたときに、この端末に保存した中身を読む。サーバーで描いた最初の画面（例のデータ）と食い違わないよう、
+  // 描いたあと（effect）で読み込む。読み込みは外の保存場所との同期なので、ここで state を入れ替える
+  React.useEffect(() => {
+    const saved = loadSaved()
+    if (saved) {
+      /* eslint-disable react-hooks/set-state-in-effect -- 外の保存場所（localStorage）から一度だけ読み込む */
+      setState(saved.state)
+      if (saved.state.users.some((u) => u.id === saved.userId)) {
+        userRef.current = saved.userId
+        setUserId(saved.userId)
+      }
+    }
+    setLoaded(true)
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [])
+
+  // 中身が変わるたびに保存する（写真が多くて入りきらないときは保存をあきらめ、画面はそのまま使える）
+  React.useEffect(() => {
+    if (!loaded) return
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: STORAGE_VERSION, state, userId } satisfies Saved))
+    } catch {
+      // 容量いっぱいなど。保存できなくても操作は続けられる
+    }
+  }, [loaded, state, userId])
+
+  const context = React.useCallback(
+    (): ActionContext => ({
+      userId: userRef.current,
+      now: new Date().toISOString(),
+      newId: (prefix) => `${prefix}-${Date.now().toString(36)}${(++seq.current).toString(36)}`,
+    }),
+    []
+  )
+
+  const addUse = React.useCallback(
+    (pid: string, n: number) => {
+      const ctx = context()
+      // 取り消しの単位は先に決める（state の更新はあとで走るので、中で作った値は返せない）
+      const group = ctx.newId("G")
+      setState((s) => recordUse(s, pid, n, group, ctx))
+      return group
+    },
+    [context]
+  )
+
+  const cancel = React.useCallback(
+    (group: string) => {
+      const ctx = context()
+      setState((s) => cancelGroup(s, group, ctx))
+    },
+    [context]
+  )
+
+  const addOrder = React.useCallback(
+    (o: { pid: string; wid: string; qty: number; note: string }) => {
+      const ctx = context()
+      const id = ctx.newId("O")
+      setState((s) => createOrder(s, { ...o, id }, ctx))
+      return id
+    },
+    [context]
+  )
+
+  const cancelOrderById = React.useCallback(
+    (orderId: string) => {
+      const ctx = context()
+      setState((s) => cancelOrder(s, orderId, ctx))
+    },
+    [context]
+  )
+
+  const addReceive = React.useCallback(
+    (r: { pid: string; n: number; exp: string | null; orderId: string | null }) => {
+      const ctx = context()
+      const group = ctx.newId("G")
+      setState((s) => recordReceive(s, { ...r, group }, ctx))
+      return group
+    },
+    [context]
+  )
+
+  const addExpiryEdit = React.useCallback(
+    (pid: string, ops: ExpiryOp[]) => {
+      const ctx = context()
+      const group = ctx.newId("G")
+      setState((s) => recordExpiryOps(s, pid, ops, group, ctx))
+      return group
+    },
+    [context]
+  )
+
+  const addUsedUp = React.useCallback(
+    (lotId: string) => {
+      const ctx = context()
+      const group = ctx.newId("G")
+      setState((s) => recordUsedUp(s, lotId, group, ctx))
+      return group
+    },
+    [context]
+  )
+
+  const toggleFav = React.useCallback((pid: string) => setState((s) => toggleFavorite(s, pid)), [])
+
+  const setUser = React.useCallback((id: string) => {
+    userRef.current = id
+    setUserId(id)
+  }, [])
+
+  const reset = React.useCallback(() => setState(demoState), [])
+
+  const addStocktake = React.useCallback(
+    (changes: StocktakeChange[]) => {
+      const ctx = context()
+      // 物品ごとに取り消しの単位を作る（履歴で物品ごとに1行・物品ごとに取り消せる）
+      const groups = new Map<string, string>()
+      const groupOf = (pid: string) => {
+        let g = groups.get(pid)
+        if (!g) {
+          g = ctx.newId("G")
+          groups.set(pid, g)
+        }
+        return g
+      }
+      for (const c of changes) if (c.diff) groupOf(c.pid)
+      setState((s) => recordStocktake(s, changes, groupOf, ctx))
+      return groups.size
+    },
+    [context]
+  )
+
+  const saveProduct = React.useCallback(
+    (r: { id: string | null; newId: string; fields: ProductFields; photo: string | null }) => {
+      const now = new Date().toISOString()
+      setState((s) => saveProductTo(s, { ...r, now }))
+      return r.id ?? r.newId
+    },
+    []
+  )
+
+  const edit = React.useCallback(
+    (recipe: (s: AppState, newId: (prefix: string) => string) => AppState) => {
+      const ctx = context()
+      setState((s) => recipe(s, ctx.newId))
+    },
+    [context]
+  )
+
+  const me = React.useMemo(
+    () => state.users.find((u) => u.id === userId) ?? state.users[0],
+    [state.users, userId]
+  )
+
+  const value = React.useMemo(
+    () => ({
+      state,
+      me,
+      addUse,
+      cancel,
+      addOrder,
+      cancelOrder: cancelOrderById,
+      addReceive,
+      addExpiryEdit,
+      addUsedUp,
+      toggleFav,
+      setUser,
+      reset,
+      addStocktake,
+      saveProduct,
+      edit,
+      loaded,
+    }),
+    [
+      state,
+      me,
+      addUse,
+      cancel,
+      addOrder,
+      cancelOrderById,
+      addReceive,
+      addExpiryEdit,
+      addUsedUp,
+      toggleFav,
+      setUser,
+      reset,
+      addStocktake,
+      saveProduct,
+      edit,
+      loaded,
+    ]
+  )
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
+}
+
+export function useStore(): Store {
+  const store = React.useContext(StoreContext)
+  if (!store) throw new Error("useStore は StoreProvider の中で使う")
+  return store
+}
+
+/** シンプル表示（発注と入荷だけ）か。管理 > 設定 で切り替える（lib/domain/simple.ts） */
+export function useSimple(): boolean {
+  return isSimple(useStore().state.settings)
+}

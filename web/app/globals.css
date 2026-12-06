@@ -1,0 +1,388 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/* 和文・欧文とも Noto Sans JP 1書体に統一（見出し・本文とも）。ビルド時に Google Fonts を取りに行かないよう、パッケージで同梱する */
+@import "@fontsource-variable/noto-sans-jp";
+
+@custom-variant dark (&:is(.dark *));
+/* 指で操作する端末（スマホ・タブレット）。アプリ側で touch:… として使える */
+@custom-variant touch (@media (pointer: coarse));
+
+/* デザインシステムのページで、ホバー・フォーカス・押下の状態を data-preview で固定表示するため */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-preview~="hover"] {
+    @slot;
+  }
+}
+@custom-variant focus-visible (&:focus-visible, &[data-preview~="focus"]);
+@custom-variant active (&:active, &[data-preview~="active"]);
+
+:root {
+    /* 画面の余白（左右の端・まとまりの間・PC の2列の間）。全部この1つの値にして、上下と左右の空きをそろえる。
+       画面の幅に合わせて伸び縮みする：スマホ 16px → 1280px で約 30px → 32px で止める */
+    --page-gap: clamp(1rem, 0.25rem + 2vw, 2rem);
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.153 0.006 107.1);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.153 0.006 107.1);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.153 0.006 107.1);
+    --primary: oklch(0.508 0.118 165.612);
+    --primary-foreground: oklch(0.979 0.021 166.113);
+    --secondary: oklch(0.967 0.001 286.375);
+    --secondary-foreground: oklch(0.21 0.006 285.885);
+    --muted: oklch(0.966 0.005 106.5);
+    /* 調整：Mira の 0.58 は白地で 4.26:1（AA 未満）。品名の規格・メーカーなど読ませる補足に使うので 0.54（白地 5.03 / muted 地 4.56）に下げる */
+    --muted-foreground: oklch(0.54 0.031 107.3);
+    --accent: oklch(0.966 0.005 106.5);
+    --accent-foreground: oklch(0.228 0.013 107.4);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.93 0.007 106.5);
+    --input: oklch(0.93 0.007 106.5);
+    --ring: oklch(0.737 0.021 106.9);
+    --chart-1: oklch(0.88 0.011 106.6);
+    --chart-2: oklch(0.58 0.031 107.3);
+    --chart-3: oklch(0.466 0.025 107.3);
+    --chart-4: oklch(0.394 0.023 107.4);
+    --chart-5: oklch(0.286 0.016 107.4);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.988 0.003 106.5);
+    --sidebar-foreground: oklch(0.153 0.006 107.1);
+    --sidebar-primary: oklch(0.596 0.145 163.225);
+    --sidebar-primary-foreground: oklch(0.979 0.021 166.113);
+    --sidebar-accent: oklch(0.966 0.005 106.5);
+    --sidebar-accent-foreground: oklch(0.228 0.013 107.4);
+    --sidebar-border: oklch(0.93 0.007 106.5);
+    --sidebar-ring: oklch(0.737 0.021 106.9);
+
+    /* 追加：在庫の状態（文字色 / うすい背景）。どの組み合わせも 4.5:1 以上 */
+    --status-low: oklch(0.53 0.19 27);          /* 少ない */
+    --status-low-soft: oklch(0.955 0.03 27);
+    --status-ok: oklch(0.5 0.11 150);           /* 足りている */
+    --status-ok-soft: oklch(0.955 0.035 150);
+    --status-req: oklch(0.5 0.14 255);          /* 発注中・入荷 */
+    --status-req-soft: oklch(0.955 0.025 255);
+    --status-warn: oklch(0.52 0.11 65);         /* 期限が近い・使った */
+    --status-warn-soft: oklch(0.96 0.045 85);
+
+    /* 追加：卸業者を見分ける色（青・紫・橙・桃・青緑の5つ。緑は使わない＝主な操作・納品済みと紛れる）。カードの上で文字に使っても 4.5:1 以上 */
+    --tone-1: oklch(0.5 0.15 258);
+    --tone-2: oklch(0.5 0.16 300);
+    --tone-3: oklch(0.54 0.14 55);
+    --tone-4: oklch(0.52 0.17 355);
+    --tone-5: oklch(0.5 0.085 220);
+}
+
+.dark {
+    --background: oklch(0.153 0.006 107.1);
+    --foreground: oklch(0.988 0.003 106.5);
+    --card: oklch(0.228 0.013 107.4);
+    --card-foreground: oklch(0.988 0.003 106.5);
+    --popover: oklch(0.228 0.013 107.4);
+    --popover-foreground: oklch(0.988 0.003 106.5);
+    --primary: oklch(0.432 0.095 166.913);
+    --primary-foreground: oklch(0.979 0.021 166.113);
+    --secondary: oklch(0.274 0.006 286.033);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.286 0.016 107.4);
+    --muted-foreground: oklch(0.737 0.021 106.9);
+    --accent: oklch(0.286 0.016 107.4);
+    --accent-foreground: oklch(0.988 0.003 106.5);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.58 0.031 107.3);
+    --chart-1: oklch(0.88 0.011 106.6);
+    --chart-2: oklch(0.58 0.031 107.3);
+    --chart-3: oklch(0.466 0.025 107.3);
+    --chart-4: oklch(0.394 0.023 107.4);
+    --chart-5: oklch(0.286 0.016 107.4);
+    --sidebar: oklch(0.228 0.013 107.4);
+    --sidebar-foreground: oklch(0.988 0.003 106.5);
+    --sidebar-primary: oklch(0.696 0.17 162.48);
+    --sidebar-primary-foreground: oklch(0.262 0.051 172.552);
+    --sidebar-accent: oklch(0.286 0.016 107.4);
+    --sidebar-accent-foreground: oklch(0.988 0.003 106.5);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.58 0.031 107.3);
+
+    --status-low: oklch(0.76 0.14 25);
+    --status-low-soft: oklch(0.3 0.07 25);
+    --status-ok: oklch(0.78 0.12 150);
+    --status-ok-soft: oklch(0.29 0.05 150);
+    --status-req: oklch(0.77 0.11 255);
+    --status-req-soft: oklch(0.3 0.06 255);
+    --status-warn: oklch(0.82 0.12 80);
+    --status-warn-soft: oklch(0.31 0.05 75);
+
+    --tone-1: oklch(0.76 0.12 258);
+    --tone-2: oklch(0.76 0.13 300);
+    --tone-3: oklch(0.78 0.12 60);
+    --tone-4: oklch(0.76 0.13 355);
+    --tone-5: oklch(0.78 0.09 220);
+}
+
+@theme inline {
+    --font-sans: "Noto Sans JP Variable", "Hiragino Sans", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+    --font-heading: var(--font-sans);
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --color-status-low: var(--status-low);
+    --color-status-low-soft: var(--status-low-soft);
+    --color-status-ok: var(--status-ok);
+    --color-status-ok-soft: var(--status-ok-soft);
+    --color-status-req: var(--status-req);
+    --color-status-req-soft: var(--status-req-soft);
+    --color-status-warn: var(--status-warn);
+    --color-status-warn-soft: var(--status-warn-soft);
+    --color-tone-1: var(--tone-1);
+    --color-tone-2: var(--tone-2);
+    --color-tone-3: var(--tone-3);
+    --color-tone-4: var(--tone-4);
+    --color-tone-5: var(--tone-5);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+    }
+  html {
+    @apply font-sans;
+    /* スクロールバーの溝（と溝の境目の線）を消して、つまみだけ薄く出す */
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent) transparent;
+    }
+}
+
+/* ---------- 文字の段（type-*）。text-* はテーマに足さない（cn() が色クラスとぶつけて消すため） ---------- */
+/* 和文は欧文より字面が大きく詰まって見えるので、行間は 1.6 前後を基本にする */
+@utility type-title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+@utility type-section {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+@utility type-body {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+@utility type-label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+@utility type-caption {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+/* 在庫数などの大きい数字。桁がそろうよう等幅数字 */
+@utility type-figure {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+/* 表や一覧の数字 */
+@utility type-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 検索欄（type="search"）にブラウザが付ける×ボタンを消す。消すボタンは InputGroup の中に自前で置く */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  appearance: none;
+}
+
+/* 数の欄（type="number"）の上下ボタンを消す。Chrome は見えないときもボタンの幅をとるので、
+   右寄せの数字が右端から離れて見える。数は手で入れるのでボタンはいらない */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  appearance: textfield;
+}
+
+/* トースト（sonner）は自分の書体（ui-sans-serif）を [data-sonner-toaster] に直接指定し、
+   その CSS を実行時に <head> の末尾へ足す。:root を前に付けて詳細度を上げ、アプリの書体にそろえる */
+:root [data-sonner-toaster] {
+  font-family: var(--font-sans);
+}
+
+/* ---------- 指で操作する端末への調整（Mira からの意図的な逸脱） ----------
+   Mira はマウス前提の密なUI（ボタン高 28px・文字 12px）。PC ではそのまま使い、
+   pointer: coarse（スマホ・タブレット）のときだけ、次の3点を上書きする。
+   1. 押せる物は 44px 以上（Apple HIG / WCAG 2.5.5）。手袋・片手操作の看護師が押し間違えないように
+   2. 入力欄の文字は 16px 以上（未満だと iOS Safari がフォーカス時に画面を拡大する）
+   3. ボタン等の文字は 14px、状態バッジは 12px（10px の和文は読めない）
+   コンポーネントの cva は shadcn のまま残し（shadcn add --diff で更新できるように）、ここ1か所で上書きする。
+   レイヤー外のルールなので、Tailwind のユーティリティより優先される。 */
+@media (pointer: coarse) {
+  :is(
+    [data-slot="button"],
+    [data-slot="toggle"],
+    [data-slot="toggle-group-item"],
+    [data-slot="select-trigger"],
+    [data-slot="input"],
+    [data-slot="input-group"],
+    [data-slot="select-item"],
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"]
+  ) {
+    min-height: 44px;
+  }
+  /* アイコンだけのボタン・トグルは幅も 44px */
+  :is(
+    [data-slot="button"][data-size^="icon"],
+    [data-slot="toggle"],
+    [data-slot="toggle-group-item"]
+  ) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  [data-slot="tabs-list"]:not([data-orientation="vertical"]) {
+    min-height: 44px;
+  }
+  [data-slot="tabs-trigger"] {
+    min-height: 38px;
+  }
+  :is(
+    [data-slot="button"],
+    [data-slot="toggle"],
+    [data-slot="toggle-group-item"],
+    [data-slot="tabs-trigger"],
+    [data-slot="select-trigger"],
+    [data-slot="select-item"],
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"]
+  ) {
+    font-size: 14px;
+  }
+  :is([data-slot="input"], [data-slot="input-group-control"], [data-slot="textarea"]) {
+    font-size: 16px;
+  }
+  /* InputGroup の中の入力欄は高さ 28px のままなので、外枠（44px）いっぱいに伸ばして押せる範囲をそろえる */
+  [data-slot="input-group"] > input[data-slot="input-group-control"] {
+    align-self: stretch;
+    height: auto;
+  }
+  /* 大きい検索欄（InputGroup size="lg"）は 44px の約3割増しの 56px。中の小さいボタン（QR など）は 44px のまま */
+  [data-slot="input-group"][data-size="lg"] {
+    min-height: 56px;
+  }
+  [data-slot="badge"] {
+    height: auto;
+    min-height: 22px;
+    font-size: 12px;
+  }
+  [data-slot="checkbox"] {
+    width: 20px;
+    height: 20px;
+  }
+  /* 一覧の品名・カードの題は、指で使う画面では本文と同じ 14px（12px の品名は読みにくい） */
+  :is([data-slot="item-title"], [data-slot="card-title"]) {
+    font-size: 14px;
+  }
+
+  /* トースト（sonner）。sonner は自分の CSS を実行時に <head> の末尾へ足すので、
+     同じ詳細度だと向こうが勝つ。先頭に [data-sonner-toaster] を足して詳細度を1段上げる */
+  [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+    font-size: 14px;
+  }
+  /* 「取り消す」等のボタンがあるトーストは、上下の余白を詰めて 44px のボタンを収める */
+  [data-sonner-toaster] [data-sonner-toast][data-styled="true"]:has([data-button]) {
+    padding-block: 8px;
+  }
+  [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
+    min-height: 44px;
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+  /* 閉じる（×）ボタンは角に付く小さな丸。見た目は変えず、押せる範囲だけ広げる */
+  [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button]::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+  }
+}
+
+/* 印刷（QRラベルの印刷）。A4・余白10mm。上の帯・サイドバー・トースト・print:hidden の部品は出さない。
+   写真の白い面や枠の色がそのまま出るよう、色の省略をさせない */
+@page {
+  size: A4;
+  margin: 10mm;
+}
+@media print {
+  body > header,
+  header[class*="sticky"],
+  [data-slot="sidebar"],
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
