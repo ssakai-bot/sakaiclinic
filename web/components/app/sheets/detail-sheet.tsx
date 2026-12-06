@@ -2,7 +2,8 @@
 
 // 物品の詳細（元のアプリの shDetail と同じ中身）。
 // 題：品名。上：写真・在庫・状態 → 操作（発注・使った・入荷） → 基本の情報 → 期限ごとの数 → 発注中。
-// メーカー・JAN・物品ID・最近の出入りは開閉せずいつも出す（現場看護師には出さない）
+// メーカー・JAN・物品ID・最近の出入りは開閉せずいつも出す（現場看護師には出さない）。
+// シンプル表示（管理 > 設定）では、在庫の数・定数・使った・入荷・期限ごとの数を隠し、「発注」だけにする
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
@@ -20,7 +21,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Toggle } from "@/components/ui/toggle"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from "@/components/ui/item"
-import { useStore } from "@/lib/store/store"
+import { useSimple, useStore } from "@/lib/store/store"
 import { buildProductDetail, type ProductDetail } from "@/lib/view/product"
 
 import { ProductThumb } from "../product-thumb"
@@ -37,6 +38,8 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
   const { openUse, openOrder, openReceive, openExpiry, openEditProduct } = useSheets()
   // 「あと○日」は開いた時点の日付で数える
   const d = React.useMemo(() => buildProductDetail(state, pid, new Date(openedAt), me.role), [state, pid, openedAt, me.role])
+  // シンプル表示：在庫の数・定数・使った・入荷・期限ごとの数を隠し、「発注」だけにする（元のアプリと同じ）
+  const simple = useSimple()
 
   if (!d) return <p className="type-body">この物品は見つかりませんでした。</p>
 
@@ -52,12 +55,12 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
           <ProductThumb product={d.product} variant="tile" framed={false} />
         </div>
         {/* 写真に外枠が無いので、数が写真にくっついて見えないよう左を少し多めに空ける（写真との間 24px） */}
-        <div className="flex min-w-0 flex-col gap-1 pl-2">
+        <div className={cn("flex min-w-0 flex-col gap-1 pl-2", simple && "hidden")}>
           <p className={STATE_TEXT[d.state]}>
             <span className="type-figure">{d.stock}</span>
             <span className="type-label">{d.unit}</span>
             {/* 色だけでは伝わらない人のために、状態の名前を読み上げには残す */}
-            <span className="sr-only">（{d.stateLabel}）</span>
+            {d.stateLabel ? <span className="sr-only">（{d.stateLabel}）</span> : null}
           </p>
           <p className="type-body text-muted-foreground">
             定数{" "}
@@ -96,11 +99,13 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
           発注
         </Button>
         {/* 主な操作の「発注」だけ高さ 1.5 倍。使った・入荷は補助なので lg のまま */}
-        <Button variant="use" size="lg" className={cn(isNurse && "col-span-2")} onClick={() => openUse(pid, "detail")}>
-          <HugeiconsIcon icon={PackageMinusIcon} strokeWidth={2} data-icon="inline-start" />
-          使った
-        </Button>
-        {isNurse ? null : (
+        {simple ? null : (
+          <Button variant="use" size="lg" className={cn(isNurse && "col-span-2")} onClick={() => openUse(pid, "detail")}>
+            <HugeiconsIcon icon={PackageMinusIcon} strokeWidth={2} data-icon="inline-start" />
+            使った
+          </Button>
+        )}
+        {isNurse || simple ? null : (
           <Button variant="receive" size="lg" onClick={() => openReceive({ pid }, "detail")}>
             <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
             入荷を登録
@@ -153,7 +158,7 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
       </dl>
 
       {d.track ? (
-        <Section title="期限ごとの数">
+        <Section title={simple ? "使用期限" : "期限ごとの数"}>
           {d.lots.length ? (
             <List>
               {d.lots.map((l, i) => (
@@ -170,10 +175,13 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
                         ) : null}
                       </ItemTitle>
                     </ItemContent>
-                    <span className="type-body shrink-0">
-                      <span className="type-num font-bold">{l.qty}</span>
-                      {d.unit}
-                    </span>
+                    {/* シンプル表示は数を見せない（期限だけ） */}
+                    {simple ? null : (
+                      <span className="type-body shrink-0">
+                        <span className="type-num font-bold">{l.qty}</span>
+                        {d.unit}
+                      </span>
+                    )}
                   </Item>
                 </React.Fragment>
               ))}
@@ -181,8 +189,8 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
           ) : (
             <p className="type-caption">在庫はありません</p>
           )}
-          {/* 期限の日付や数を直す・別の期限を足す（在庫担当・管理者） */}
-          {isNurse ? null : (
+          {/* 期限の日付や数を直す・別の期限を足す（在庫担当・管理者。シンプル表示では数を扱わないので出さない） */}
+          {isNurse || simple ? null : (
             <Button variant="outline" onClick={() => openExpiry(pid, "detail")}>
               <HugeiconsIcon icon={Calendar03Icon} strokeWidth={2} data-icon="inline-start" />
               期限と数を直す

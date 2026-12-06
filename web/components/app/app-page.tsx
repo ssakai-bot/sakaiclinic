@@ -19,10 +19,9 @@ export function AppPage({
 }) {
   // いま使っている人（試作では「使う人の切り替え」で変わる。ログインを作るときに差し替える）
   const { me } = useStore()
-  const hasNav = me.role !== "staff"
   return (
     <>
-      <AppHeader title={title} actions={actions} hasMenu={hasNav} role={me.role} />
+      <AppHeader title={title} actions={actions} role={me.role} />
       <main
         className={cn(
           PAGE_WIDTH,

@@ -211,8 +211,21 @@ export function cancelOrder(s: AppState, orderId: string, ctx: ActionContext): A
 }
 
 /** 発注する数の最初の値：定数まで足りない分（少なくとも1）。定数がなければ、通常の発注数（なければ1） */
-export function defaultOrderQty(par: number | null, usualQty: number | null, stock: number): number {
-  return par != null ? Math.max(1, Math.ceil(par - stock)) : (usualQty ?? 1)
+export function defaultOrderQty(par: number | null, usualQty: number | null, stock: number, simple = false): number {
+  // シンプル表示は在庫の数を見ないので、いつもの発注数（元のアプリの reqDefault と同じ）
+  return !simple && par != null ? Math.max(1, Math.ceil(par - stock)) : (usualQty ?? 1)
+}
+
+/**
+ * 期限間近の物を使い切った（ホームの期限間近の「なくなった」）。その期限のロットの残りを0にする
+ * （元のアプリの expDone。「棚卸し調整」として記録するので、取り消せる）。残りが0以下なら何もしない
+ */
+export function recordUsedUp(s: AppState, lotId: string, group: string, ctx: ActionContext): AppState {
+  const lot = s.lots.find((l) => l.id === lotId)
+  const left = totals(s.moves).byLot.get(lotId) ?? 0
+  if (!lot || left <= 0) return s
+  const move = makeMove(ctx, { pid: lot.pid, lotId, type: "棚卸し調整", qty: -left, g: group, note: "使い切り（期限）" })
+  return { ...s, moves: [...s.moves, move] }
 }
 
 /** 棚卸しで見つかったずれ（元のアプリの stChanges の1件） */

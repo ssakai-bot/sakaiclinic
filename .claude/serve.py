@@ -1,9 +1,9 @@
 """serve.ps1 の macOS／Linux 版 — 動きは同じ。
 
-zaiko.html は <html>／<head> のない断片のファイルなので、charset・viewport の meta を入れた
+index.html は <html>／<head> のない断片のファイルなので、charset・viewport の meta を入れた
 HTML の枠で包んで返す。img/<名前>.jpg だけはファイルをそのまま返し、ほかの道はすべてアプリの本体を返す。
 
-使い方：python3 .claude/serve.py --file zaiko.html [--port 8765]
+使い方：python3 .claude/serve.py --file index.html [--port 8765]
 """
 import argparse
 import re

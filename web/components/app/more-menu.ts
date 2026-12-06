@@ -1,6 +1,7 @@
 // 「その他」のメニュー。その他の画面と、スマホの上の帯のメニュー（AppHeader）で同じ物を使う
 import {
   Clock01Icon,
+  DeliveryTruck01Icon,
   Download04Icon,
   QrCodeIcon,
   RefreshIcon,
@@ -23,6 +24,8 @@ export const MORE_MENU: {
   who: Who
   /** 画面がある項目はその道（押すとそこへ移る。メニューでは今の画面を太字にする） */
   href?: string
+  /** シンプル表示（管理 > 設定）では出さない項目（在庫の数を扱う棚卸し・使ったを登録する QR） */
+  hideInSimple?: boolean
 }[] = [
   {
     key: "stock",
@@ -31,6 +34,15 @@ export const MORE_MENU: {
     icon: TaskDone01Icon,
     who: "stock",
     href: "/stocktake",
+    hideInSimple: true,
+  },
+  {
+    key: "bywh",
+    title: "卸ごとの商品",
+    description: "どの卸から何を買っているかを一覧で見ます",
+    icon: DeliveryTruck01Icon,
+    who: "all",
+    href: "/by-wholesaler",
   },
   {
     key: "hist",
@@ -47,6 +59,7 @@ export const MORE_MENU: {
     icon: QrCodeIcon,
     who: "stock",
     href: "/qr",
+    hideInSimple: true,
   },
   {
     key: "export",
@@ -88,6 +101,14 @@ export const MORE_MENU: {
     who: "admin",
   },
 ]
+
+/**
+ * 上の帯のメニュー・その他の画面に出す項目。シンプル表示で隠す物は除く。
+ * 現場看護師のメニューは「使う人の切り替え（試作用）」だけ（元のアプリでも看護師は「その他」を開けない）
+ */
+export function menuItemsFor(role: Role, simple: boolean, forNurseMenu = false) {
+  return MORE_MENU.filter((m) => !(simple && m.hideInSimple) && (!forNurseMenu || role !== "staff" || m.key === "user"))
+}
 
 export function allowedFor(who: Who, role: Role) {
   if (who === "all") return true

@@ -36,9 +36,10 @@ export const STOCK_STATE_LABEL: Record<StockStateKey, string> = {
   ok: "足りている",
 }
 
-export function stockState(p: Product, qty: number, hasOpenOrder: boolean): StockStateKey {
+/** simple：シンプル表示。定数を使わないので、発注中でなければ「目安なし」（画面には状態の名前を出さない） */
+export function stockState(p: Product, qty: number, hasOpenOrder: boolean, simple = false): StockStateKey {
   if (hasOpenOrder) return "req"
-  if (p.par == null) return "none"
+  if (simple || p.par == null) return "none"
   if (qty < p.par) return "low"
   return "ok"
 }

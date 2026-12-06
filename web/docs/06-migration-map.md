@@ -1,6 +1,6 @@
 # 6. 元のアプリとの対応表
 
-`zaiko.html` の関数が、新しいアプリの**どのファイルに移ったか**の一覧です。
+`index.html` の関数が、新しいアプリの**どのファイルに移ったか**の一覧です。
 新しいアプリのコードのコメントにも「元のアプリの ○○ と同じ」と書いてあるので、`○○` で検索すると見つかります。
 
 ```bash
@@ -12,7 +12,7 @@ grep -rn "doUse" web/lib web/components web/app
 
 ```mermaid
 flowchart LR
-  subgraph Z["zaiko.html"]
+  subgraph Z["index.html"]
     Z1["データ<br/>seed・load・save"]
     Z2["在庫の計算<br/>agg・pstate・doUse<br/>doReceive・cancelGroup"]
     Z3["画面を作る<br/>vHome・vStock・vHist<br/>vAdmin・vStats …"]
@@ -61,6 +61,9 @@ flowchart LR
 | `expSave`（`shExp` の中） | `lib/domain/actions.ts` の `expiryOps()`・`recordExpiryOps()` | 「棚卸し調整」（メモ：期限の登録） |
 | `stChanges` `stEntered` | `lib/view/stocktake.ts` の `stocktakeChanges()`・`isCounted()` | 確定は `lib/domain/actions.ts` の `recordStocktake()` |
 | `commitProd` | `lib/domain/master.ts` の `saveProduct()` | 物品の追加・編集 |
+| `isSimple` | `lib/domain/simple.ts` の `isSimple()`・画面では `useSimple()`（`lib/store/store.tsx`） | シンプル表示。設定に項目が無いときもオン |
+| `reqDefault` | `lib/domain/actions.ts` の `defaultOrderQty()` | シンプル表示では定数を見ず、通常の発注数 |
+| `expDone` | `lib/domain/actions.ts` の `recordUsedUp()`（ストアの `addUsedUp()`） | 期限間近の「なくなった」。「棚卸し調整」（メモ：使い切り（期限））なので取り消せる |
 | 管理の各保存 | `lib/domain/master.ts` の `patch*`・`add*` | 分類・卸業者・使う人・設定 |
 
 ## 6.4 画面
@@ -80,6 +83,8 @@ flowchart LR
 | `quoteRows` `vExport` `downloadCsv` | 見積依頼データの出力 | `lib/domain/quote.ts`・`app/(app)/export/` |
 | `parseCsv` `readText` `readQuoteFiles` `planQuote` `vImport` `loadImport` | 見積の取り込み | `lib/domain/quote.ts`・`app/(app)/import/` |
 | `qrSvg` `vQr` | QRラベルの印刷 | `components/app/qr-svg.tsx`・`app/(app)/qr/` |
+| `vFav` | よく注文 | `lib/view/catalog.ts` の `buildFavorites()`・`app/(app)/fav/` |
+| `vByWh` | 卸ごとの商品 | `lib/view/catalog.ts` の `buildByWholesaler()`・`app/(app)/by-wholesaler/`（卸の切り替えは `ToggleGroup` を等分の帯にした） |
 | `thumb` | 物品の写真 | `components/app/product-thumb.tsx` |
 | `toast` | お知らせ | `sonner` の `toast()`（決まりは [../DESIGN.md](../DESIGN.md) §4.1） |
 

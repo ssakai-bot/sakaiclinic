@@ -12,11 +12,13 @@ import {
   UserIcon,
 } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
+import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from "@/components/ui/item"
+import { useSimple, useStore } from "@/lib/store/store"
 import type { DeliveredRow, ExpiringRow, OrderedGroup, ProductTile } from "@/lib/view/home"
 
 import { useSheets } from "./sheets/sheets-context"
@@ -227,6 +229,23 @@ function expiryText(daysLeft: number) {
  */
 export function ExpiringList({ rows, wide }: { rows: ExpiringRow[]; wide?: boolean }) {
   const { openOrder } = useSheets()
+  const { addUsedUp, cancel } = useStore()
+  // シンプル表示は在庫の数を見せない（「残り ○箱」を出さない）
+  const simple = useSimple()
+  /** 使い切った：その期限の分を0にして、この一覧から消す（7秒間は取り消せる。元のアプリの「なくなった」） */
+  const usedUp = (r: ExpiringRow) => {
+    const group = addUsedUp(r.lotId)
+    toast(`${r.product.name}（期限 ${r.expiry}）を一覧から消しました`, {
+      duration: 7000,
+      action: {
+        label: "取り消す",
+        onClick: () => {
+          cancel(group)
+          toast("取り消しました")
+        },
+      },
+    })
+  }
   return (
     <Card size="sm" className={cn("py-1", wide && "lg:overflow-visible lg:rounded-none lg:bg-transparent lg:py-0 lg:ring-0")}>
       <ItemGroup className={cn(ROWS_GAP, wide && cn(WIDE_COLUMNS, "lg:gap-3"))}>
@@ -251,24 +270,35 @@ export function ExpiringList({ rows, wide }: { rows: ExpiringRow[]; wide?: boole
                 <>
                   <Meta icon={Calendar03Icon}>
                     期限 <span className="type-num">{r.expiry}</span>
-                  </Meta>{" "}
-                  ・ 残り <span className="type-num">{r.remaining}</span>
-                  {r.unit}
+                  </Meta>
+                  {simple ? null : (
+                    <>
+                      {" "}
+                      ・ 残り <span className="type-num">{r.remaining}</span>
+                      {r.unit}
+                    </>
+                  )}
                 </>
               }
               action={
-                r.ordering ? (
-                  // もう発注している物はボタンの代わりに「発注中」（同じ位置・同じ幅・同じ高さ）
-                  <Badge variant="req" className={cn("h-8 justify-center touch:h-11", ACTION_WIDTH)}>
-                    発注中
-                  </Badge>
-                ) : (
-                  // 塗りの青（order）。緑の「納品登録」とは別の色で、発注中バッジと同じ系統
-                  <Button variant="order" size="lg" className={ACTION_WIDTH} onClick={() => openOrder(r.product.id)}>
-                    <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} data-icon="inline-start" />
-                    発注
+                // 発注（または発注中）と、使い切ったときの「なくなった」を横に並べる
+                <div className="flex flex-wrap gap-2">
+                  {r.ordering ? (
+                    // もう発注している物はボタンの代わりに「発注中」（同じ位置・同じ幅・同じ高さ）
+                    <Badge variant="req" className={cn("h-8 justify-center touch:h-11", ACTION_WIDTH)}>
+                      発注中
+                    </Badge>
+                  ) : (
+                    // 塗りの青（order）。緑の「納品登録」とは別の色で、発注中バッジと同じ系統
+                    <Button variant="order" size="lg" className={ACTION_WIDTH} onClick={() => openOrder(r.product.id)}>
+                      <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} data-icon="inline-start" />
+                      発注
+                    </Button>
+                  )}
+                  <Button variant="outline" size="lg" onClick={() => usedUp(r)}>
+                    なくなった
                   </Button>
-                )
+                </div>
               }
             />
           </Fragment>

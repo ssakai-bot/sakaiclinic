@@ -20,7 +20,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { toYmd } from "@/lib/domain/dates"
 import { patchProducts } from "@/lib/domain/master"
 import type { Product } from "@/lib/domain/types"
-import { useStore } from "@/lib/store/store"
+import { useSimple, useStore } from "@/lib/store/store"
 import { expiryListRows, groupByCategory } from "@/lib/view/admin"
 import { productTile } from "@/lib/view/product-image"
 
@@ -37,6 +37,8 @@ function NothingHere({ title }: { title: string }) {
 /** ---- 物品：全部の物品（使わない物も）を ID 順に。追加・編集はシートで ---- */
 export function ProductsTab() {
   const { state } = useStore()
+  // シンプル表示は定数を使わないので、一覧にも出さない
+  const simple = useSimple()
   const { openEditProduct } = useSheets()
   const catName = (id: string) => state.categories.find((c) => c.id === id)?.name ?? "—"
   const products = [...state.products].sort((a, b) => a.id.localeCompare(b.id))
@@ -57,7 +59,8 @@ export function ProductsTab() {
             dim={!p.active}
             description={
               <>
-                <span className="type-num">{p.id}</span> ・ {catName(p.cat)} ・ 定数 {p.par ?? "未設定"} ・ いつもの数{" "}
+                <span className="type-num">{p.id}</span> ・ {catName(p.cat)}
+                {simple ? "" : ` ・ 定数 ${p.par ?? "未設定"}`} ・ いつもの数{" "}
                 {p.oqd ?? "未設定"}
                 {p.active ? "" : " ・ 使わない"}
               </>

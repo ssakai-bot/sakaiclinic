@@ -15,7 +15,7 @@ import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Item, ItemActions, ItemContent, ItemTitle } from "@/components/ui/item"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { useStore } from "@/lib/store/store"
+import { useSimple, useStore } from "@/lib/store/store"
 import {
   PAR_JUDGE_LABEL,
   itemsView,
@@ -50,9 +50,15 @@ const VIEWS: { key: StatsKind; label: string }[] = [
 
 const yen = (v: number) => `${v.toLocaleString("ja-JP")}円`
 
+/** シンプル表示は定数を使わないので「定数の参考」を出さない（選んでいたら「毎月いくら」にする。元のアプリと同じ） */
+function viewFor(view: StatsKind, simple: boolean): StatsKind {
+  return simple && view === "par" ? "money" : view
+}
+
 /** 年度と見たいことの札 */
 export function StatsFilters({ query, onChange }: { query: StatsQuery; onChange: (q: StatsQuery) => void }) {
   const { state } = useStore()
+  const simple = useSimple()
   const b = statsBase(state, query.year)
   return (
     <>
@@ -83,11 +89,11 @@ export function StatsFilters({ query, onChange }: { query: StatsQuery; onChange:
           type="single"
           variant="outline"
           aria-label="見たいこと"
-          value={query.view}
+          value={viewFor(query.view, simple)}
           onValueChange={(v) => v && onChange({ ...query, view: v as StatsKind })}
           className={cn(CHIP_ROW, CHIP_ROW_SIDEBAR)}
         >
-          {VIEWS.map((v) => (
+          {VIEWS.filter((v) => !(simple && v.key === "par")).map((v) => (
             <ToggleGroupItem key={v.key} value={v.key} className={cn(CHIP, CHIP_SIDEBAR)}>
               {v.label}
             </ToggleGroupItem>
@@ -100,20 +106,21 @@ export function StatsFilters({ query, onChange }: { query: StatsQuery; onChange:
 
 export function StatsTab({ query, onChange }: { query: StatsQuery; onChange: (q: StatsQuery) => void }) {
   const { state } = useStore()
+  const view = viewFor(query.view, useSimple())
   const quote = statsQuoteName(state)
   const note = (
     <AdminNote>金額は、実際に払った額ではありません。購入数に、物品の見積単価（{quote}）をかけた計算です。</AdminNote>
   )
-  if (query.view === "money")
+  if (view === "money")
     return (
       <>
         <MoneyView year={query.year} />
         {note}
       </>
     )
-  if (query.view === "items")
+  if (view === "items")
     return <ItemsView year={query.year} sort={query.sort} onSort={(sort) => onChange({ ...query, sort })} />
-  if (query.view === "par") return <ParView year={query.year} />
+  if (view === "par") return <ParView year={query.year} />
   return (
     <>
       <WholesalerView year={query.year} />

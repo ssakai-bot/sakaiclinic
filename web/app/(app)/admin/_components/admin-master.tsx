@@ -11,7 +11,7 @@ import { SectionHead } from "@/components/app/section-head"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Item, ItemActions, ItemContent, ItemMedia } from "@/components/ui/item"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -25,7 +25,7 @@ import {
   patchWholesaler,
 } from "@/lib/domain/master"
 import { ROLE_LABEL, type AppState, type Role } from "@/lib/domain/types"
-import { useStore } from "@/lib/store/store"
+import { useSimple, useStore } from "@/lib/store/store"
 
 import { AdminNote, RowCard } from "@/components/app/list-rows"
 
@@ -229,13 +229,32 @@ export function UsersTab() {
   )
 }
 
-/** ---- 設定：「期限が近い」とする日数（1〜365） ---- */
+/** ---- 設定：シンプル表示、「期限が近い」とする日数（1〜365） ---- */
 export function SettingsTab() {
   const { state } = useStore()
+  const simple = useSimple()
   const save = useSave()
   return (
     <section className="flex flex-col gap-3">
       <SectionHead title="設定" />
+      {/* シンプル表示（元のアプリと同じ。最初はオン）：在庫の数の管理を隠して「発注と入荷」だけにする */}
+      <Card size="sm">
+        <CardContent>
+          <Field orientation="horizontal">
+            <Checkbox
+              id="set-simple"
+              checked={simple}
+              onCheckedChange={(v) => save((s) => patchSettings(s, { simple: v === true }))}
+            />
+            <FieldContent>
+              <FieldLabel htmlFor="set-simple">シンプル表示（発注と入荷だけ）</FieldLabel>
+              <FieldDescription>
+                はずすと、在庫の数・定数・使った・棚卸し・QRが戻ります。データは消えません。
+              </FieldDescription>
+            </FieldContent>
+          </Field>
+        </CardContent>
+      </Card>
       <Card size="sm">
         <CardContent>
           <Field>

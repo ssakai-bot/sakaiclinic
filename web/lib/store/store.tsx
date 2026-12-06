@@ -12,6 +12,7 @@ import {
   recordExpiryOps,
   recordReceive,
   recordUse,
+  recordUsedUp,
   toggleFavorite,
   recordStocktake,
   type ActionContext,
@@ -19,6 +20,7 @@ import {
   type StocktakeChange,
 } from "@/lib/domain/actions"
 import { saveProduct as saveProductTo, type ProductFields } from "@/lib/domain/master"
+import { isSimple } from "@/lib/domain/simple"
 import type { AppState, User } from "@/lib/domain/types"
 import { demoCurrentUserId, demoState } from "@/lib/demo/state"
 
@@ -38,6 +40,8 @@ interface Store {
   addReceive: (r: { pid: string; n: number; exp: string | null; orderId: string | null }) => string
   /** 使用期限の登録（棚卸し調整として記録）。戻り値は取り消しに使う操作の番号 */
   addExpiryEdit: (pid: string, ops: ExpiryOp[]) => string
+  /** 期限間近の物を使い切った（その期限の残りを0にする）。戻り値は取り消しに使う操作の番号 */
+  addUsedUp: (lotId: string) => string
   /** お気に入りに入れる・外す */
   toggleFav: (pid: string) => void
   /** 使う人を切り替える（試作用。本番ではログインした人） */
@@ -183,6 +187,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [context]
   )
 
+  const addUsedUp = React.useCallback(
+    (lotId: string) => {
+      const ctx = context()
+      const group = ctx.newId("G")
+      setState((s) => recordUsedUp(s, lotId, group, ctx))
+      return group
+    },
+    [context]
+  )
+
   const toggleFav = React.useCallback((pid: string) => setState((s) => toggleFavorite(s, pid)), [])
 
   const setUser = React.useCallback((id: string) => {
@@ -244,6 +258,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       cancelOrder: cancelOrderById,
       addReceive,
       addExpiryEdit,
+      addUsedUp,
       toggleFav,
       setUser,
       reset,
@@ -261,6 +276,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       cancelOrderById,
       addReceive,
       addExpiryEdit,
+      addUsedUp,
       toggleFav,
       setUser,
       reset,
@@ -277,4 +293,9 @@ export function useStore(): Store {
   const store = React.useContext(StoreContext)
   if (!store) throw new Error("useStore は StoreProvider の中で使う")
   return store
+}
+
+/** シンプル表示（発注と入荷だけ）か。管理 > 設定 で切り替える（lib/domain/simple.ts） */
+export function useSimple(): boolean {
+  return isSimple(useStore().state.settings)
 }

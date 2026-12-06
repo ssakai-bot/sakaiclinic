@@ -26,7 +26,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { findInactiveDuplicate, nextProductId, patchProducts, type ProductFields } from "@/lib/domain/master"
 import type { Product } from "@/lib/domain/types"
-import { useStore } from "@/lib/store/store"
+import { useSimple, useStore } from "@/lib/store/store"
 import { productTile } from "@/lib/view/product-image"
 
 import { CautionIcon } from "../caution-icon"
@@ -101,6 +101,8 @@ function draftOf(p: Product | null, defaults: { cat: string; wh: string }): Draf
 
 export function ProductEditSheet({ pid }: { pid: string | null }) {
   const { state, saveProduct, edit } = useStore()
+  // シンプル表示は定数を使わないので、入力欄を出さない（入っている値はそのまま保存する）
+  const simple = useSimple()
   const { close, openEditProduct } = useSheets()
   const product = pid ? (state.products.find((p) => p.id === pid) ?? null) : null
   // 新しい物品の ID は開いた時点で決める（開いている間に変わらない）
@@ -294,21 +296,23 @@ export function ProductEditSheet({ pid }: { pid: string | null }) {
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field>
-            <FieldLabel htmlFor="pe-par">定数</FieldLabel>
-            <Input
-              id="pe-par"
-              type="number"
-              inputMode="decimal"
-              min={0}
-              step={0.5}
-              className="type-num"
-              value={draft.par}
-              placeholder="未設定"
-              onChange={(e) => set("par", e.target.value)}
-            />
-            <FieldDescription>この数を下回ったら「少ない」</FieldDescription>
-          </Field>
+          {simple ? null : (
+            <Field>
+              <FieldLabel htmlFor="pe-par">定数</FieldLabel>
+              <Input
+                id="pe-par"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                step={0.5}
+                className="type-num"
+                value={draft.par}
+                placeholder="未設定"
+                onChange={(e) => set("par", e.target.value)}
+              />
+              <FieldDescription>この数を下回ったら「少ない」</FieldDescription>
+            </Field>
+          )}
           <Field>
             <FieldLabel htmlFor="pe-oqd">いつもの発注数</FieldLabel>
             <Input

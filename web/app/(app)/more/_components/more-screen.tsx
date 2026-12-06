@@ -3,7 +3,7 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Alert02Icon, ArrowRight01Icon, InformationCircleIcon } from "@hugeicons/core-free-icons"
 
-import { allowedFor, MORE_MENU } from "@/components/app/more-menu"
+import { allowedFor, menuItemsFor } from "@/components/app/more-menu"
 import { useMoreAction } from "@/components/app/use-more-action"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
@@ -17,19 +17,21 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@/components/ui/item"
-import { useStore } from "@/lib/store/store"
+import { useSimple, useStore } from "@/lib/store/store"
 import { Fragment } from "react"
 
 export function MoreScreen() {
   const { me } = useStore()
   const role = me.role
   const run = useMoreAction()
+  // シンプル表示では在庫の数の管理（試作の注意の「在庫数は例の値」も）を出さない
+  const simple = useSimple()
   return (
     // スマホ・タブレットは1列。PC はホームと同じ 3:2 の2段で、左にメニュー、右に注意書き
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-(--page-gap)">
       <Card size="sm" className="py-1">
         <ItemGroup>
-          {MORE_MENU.map((m, i) => {
+          {menuItemsFor(role, simple).map((m, i) => {
             const ok = allowedFor(m.who, role)
             return (
               <Fragment key={m.key}>
@@ -70,13 +72,15 @@ export function MoreScreen() {
       </Card>
       <div className="flex flex-col gap-4">
         {/* お知らせは「i」、守ってほしい注意は「!」と琥珀色（シートの注意と同じ warn） */}
-        <Alert>
-          <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />
-          <AlertTitle>試作版です</AlertTitle>
-          <AlertDescription>
-            物品・分類・卸業者・写真は、今の発注管理データベースから取り込みました。在庫数・使用期限は例の値です。
-          </AlertDescription>
-        </Alert>
+        {simple ? null : (
+          <Alert>
+            <HugeiconsIcon icon={InformationCircleIcon} strokeWidth={2} />
+            <AlertTitle>試作版です</AlertTitle>
+            <AlertDescription>
+              物品・分類・卸業者・写真は、今の発注管理データベースから取り込みました。在庫数・使用期限は例の値です。
+            </AlertDescription>
+          </Alert>
+        )}
         <Alert variant="warn">
           <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} />
           <AlertTitle>患者さんの情報は入れないでください</AlertTitle>

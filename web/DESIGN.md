@@ -211,4 +211,5 @@ shadcn の部品を組み合わせて作った、このアプリだけの形。�
 | 3 | 発注・物品の画面 | 未定 — 今はホームとシートがこの役割を担っている。元のアプリのような独立した画面が要るかは、これから決める |
 | 4 | 棚卸し・履歴 | 完了 — 履歴（`/history`）・棚卸し（`/stocktake`） |
 | 5 | 管理・QRラベルの印刷・CSV の出力／取り込み・QR スキャナー | 完了 — 管理の9タブ（`/admin`）・見積依頼データの出力（`/export`）・見積の取り込み（`/import`）・QRラベルの印刷（`/qr`）・QR スキャナー・`?use=` |
-| 6 | 公開とデータの共有（Vercel・Supabase） | これから — [docs/07-roadmap.md](docs/07-roadmap.md) |
+| 6 | 元のアプリの新しい機能（2026-12-06） | 完了 — シンプル表示（初めはオン、[docs/04-screens.md](docs/04-screens.md) §4.6）・よく注文（`/fav`）・卸ごとの商品（`/by-wholesaler`）・期限間近の「なくなった」 |
+| 7 | 公開とデータの共有（Vercel・Supabase） | これから — [docs/07-roadmap.md](docs/07-roadmap.md) |

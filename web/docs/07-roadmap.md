@@ -105,26 +105,19 @@ sequenceDiagram
 #### (1) リポジトリと Vercel はつながっている
 
 - GitHub のリポジトリには Vercel のアプリが入っていて、push するたびに Vercel が組み立てを試みます（PR に「Vercel」というチェックが自動で付きます）。
-- 今の Vercel のプロジェクトは、リポジトリの**一番上**（`zaiko.html` がある所）を公開しています。新しいアプリ（`web/`）は、まだどこにも公開されていません。
+- 今の Vercel のプロジェクトは、リポジトリの**一番上**（元のアプリ `index.html` がある所）を公開しています。新しいアプリ（`web/`）は、まだどこにも公開されていません。
 
-#### (2) `https://sakaiclinic.vercel.app/` を開くと「404 NOT_FOUND」になる
+#### (2) `https://sakaiclinic.vercel.app/` の「404 NOT_FOUND」→ 直りました
 
-| アドレス | 結果 |
-|---|---|
-| `https://sakaiclinic.vercel.app/` | **404 NOT_FOUND**（「This page doesn't exist」） |
-| `https://sakaiclinic.vercel.app/zaiko.html` | 正しく開く |
+| アドレス | PR を出したとき | 今（2026-12-06 から） |
+|---|---|---|
+| `https://sakaiclinic.vercel.app/` | **404 NOT_FOUND** | 元のアプリが開く |
+| `https://sakaiclinic.vercel.app/zaiko.html` | 正しく開く | `index.html` へ自動で移る（印刷済みの QR もそのまま使える） |
 
-- **原因**：Vercel は、アドレスの最後が `/` のとき **`index.html`** を探します。リポジトリの一番上には `zaiko.html` しかなく `index.html` がないので、一番上のアドレスだけ「ない」と答えています。公開そのものは正常です。
+- **原因だったこと**：Vercel は、アドレスの最後が `/` のとき **`index.html`** を探します。リポジトリの一番上には `zaiko.html` しかなく `index.html` がなかったので、一番上のアドレスだけ「ない」と答えていました。公開そのものは正常でした。
 - 404 の画面の下の `icn1::…` は Vercel の受付番号です（`icn1` はソウルの拠点という意味で、原因とは関係ありません）。
-- **直し方（おすすめ）**：リポジトリの一番上に `vercel.json` を置き、`/` を `zaiko.html` につなぎます。`zaiko.html` は変えず、今の `/zaiko.html` のアドレス（ブックマーク・QR）もそのまま使えます。
-
-```json
-{
-  "rewrites": [{ "source": "/", "destination": "/zaiko.html" }]
-}
-```
-
-- ほかの直し方：`index.html` を作って `zaiko.html` へ移動させる（アドレス欄に `/zaiko.html` が出る）、`zaiko.html` の名前を `index.html` に変える（今の `/zaiko.html` のアドレスが使えなくなる）。
+- **持ち主が直したこと**：`zaiko.html` の名前を **`index.html` に変え**、`zaiko.html` は「`index.html` へ送るだけ」の小さなファイルにしました（`location.replace` で、`?` 以降と `#` 以降も引き継ぐ）。これで、一番上のアドレスも、今までのブックマーク・QR も開きます。
+- このとき考えたほかの直し方：`vercel.json` で `/` を `zaiko.html` につなぐ。どちらでも直りますが、名前を変えるほうが「一番上＝アプリ」と分かりやすく、設定ファイルも増えません。
 
 #### (3) 協力者のコミットは、Vercel の無料プランでは公開されない
 
@@ -133,7 +126,7 @@ PR の「Vercel」のチェックは、次の理由で失敗しています。
 > Git author hsu3046 must have access to the project on Vercel to create deployments.
 
 - Vercel の **Hobby（無料）プランは、非公開（private）のリポジトリでの共同作業に対応していません**。Hobby では、**コミットを書いた人がその Vercel のチームの持ち主のときだけ**公開されます（[Vercel の説明](https://vercel.com/docs/deployments/troubleshoot-project-collaboration)）。
-- このリポジトリは今 **非公開**です。そのため、持ち主（`ssakai-bot`）以外が書いたコミットは、組み立ての前に止められます。コードの誤りではありません。
+- PR を出したとき、このリポジトリは **非公開**でした。そのため、持ち主（`ssakai-bot`）以外が書いたコミットは、組み立ての前に止められていました。コードの誤りではありません（今は公開にしたので、この理由では止まりません）。
 
 ```mermaid
 flowchart TB
@@ -175,8 +168,8 @@ flowchart TB
 
 | 順番 | すること | 場所 |
 |---|---|---|
-| 1 | リポジトリを公開にする | GitHub → Settings → General → Danger Zone → Change repository visibility |
-| 2 | 一番上の 404 を直す（上の `vercel.json` を置く） | 持ち主のコミットで入れると確実 |
+| 1 | ~~リポジトリを公開にする~~ **済み**（2026-12-06） | GitHub → Settings → General → Danger Zone → Change repository visibility |
+| 2 | ~~一番上の 404 を直す~~ **済み**（2026-12-06、`index.html` に名前を変えた） | — |
 | 3 | 新しいアプリ用の Vercel プロジェクトを作る（**Root Directory = `web`**） | Vercel → Add New → Project（[手順](#手順)） |
 | 4 | 本番で使い始めるときに、Vercel を Pro にする | Vercel → Settings → Billing |
 
@@ -322,7 +315,7 @@ sequenceDiagram
 
 - 代表の1台（在庫担当の PC など）のデータを正とし、ほかの端末のデータは移さない（ばらばらだと合わせられないため）。
 - 移したあとに**1回棚卸し**をして、実物とアプリの数をそろえるのが確実です。
-- 元のアプリ（`zaiko.html`）のデータも、形が同じなので同じ手順で移せます。
+- 元のアプリ（`index.html`）のデータも、形が同じなので同じ手順で移せます。
 
 ### バックアップと費用
 

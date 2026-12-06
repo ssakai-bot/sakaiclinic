@@ -105,7 +105,7 @@ import { toast } from "sonner"
 import { ColorPair } from "./_components/color-pair"
 import { StateMatrix, previewState } from "./_components/state-matrix"
 
-/* ---------- 見本データ（zaiko.html の物品マスタより） ---------- */
+/* ---------- 見本データ（index.html の物品マスタより） ---------- */
 const PRODUCTS = [
   { id: "P-001", name: "トップシリンジ20mｌ", spec: "20mL (SB) 50本", maker: "AFM(トップ)", img: "/img/P-001.jpg", qty: 2, par: 5, unit: "箱", status: "low" as const },
   { id: "P-002", name: "シリンジ2.5ml針なし", spec: "2.5mL 針ナシ 100本", maker: "AFM(トップ)", img: "/img/P-002.jpg", qty: 1, par: 3, unit: "箱", status: "req" as const },

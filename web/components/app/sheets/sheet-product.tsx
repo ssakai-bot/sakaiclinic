@@ -1,7 +1,12 @@
+"use client"
+
 // 作業のシート（使った・発注・納品・使用期限）の一番上に置く、写真といまの在庫。
 // 品名はシートの題に出すので、ここには出さない（写真の alt も空。題で読み上げる）。
-// 写真（80px）・いまの在庫。after を渡すと「いま 1箱 → 納品後 3箱」のように、登録したあとの在庫も見せる
+// 写真（80px）・いまの在庫。after を渡すと「いま 1箱 → 納品後 3箱」のように、登録したあとの在庫も見せる。
+// シンプル表示（管理 > 設定）では在庫の数を扱わないので、写真だけにする（元のアプリと同じ）
 import { cn } from "cn"
+
+import { useSimple } from "@/lib/store/store"
 
 import type { ProductTile } from "@/lib/view/home"
 
@@ -22,7 +27,9 @@ export function SheetProduct({
   /** after の前に「いま」と同じ形で出す言葉（納品後・入荷後・使用後） */
   afterLabel?: string
 }) {
+  const simple = useSimple()
   // 写真は 80px（行の既定 64px では箱の文字が読めない）。写真の白い余白があるので、文字との間は 16px
+  if (simple) return <ProductThumb product={product} variant="row" className="size-20" />
   return (
     <div className="flex items-center gap-4">
       <ProductThumb product={product} variant="row" className="size-20" />

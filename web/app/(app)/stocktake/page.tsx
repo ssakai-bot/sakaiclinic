@@ -6,7 +6,7 @@ import { StocktakeScreen } from "./_components/stocktake-screen"
 export default function StocktakePage() {
   return (
     <AppPage title="棚卸し">
-      <RoleGate who="stock" what="棚卸しの登録">
+      <RoleGate who="stock" what="棚卸しの登録" hideInSimple>
         <StocktakeScreen />
       </RoleGate>
     </AppPage>

@@ -1,12 +1,8 @@
 import { connection } from "next/server"
 
-import { AppPage } from "@/components/app/app-page"
-
+import { HomeAppPage } from "./_components/home-page"
 import { HomeScreen } from "./_components/home-screen"
-import {
-  HomeSearchButton,
-  HomeSearchProvider,
-} from "./_components/home-search"
+import { HomeSearchProvider } from "./_components/home-search"
 
 export default async function HomePage() {
   // 「今日」「あと○日」はアクセスした時点で計算する（ビルドした日で止まらないように）。
@@ -17,12 +13,9 @@ export default async function HomePage() {
   return (
     // 帯の虫眼鏡ボタンと中身の検索欄で、出す・隠すと検索の文字を分け合う
     <HomeSearchProvider>
-      <AppPage
-        title="今日の在庫"
-        actions={<HomeSearchButton />}
-      >
+      <HomeAppPage>
         <HomeScreen now={now} />
-      </AppPage>
+      </HomeAppPage>
     </HomeSearchProvider>
   )
 }

@@ -1,6 +1,7 @@
 // ホーム画面に渡す形。画面の部品は AppState を直接読まず、ここで作った形だけを受け取る。
 // （データの置き場所が localStorage でも Supabase でも、画面のコードを変えずに済むように）
 import { addDays, daysBetween, expiryLabel, monthDayJa, toYmd } from "@/lib/domain/dates"
+import { isSimple } from "@/lib/domain/simple"
 import { isOpen, stockState, totals } from "@/lib/domain/stock"
 import type { AppState, Product } from "@/lib/domain/types"
 
@@ -94,6 +95,8 @@ export interface CategoryChip {
 }
 
 export interface HomeView {
+  /** シンプル表示（発注と入荷だけ）。定数以下は空になる */
+  simple: boolean
   expiryDays: number
   /** 定数を下回っていて、まだ発注していない物 */
   low: ProductTile[]
@@ -105,6 +108,8 @@ export interface HomeView {
   expiring: ExpiringRow[]
   /** 使っている物品すべて（分類の並び順・物品ID順） */
   search: SearchItem[]
+  /** 使っている物品の数（シンプル表示の「物品」の数） */
+  activeCount: number
   categories: CategoryChip[]
 }
 
@@ -120,7 +125,8 @@ export function buildHomeView(s: AppState, now: Date): HomeView {
   const whName = (id: string) => s.wholesalers.find((w) => w.id === id)?.name ?? "未設定"
   const whTone = (id: string) => wholesalerTone(s, id)
 
-  const isLow = (p: Product) => stockState(p, byProduct.get(p.id) ?? 0, openPids.has(p.id)) === "low"
+  const simple = isSimple(s.settings)
+  const isLow = (p: Product) => stockState(p, byProduct.get(p.id) ?? 0, openPids.has(p.id), simple) === "low"
   const tile = (p: Product): ProductTile => ({
     id: p.id,
     name: p.name,
@@ -171,6 +177,7 @@ export function buildHomeView(s: AppState, now: Date): HomeView {
     .sort((a, b) => a.daysLeft - b.daysLeft)
 
   return {
+    simple,
     expiryDays: days,
     low: active.filter(isLow).map(tile),
     ordered,
@@ -178,6 +185,7 @@ export function buildHomeView(s: AppState, now: Date): HomeView {
     delivered,
     recentDays: RECENT_DAYS,
     expiring,
+    activeCount: active.length,
     search: active.map((p) => ({ ...tile(p), fav: !!p.fav, haystack: [p.name, p.maker, p.spec, p.id, p.jan].join(" ").toLowerCase() })),
     categories: [...s.categories]
       .sort((a, b) => a.sort - b.sort)

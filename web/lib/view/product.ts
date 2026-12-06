@@ -1,6 +1,7 @@
 // 物品の詳細・使用の登録などのシートに渡す形（ホームと同じく、画面は AppState を直接読まない）
 import { byExpiry, defaultOrderQty } from "@/lib/domain/actions"
 import { daysBetween, expiryLabel, monthDayJa, toYmd } from "@/lib/domain/dates"
+import { isSimple } from "@/lib/domain/simple"
 import { isOpen, stockState, STOCK_STATE_LABEL, totals, type StockStateKey } from "@/lib/domain/stock"
 import type { AppState, MoveType, Role } from "@/lib/domain/types"
 
@@ -84,7 +85,8 @@ export function buildProductDetail(s: AppState, pid: string, now: Date, role: Ro
   const { byLot, byProduct } = totals(s.moves)
   const stock = byProduct.get(pid) ?? 0
   const hasOpen = s.orders.some((o) => o.pid === pid && isOpen(o))
-  const state = stockState(p, stock, hasOpen)
+  const simple = isSimple(s.settings)
+  const state = stockState(p, stock, hasOpen, simple)
   const whName = (id: string) => s.wholesalers.find((w) => w.id === id)?.name ?? "未設定"
   const isNurse = role === "staff"
 
@@ -150,7 +152,8 @@ export function buildProductDetail(s: AppState, pid: string, now: Date, role: Ro
     unit: p.unit,
     stock,
     state,
-    stateLabel: STOCK_STATE_LABEL[state],
+    // シンプル表示は定数を使わないので、発注中のほかは状態の名前を出さない（元のアプリと同じ）
+    stateLabel: simple && state === "none" ? "" : STOCK_STATE_LABEL[state],
     category: s.categories.find((c) => c.id === p.cat)?.name ?? "未分類",
     spec: p.spec,
     maker: p.maker,
@@ -181,7 +184,7 @@ export interface OrderForm {
   product: ProductTile
   unit: string
   stock: number
-  /** 最初に入れておく数（定数まで足りない分） */
+  /** 最初に入れておく数（定数まで足りない分。シンプル表示はいつもの発注数） */
   defaultQty: number
   /** 最初に選んでおく卸業者（いつもの卸業者。使っていなければ先頭） */
   defaultWid: string
@@ -205,7 +208,7 @@ export function buildOrderForm(s: AppState, pid: string, role: Role): OrderForm 
     product: { id: p.id, name: p.name, img: productImageSrc(p.img), cat: p.cat, low: false },
     unit: p.unit,
     stock,
-    defaultQty: defaultOrderQty(p.par, p.oqd, stock),
+    defaultQty: defaultOrderQty(p.par, p.oqd, stock, isSimple(s.settings)),
     defaultWid: wholesalers.some((w) => w.id === p.wh) ? p.wh : (wholesalers[0]?.id ?? p.wh),
     wholesalers,
     showPrice,

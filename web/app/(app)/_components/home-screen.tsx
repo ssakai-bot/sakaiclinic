@@ -69,7 +69,7 @@ function SectionHead({ title, note, className }: { title: string; note?: string;
  * 写真の枠を並べる。押すと物品の詳細。
  * 列の数：スマホ 3／タブレット 5／PC（サイドバーの右の本文）は 5、1280px〜 6、1536px〜 7
  */
-function TileGrid({ items, showLow }: { items: ProductTile[]; showLow?: boolean }) {
+export function TileGrid({ items, showLow }: { items: ProductTile[]; showLow?: boolean }) {
   const { openDetail } = useSheets()
   return (
     <ul className="grid grid-cols-3 gap-2 md:grid-cols-5 md:gap-3 xl:grid-cols-6 2xl:grid-cols-7">
@@ -119,16 +119,20 @@ function SummaryTrigger({
   count,
   unit,
   label,
+  onClick,
 }: {
   value: Panel
   count: number
   unit: string
   label: string
+  /** 押したときにすること（シンプル表示の「物品」：検索欄を開く・もう一度押すと閉じる） */
+  onClick?: () => void
 }) {
   return (
     // 選んでいるタブ：数と名前を primary（緑）・名前を太字にし、白い面に薄い影と緑の細い線で浮かせる
     <TabsTrigger
       value={value}
+      onClick={onClick}
       // キーボードで選んだときの枠は、既定の3重（灰色の太い輪＋線＋外線）だと選択中の緑の輪と重なって太く見えるので、2px の輪1本だけにする
       // PC のサイドバーでは横長の1行（左に名前、右に数）。選んでいる行は分類の札と同じ primary の淡い面
       className="group/summary h-auto flex-col gap-0.5 py-2 data-active:shadow-sm data-active:ring-1 data-active:ring-primary/40 focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none lg:flex-row-reverse lg:items-baseline lg:justify-between lg:px-3 lg:hover:bg-muted lg:data-active:bg-primary/10 lg:data-active:shadow-none"
@@ -262,6 +266,23 @@ function FilteredResults({
   )
 }
 
+/** シンプル表示の「物品」：使っている物品すべてを、分類ごとの見出しで並べる（元のアプリの「物品を選んで発注」） */
+function AllByCategory({ items, categories }: { items: SearchItem[]; categories: CategoryChip[] }) {
+  return (
+    <>
+      {categories.map((c) => {
+        const rows = items.filter((p) => p.cat === c.id)
+        return rows.length ? (
+          <div key={c.id} className="flex flex-col gap-2">
+            <h3 className="type-body px-1 text-muted-foreground">{c.name}</h3>
+            <TileGrid items={rows} />
+          </div>
+        ) : null
+      })}
+    </>
+  )
+}
+
 /** now：ページを開いた時刻（ISO）。「今日」「あと○日」の基準 */
 export function HomeScreen({ now }: { now: string }) {
   const { state, me } = useStore()
@@ -270,7 +291,9 @@ export function HomeScreen({ now }: { now: string }) {
   const view = React.useMemo(() => buildHomeView(state, new Date(now)), [state, now])
   const [panel, setPanel] = React.useState<Panel>("low")
   const [scanOpen, setScanOpen] = React.useState(false)
-  const { open: searchOpen, query, setQuery, cats, setCats, inputRef } = useHomeSearch()
+  const { open: searchOpen, query, setQuery, cats, setCats, inputRef, toggle: toggleSearch } = useHomeSearch()
+  // シンプル表示（管理 > 設定）：要約は「物品・発注中・期限間近」。在庫の数・定数・QR（使った）は出さない
+  const simple = view.simple
 
   // 検索の文字を入れるか分類の札を選んだら、少ない物だけでなく、使っている物品すべてから探す
   const q = query.trim().toLowerCase()
@@ -323,11 +346,14 @@ export function HomeScreen({ now }: { now: string }) {
                 <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
               </InputGroupButton>
             ) : null}
-            {/* 物品のQRを読んで「使った」を登録する入口。検索欄の中にアイコンだけで小さく置く */}
-            <InputGroupButton size="icon-sm" aria-label="QRを読む" onClick={() => setScanOpen(true)}>
-              {/* 左の虫眼鏡（大きい検索欄で 18px）と同じ大きさ */}
-              <HugeiconsIcon icon={QrCodeIcon} strokeWidth={2} className="size-4.5" />
-            </InputGroupButton>
+            {/* 物品のQRを読んで「使った」を登録する入口。検索欄の中にアイコンだけで小さく置く。
+                シンプル表示は「使った」を登録しないので出さない */}
+            {simple ? null : (
+              <InputGroupButton size="icon-sm" aria-label="QRを読む" onClick={() => setScanOpen(true)}>
+                {/* 左の虫眼鏡（大きい検索欄で 18px）と同じ大きさ */}
+                <HugeiconsIcon icon={QrCodeIcon} strokeWidth={2} className="size-4.5" />
+              </InputGroupButton>
+            )}
           </InputGroupAddon>
         </InputGroup>
       </form>
@@ -351,8 +377,13 @@ export function HomeScreen({ now }: { now: string }) {
             filtering && "max-lg:hidden"
           )}
         >
-          <SummaryTrigger value="low" count={view.low.length} unit="品" label="定数以下" />
-          <SummaryTrigger value="ord" count={view.orderedCount} unit="件" label="発注済み" />
+          {simple ? (
+            // シンプル表示：「物品」を押すと検索欄（と分類の札）を開いてすぐ打てるように。もう一度押すと閉じる
+            <SummaryTrigger value="low" count={view.activeCount} unit="品" label="物品" onClick={toggleSearch} />
+          ) : (
+            <SummaryTrigger value="low" count={view.low.length} unit="品" label="定数以下" />
+          )}
+          <SummaryTrigger value="ord" count={view.orderedCount} unit="件" label={simple ? "発注中" : "発注済み"} />
           <SummaryTrigger value="exp" count={view.expiring.length} unit="件" label="期限間近" />
         </TabsList>
       </aside>
@@ -365,16 +396,25 @@ export function HomeScreen({ now }: { now: string }) {
             {/* 3つとも常に描いておき（forceMount）、選んでいない物は隠す。
                 見出しは PC だけ（スマホ・タブレットは上のタブが見出しの代わり） */}
             <TabsContent value="low" forceMount className={PANEL}>
-              <SectionHead title="定数以下" note={`${view.low.length}品`} className={PC_ONLY} />
-              {view.low.length ? (
-                <TileGrid items={view.low} />
+              {simple ? (
+                <>
+                  <SectionHead title="物品を選んで発注" note={`${view.activeCount}品`} className={PC_ONLY} />
+                  <AllByCategory items={view.search} categories={view.categories} />
+                </>
               ) : (
-                <EmptyState icon={CheckmarkCircle02Icon} title="少ない物はありません" />
+                <>
+                  <SectionHead title="定数以下" note={`${view.low.length}品`} className={PC_ONLY} />
+                  {view.low.length ? (
+                    <TileGrid items={view.low} />
+                  ) : (
+                    <EmptyState icon={CheckmarkCircle02Icon} title="少ない物はありません" />
+                  )}
+                </>
               )}
             </TabsContent>
 
             <TabsContent value="ord" forceMount className={PANEL}>
-              <SectionHead title="発注済み" note={`${view.orderedCount}件`} className={PC_ONLY} />
+              <SectionHead title={simple ? "発注中" : "発注済み"} note={`${view.orderedCount}件`} className={PC_ONLY} />
               {view.ordered.length ? (
                 // 卸業者のカードは縦に積む（PC ではカードの中の行を2〜3列に並べる）
                 <div className="flex flex-col gap-3">
