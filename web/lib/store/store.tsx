@@ -66,7 +66,7 @@ interface Store {
 const STORAGE_KEY = "saito-zaiko-web"
 const STORAGE_VERSION = 1
 /** 例のデータの「使う・使わない」の版。直したら上げる */
-const DEMO_REV = 4
+const DEMO_REV = 5
 /** DEMO_REV 3 で名前を表（発注先リスト）に合わせた物品。保存済みの端末にも一度だけ反映する */
 const RENAMED_IDS: ReadonlySet<string> = new Set(["P-003", "P-009", "P-052", "P-057", "P-058", "P-104"])
 
@@ -111,12 +111,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       // 例のデータの「使う・使わない」を直したときは DEMO_REV を上げる。その1回だけ、保存済みの端末にも反映する
       const applyActive = saved.rev !== DEMO_REV
       const demoActive = new Map(demoState.products.map((p) => [p.id, p.active]))
+      const demoTrack = new Map(demoState.products.map((p) => [p.id, p.track]))
       const demoName = new Map(demoState.products.map((p) => [p.id, p.name]))
       setState({
         ...saved.state,
         products: saved.state.products.map((p) => {
           let q = !p.img && PHOTO_IDS.has(p.id) ? { ...p, img: `img/${p.id}.jpg` } : p
           if (applyActive && demoActive.has(q.id)) q = { ...q, active: demoActive.get(q.id) as boolean }
+          if (applyActive && demoTrack.has(q.id)) q = { ...q, track: demoTrack.get(q.id) as boolean }
           if (applyActive && RENAMED_IDS.has(q.id)) q = { ...q, name: demoName.get(q.id) as string }
           return q
         }),

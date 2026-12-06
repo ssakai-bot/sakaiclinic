@@ -189,7 +189,7 @@
    },
    "par": 1,
    "oqd": 1,
-   "track": true,
+   "track": false,
    "active": true,
    "note": "",
    "img": "img/P-005.jpg"
@@ -250,7 +250,7 @@
    },
    "par": 3,
    "oqd": 1,
-   "track": true,
+   "track": false,
    "active": true,
    "note": "",
    "img": "img/P-008.jpg"
@@ -289,7 +289,7 @@
    },
    "par": 3,
    "oqd": 1,
-   "track": true,
+   "track": false,
    "active": true,
    "note": "",
    "img": "img/P-010.jpg"
@@ -413,7 +413,7 @@
    },
    "par": 1,
    "oqd": 1,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": ""
@@ -497,7 +497,7 @@
    },
    "par": 0.5,
    "oqd": 1,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": ""
@@ -580,7 +580,7 @@
    },
    "par": 1,
    "oqd": 1,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": "img/P-025.jpg"
@@ -600,7 +600,7 @@
    },
    "par": 1,
    "oqd": 1,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": ""
@@ -680,7 +680,7 @@
    },
    "par": 0.5,
    "oqd": 1,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": "img/P-031.jpg"
@@ -1344,7 +1344,7 @@
    },
    "par": 0.5,
    "oqd": 1,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": "img/P-064.jpg"
@@ -1609,7 +1609,7 @@
    },
    "par": 0.5,
    "oqd": 1,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": "img/P-078.jpg"
@@ -1651,7 +1651,7 @@
    },
    "par": 0.5,
    "oqd": 1,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": "img/P-080.jpg"
@@ -1798,7 +1798,7 @@
    },
    "par": 3,
    "oqd": 1,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": "img/P-088.jpg"
@@ -2755,7 +2755,7 @@
    },
    "par": null,
    "oqd": null,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": "img/P-137.jpg"
@@ -2814,7 +2814,7 @@
    },
    "par": null,
    "oqd": null,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": "img/P-140.jpg"
@@ -2898,7 +2898,7 @@
    },
    "par": null,
    "oqd": null,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": "img/P-144.jpg"
@@ -3543,7 +3543,7 @@
    },
    "par": null,
    "oqd": null,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": "img/P-176.jpg"
@@ -3564,7 +3564,7 @@
    },
    "par": null,
    "oqd": null,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": "img/P-177.jpg"
@@ -3585,7 +3585,7 @@
    },
    "par": null,
    "oqd": null,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": "img/P-178.jpg"
@@ -3955,7 +3955,7 @@
    },
    "par": null,
    "oqd": null,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": "img/P-196.jpg"
@@ -3996,7 +3996,7 @@
    },
    "par": null,
    "oqd": null,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": ""
@@ -4017,7 +4017,7 @@
    },
    "par": null,
    "oqd": null,
-   "track": false,
+   "track": true,
    "active": true,
    "note": "",
    "img": ""
