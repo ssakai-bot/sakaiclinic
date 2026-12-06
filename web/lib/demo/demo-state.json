@@ -925,7 +925,7 @@
    "par": null,
    "oqd": 1,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": "img/P-043.jpg"
   },
@@ -1265,7 +1265,7 @@
    "par": 1,
    "oqd": 1,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": "img/P-060.jpg"
   },
@@ -1282,7 +1282,7 @@
    "par": 1,
    "oqd": 1,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": "img/P-061.jpg"
   },
