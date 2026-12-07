@@ -2336,7 +2336,7 @@
    "par": null,
    "oqd": null,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": ""
   },
@@ -3244,7 +3244,7 @@
    "par": null,
    "oqd": null,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": ""
   },
@@ -3264,7 +3264,7 @@
    "par": null,
    "oqd": null,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": ""
   },
@@ -3283,7 +3283,7 @@
    "par": null,
    "oqd": null,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": ""
   },
@@ -3302,7 +3302,7 @@
    "par": null,
    "oqd": null,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": ""
   },
@@ -3646,7 +3646,7 @@
    "par": null,
    "oqd": null,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": ""
   },
@@ -3895,7 +3895,7 @@
    "par": null,
    "oqd": null,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": ""
   },
@@ -4140,7 +4140,7 @@
    "par": null,
    "oqd": null,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": ""
   },
