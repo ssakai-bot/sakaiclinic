@@ -121,7 +121,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           if (applyActive && demoTrack.has(q.id)) q = { ...q, track: demoTrack.get(q.id) as boolean }
           if (applyActive && RENAMED_IDS.has(q.id)) q = { ...q, name: demoName.get(q.id) as string }
           return q
-        }),
+        }).concat(
+          // 例のデータにあとから足した物品を、保存済みの端末にも出す（ID で見て、まだ無いものだけ足す）
+          demoState.products.filter((d) => !saved.state.products.some((p) => p.id === d.id))
+        ),
       })
       if (saved.state.users.some((u) => u.id === saved.userId)) {
         userRef.current = saved.userId

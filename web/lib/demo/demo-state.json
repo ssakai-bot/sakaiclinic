@@ -416,7 +416,7 @@
    "track": true,
    "active": true,
    "note": "",
-   "img": ""
+   "img": "img/P-017.jpg"
   },
   {
    "id": "P-018",
@@ -500,7 +500,7 @@
    "track": true,
    "active": true,
    "note": "",
-   "img": ""
+   "img": "img/P-021.jpg"
   },
   {
    "id": "P-022",
@@ -603,7 +603,7 @@
    "track": true,
    "active": true,
    "note": "",
-   "img": ""
+   "img": "img/P-026.jpg"
   },
   {
    "id": "P-028",
@@ -3999,7 +3999,7 @@
    "track": true,
    "active": true,
    "note": "",
-   "img": ""
+   "img": "img/P-198.jpg"
   },
   {
    "id": "P-199",
@@ -4041,7 +4041,7 @@
    "track": false,
    "active": true,
    "note": "",
-   "img": ""
+   "img": "img/P-200.jpg"
   },
   {
    "id": "P-201",
@@ -4163,6 +4163,63 @@
    "active": true,
    "note": "",
    "img": "img/P-206.jpg"
+  },
+  {
+   "id": "P-207",
+   "jan": "4987128224463",
+   "name": "ゼップバウンド皮下注2.5mgアテオス",
+   "spec": "2.5mg0.5mL1キット×2キット",
+   "maker": "田辺ファーマ",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 5465,
+    "W-002": 5465
+   },
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-207.jpg"
+  },
+  {
+   "id": "P-208",
+   "jan": "4987128035915",
+   "name": "ゼップバウンド皮下注5mgアテオス",
+   "spec": "5mg0.5mL1キット×2キット",
+   "maker": "田辺ファーマ",
+   "cat": "c6",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {
+    "W-001": 10329,
+    "W-002": 10329
+   },
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "",
+   "img": "img/P-208.jpg"
+  },
+  {
+   "id": "P-209",
+   "jan": "",
+   "name": "クイックチェイサー SARS-CoV-2/Flu A,B",
+   "spec": "10回用",
+   "maker": "ミズホメディー",
+   "cat": "c2",
+   "wh": "W-001",
+   "unit": "箱",
+   "quote": {},
+   "par": null,
+   "oqd": 1,
+   "track": false,
+   "active": true,
+   "note": "卸・単価・JANは未確認",
+   "img": "img/P-209.jpg"
   }
  ],
  "lots": [
