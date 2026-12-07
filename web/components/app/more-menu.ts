@@ -3,6 +3,7 @@ import {
   Clock01Icon,
   DeliveryTruck01Icon,
   Download04Icon,
+  Invoice01Icon,
   QrCodeIcon,
   RefreshIcon,
   Settings01Icon,
@@ -35,6 +36,14 @@ export const MORE_MENU: {
     who: "stock",
     href: "/stocktake",
     hideInSimple: true,
+  },
+  {
+    key: "note",
+    title: "伝票で入荷を登録",
+    description: "伝票の写真から、届いた物品と使用期限を読み取って登録します",
+    icon: Invoice01Icon,
+    who: "stock",
+    href: "/receive-note",
   },
   {
     key: "bywh",

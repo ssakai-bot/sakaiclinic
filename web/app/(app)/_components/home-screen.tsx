@@ -7,11 +7,13 @@ import {
   CheckmarkCircle02Icon,
   DeliveryTruck01Icon,
   FilterIcon,
+  Invoice01Icon,
   PackageReceiveIcon,
   QrCodeIcon,
   Search01Icon,
   StarIcon,
 } from "@hugeicons/core-free-icons"
+import Link from "next/link"
 import { cn } from "cn"
 
 import { categoryIcon } from "@/components/app/category-icon"
@@ -438,6 +440,15 @@ export function HomeScreen() {
               )}
               {/* 発注していない物（サンプルなど）が届いたとき。現場看護師は入荷を登録しない。
                   色は詳細の「入荷を登録」と同じ（緑の淡い面＝在庫が増える） */}
+              {/* 伝票（仕切書・納品書）の写真から、届いた物品と使用期限を読んで登録する（その他の「伝票で入荷を登録」と同じ画面） */}
+              {me.role === "staff" ? null : (
+                <Button asChild variant="receive" size="lg" className="w-full">
+                  <Link href="/receive-note">
+                    <HugeiconsIcon icon={Invoice01Icon} strokeWidth={2} data-icon="inline-start" />
+                    伝票を撮って入荷を登録
+                  </Link>
+                </Button>
+              )}
               {me.role === "staff" ? null : (
                 <Button variant="receive" size="lg" className="w-full" onClick={openPickForReceive}>
                   <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />

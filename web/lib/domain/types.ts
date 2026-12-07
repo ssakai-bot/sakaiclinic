@@ -146,4 +146,9 @@ export interface AppState {
   /** いまの見積単価の名前（「2026年 内科見積」など） */
   quoteName?: string
   quoteLog?: QuoteLogEntry[]
+  /**
+   * 納品書の写真で覚えた番号 → 物品（Product.id）。JAN の無い卸の商品コード（メディセオなど）を、
+   * 一度手で物品を選ぶと覚えて、次から自動で見つける（lib/domain/delivery-note.ts）
+   */
+  noteCodes?: Record<string, string>
 }

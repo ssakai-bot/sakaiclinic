@@ -226,13 +226,16 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
                       </span>
                     </ItemDescription>
                   </ItemContent>
-                  {/* 届いたらここからも登録できる（ホームの発注済みカードの「納品登録」と同じ。‹ で詳細に戻る） */}
-                  <ItemActions>
-                    <Button onClick={() => openReceive({ orderId: o.orderId }, "detail")}>
-                      <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
-                      納品登録
-                    </Button>
-                  </ItemActions>
+                  {/* 届いたらここからも登録できる（ホームの発注済みカードの「納品登録」と同じ。‹ で詳細に戻る）。
+                      現場看護師は入荷を登録しないので出さない */}
+                  {isNurse ? null : (
+                    <ItemActions>
+                      <Button onClick={() => openReceive({ orderId: o.orderId }, "detail")}>
+                        <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
+                        納品登録
+                      </Button>
+                    </ItemActions>
+                  )}
                 </Item>
               </React.Fragment>
             ))}

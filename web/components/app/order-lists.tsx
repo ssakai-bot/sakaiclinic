@@ -90,7 +90,7 @@ function ActionRow({
       <ItemContent className="min-w-0 self-start pt-2.5">
         <ItemTitle className="max-w-full">{title}</ItemTitle>
         <ItemDescription>{description}</ItemDescription>
-        <div className="pt-1.5">{action}</div>
+        {action ? <div className="pt-1.5">{action}</div> : null}
       </ItemContent>
     </Item>
   )
@@ -103,6 +103,8 @@ function ActionRow({
  */
 export function OrderedGroupCard({ group, wide }: { group: OrderedGroup; wide?: boolean }) {
   const { openReceive, openOrderList } = useSheets()
+  // 現場看護師は入荷（納品）を登録しない。発注中の物を見るだけ
+  const isNurse = useStore().me.role === "staff"
   const tone = TONE[group.tone]
   return (
     <Card size="sm" className={cn("ring-2", tone.ring)}>
@@ -158,10 +160,12 @@ export function OrderedGroupCard({ group, wide }: { group: OrderedGroup; wide?: 
                 }
                 // shadcn の Button そのまま（塗りの default＝緑）
                 action={
-                  <Button size="lg" className={ACTION_WIDTH} onClick={() => openReceive({ orderId: r.orderId })}>
-                    <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
-                    納品登録
-                  </Button>
+                  isNurse ? null : (
+                    <Button size="lg" className={ACTION_WIDTH} onClick={() => openReceive({ orderId: r.orderId })}>
+                      <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
+                      納品登録
+                    </Button>
+                  )
                 }
               />
             </Fragment>
