@@ -67,6 +67,13 @@ export function Meta({
  */
 const ACTION_WIDTH = "w-32"
 
+/**
+ * 「納品登録」と「伝票を撮って入荷を登録」の色（塗りの default に重ねて使う）。
+ * 塗りの緑を少しだけ明るくした緑（そのままの濃い緑だと強すぎるため）。物品の詳細の「納品登録」も同じ色
+ */
+export const RECEIVE_ROW_TONE =
+  "bg-[color-mix(in_oklab,var(--primary),white_8%)] hover:bg-[color-mix(in_oklab,var(--primary),white_18%)]"
+
 function ActionRow({
   product,
   title,
@@ -161,7 +168,11 @@ export function OrderedGroupCard({ group, wide }: { group: OrderedGroup; wide?: 
                 // shadcn の Button そのまま（塗りの default＝緑）
                 action={
                   isNurse ? null : (
-                    <Button size="lg" className={ACTION_WIDTH} onClick={() => openReceive({ orderId: r.orderId })}>
+                    <Button
+                      size="lg"
+                      className={cn(ACTION_WIDTH, RECEIVE_ROW_TONE)}
+                      onClick={() => openReceive({ orderId: r.orderId })}
+                    >
                       <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
                       納品登録
                     </Button>

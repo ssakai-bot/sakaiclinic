@@ -22,6 +22,7 @@ import {
   DeliveredList,
   ExpiringList,
   OrderedGroupCard,
+  RECEIVE_ROW_TONE,
 } from "@/components/app/order-lists"
 import { ProductThumb } from "@/components/app/product-thumb"
 import { Button } from "@/components/ui/button"
@@ -419,6 +420,22 @@ export function HomeScreen() {
 
             <TabsContent value="ord" forceMount className={PANEL}>
               <SectionHead title={simple ? "発注中" : "発注済み"} note={`${view.orderedCount}件`} className={PC_ONLY} />
+              {/* 入荷は伝票で登録するのが基本なので、発注中の一覧の一番上に置く。
+                  伝票（仕切書・納品書）の写真から、届いた物品と使用期限を読んで登録する（その他の「伝票で入荷を登録」と同じ画面）。
+                  現場看護師は入荷を登録しないので出さない */}
+              {/* 色は「納品登録」と同じ（RECEIVE_ROW_TONE） */}
+              {me.role === "staff" ? null : (
+                <Button
+                  asChild
+                  size="lg"
+                  className={cn("w-full", RECEIVE_ROW_TONE)}
+                >
+                  <Link href="/receive-note">
+                    <HugeiconsIcon icon={Invoice01Icon} strokeWidth={2} data-icon="inline-start" />
+                    伝票を撮って入荷を登録
+                  </Link>
+                </Button>
+              )}
               {view.ordered.length ? (
                 // 卸業者のカードは縦に積む（PC ではカードの中の行を2〜3列に並べる）
                 <div className="flex flex-col gap-3">
@@ -440,15 +457,6 @@ export function HomeScreen() {
               )}
               {/* 発注していない物（サンプルなど）が届いたとき。現場看護師は入荷を登録しない。
                   色は詳細の「入荷を登録」と同じ（緑の淡い面＝在庫が増える） */}
-              {/* 伝票（仕切書・納品書）の写真から、届いた物品と使用期限を読んで登録する（その他の「伝票で入荷を登録」と同じ画面） */}
-              {me.role === "staff" ? null : (
-                <Button asChild variant="receive" size="lg" className="w-full">
-                  <Link href="/receive-note">
-                    <HugeiconsIcon icon={Invoice01Icon} strokeWidth={2} data-icon="inline-start" />
-                    伝票を撮って入荷を登録
-                  </Link>
-                </Button>
-              )}
               {me.role === "staff" ? null : (
                 <Button variant="receive" size="lg" className="w-full" onClick={openPickForReceive}>
                   <HugeiconsIcon icon={PackageReceiveIcon} strokeWidth={2} data-icon="inline-start" />
