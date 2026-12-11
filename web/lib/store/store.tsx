@@ -66,9 +66,11 @@ interface Store {
 const STORAGE_KEY = "saito-zaiko-web"
 const STORAGE_VERSION = 1
 /** 例のデータの「使う・使わない」の版。直したら上げる */
-const DEMO_REV = 6
+const DEMO_REV = 9
+/** DEMO_REV 9 で規格・JAN を直した物品。保存済みの端末にも一度だけ反映する */
+const RESPEC_IDS: ReadonlySet<string> = new Set(["P-132", "P-133", "P-210"])
 /** DEMO_REV 3 で名前を表（発注先リスト）に合わせた物品。保存済みの端末にも一度だけ反映する */
-const RENAMED_IDS: ReadonlySet<string> = new Set(["P-003", "P-009", "P-052", "P-057", "P-058", "P-104"])
+const RENAMED_IDS: ReadonlySet<string> = new Set(["P-003", "P-009", "P-052", "P-057", "P-058", "P-104", "P-210"])
 
 interface Saved {
   v: number
@@ -113,6 +115,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const demoActive = new Map(demoState.products.map((p) => [p.id, p.active]))
       const demoTrack = new Map(demoState.products.map((p) => [p.id, p.track]))
       const demoName = new Map(demoState.products.map((p) => [p.id, p.name]))
+      const demoById = new Map(demoState.products.map((p) => [p.id, p]))
       setState({
         ...saved.state,
         products: saved.state.products.map((p) => {
@@ -120,6 +123,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           if (applyActive && demoActive.has(q.id)) q = { ...q, active: demoActive.get(q.id) as boolean }
           if (applyActive && demoTrack.has(q.id)) q = { ...q, track: demoTrack.get(q.id) as boolean }
           if (applyActive && RENAMED_IDS.has(q.id)) q = { ...q, name: demoName.get(q.id) as string }
+          const d = applyActive && RESPEC_IDS.has(q.id) ? demoById.get(q.id) : undefined
+          if (d) q = { ...q, spec: d.spec, jan: d.jan, note: d.note }
           return q
         }).concat(
           // 例のデータにあとから足した物品を、保存済みの端末にも出す（ID で見て、まだ無いものだけ足す）
