@@ -1466,7 +1466,7 @@
    "track": false,
    "active": true,
    "note": "",
-   "img": ""
+   "img": "img/P-070.jpg"
   },
   {
    "id": "P-071",
@@ -2253,7 +2253,7 @@
    "par": null,
    "oqd": null,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": ""
   },
@@ -2297,7 +2297,7 @@
    "track": false,
    "active": true,
    "note": "",
-   "img": ""
+   "img": "img/P-114.jpg"
   },
   {
    "id": "P-115",
@@ -2316,7 +2316,7 @@
    "par": null,
    "oqd": null,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": ""
   },
@@ -2356,7 +2356,7 @@
    "par": null,
    "oqd": null,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": ""
   },
@@ -3203,7 +3203,7 @@
    "par": null,
    "oqd": null,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": ""
   },
@@ -3795,7 +3795,7 @@
    "track": false,
    "active": true,
    "note": "",
-   "img": ""
+   "img": "img/P-188.jpg"
   },
   {
    "id": "P-189",
@@ -3836,7 +3836,7 @@
    "track": false,
    "active": true,
    "note": "",
-   "img": ""
+   "img": "img/P-190.jpg"
   },
   {
    "id": "P-191",
@@ -3854,7 +3854,7 @@
    "par": null,
    "oqd": null,
    "track": false,
-   "active": true,
+   "active": false,
    "note": "",
    "img": ""
   },
@@ -3877,7 +3877,7 @@
    "track": false,
    "active": true,
    "note": "",
-   "img": ""
+   "img": "img/P-192.jpg"
   },
   {
    "id": "P-193",
@@ -3918,7 +3918,7 @@
    "track": false,
    "active": true,
    "note": "",
-   "img": ""
+   "img": "img/P-194.jpg"
   },
   {
    "id": "P-195",
