@@ -66,7 +66,7 @@ interface Store {
 const STORAGE_KEY = "saito-zaiko-web"
 const STORAGE_VERSION = 1
 /** 例のデータの「使う・使わない」の版。直したら上げる */
-const DEMO_REV = 9
+const DEMO_REV = 10
 /** DEMO_REV 9 で規格・JAN を直した物品。保存済みの端末にも一度だけ反映する */
 const RESPEC_IDS: ReadonlySet<string> = new Set(["P-132", "P-133", "P-210"])
 /** DEMO_REV 3 で名前を表（発注先リスト）に合わせた物品。保存済みの端末にも一度だけ反映する */
