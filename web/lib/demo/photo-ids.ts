@@ -101,6 +101,7 @@ export const PHOTO_IDS: ReadonlySet<string> = new Set([
   "P-107",
   "P-108",
   "P-109",
+  "P-110",
   "P-111",
   "P-113",
   "P-114",
