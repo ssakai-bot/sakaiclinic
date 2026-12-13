@@ -33,11 +33,11 @@ npm install        # 初回だけ。使う部品をダウンロードする
 npm run dev        # 開発用のサーバーを起動する
 ```
 
-ブラウザで `http://localhost:3000` を開きます。最初は例のデータ（元のアプリの `seed()` の結果）で動きます。
+ブラウザで `http://localhost:3000` を開くと、ログインの画面が出ます。
 
-- 役割を試すには：右上のメニュー →「使う人の切り替え（試作用）」
-- 最初の状態に戻すには：管理者でメニュー →「例のデータに戻す」
-- データはその端末のブラウザ（localStorage）に保存されます。ほかの端末とは共有されません（[docs/07-roadmap.md](docs/07-roadmap.md)）
+- アカウントと役割の作り方：[docs/10-supabase.md](docs/10-supabase.md) §10.6
+- データは Supabase にあり、全員が同じ内容を見ます。**開発用のサーバーも本番と同じデータベースにつながります**
+- ログインを使わず例のデータで試すには：[docs/10-supabase.md](docs/10-supabase.md) §10.9
 
 ## よく使う命令
 
@@ -57,15 +57,17 @@ components/ui/  shadcn/ui の基本の部品
 components/app/ このアプリ専用の部品・作業のシート
 lib/domain/     在庫の決まり（計算だけ）
 lib/view/       画面に出す形を作る
-lib/store/      データの置き場所（localStorage）
+lib/store/      データの置き場所
+lib/supabase/   Supabase の接続先と読み書き
 lib/demo/       例のデータ
+supabase/       データベースの表と権限を作る SQL
 public/img/     物品の写真
 docs/           仕組みの解説
 ```
 
 ## 使っている主な技術
 
-Next.js 16 ／ React 19 ／ TypeScript ／ Tailwind CSS v4 ／ shadcn/ui（Radix、style Mira）／ Hugeicons ／ sonner ／ qrcode-generator ／ jsQR
+Next.js 16 ／ React 19 ／ TypeScript ／ Tailwind CSS v4 ／ shadcn/ui（Radix、style Mira）／ Supabase（supabase-js）／ Hugeicons ／ sonner ／ qrcode-generator ／ jsQR
 
 ## 開発の決まり
 
@@ -73,4 +75,5 @@ Next.js 16 ／ React 19 ／ TypeScript ／ Tailwind CSS v4 ／ shadcn/ui（Radix
 - 在庫の決まりを変えるときは `lib/domain/` を直し、元のアプリとの違いを [docs/08-decisions.md](docs/08-decisions.md) に書く。
 - 見た目を変えるときは [DESIGN.md](DESIGN.md) も直す。
 - `components/ui/` の shadcn の部品は、なるべく直接直さない（更新を受け取れるように）。
-- キー・パスワードは `.env.local` に書き、GitHub には上げない。
+- 秘密の鍵（secret key / service_role）とパスワードは、リポジトリに書かない。Supabase の公開用の鍵だけは `lib/supabase/config.ts` に置いてある。
+- 表や権限を変えるときは、`supabase/` の SQL も同じ内容に直す。
