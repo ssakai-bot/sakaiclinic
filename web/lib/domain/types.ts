@@ -132,7 +132,17 @@ export interface QuoteLogEntry {
   whChanged: number
 }
 
+/** 購入の記録（管理 > 購入の統計） */
+export interface PurchaseHistory {
+  quoteName: string
+  names: Record<string, string>
+  /** [日付 "2025-04-03", JAN（JAN の無い物品は物品ID）, 数, 卸 "A"＝アルフレッサ／"M"＝メディセオ] */
+  rows: [string, string, number, string][]
+}
+
 export interface AppState {
+  /** Supabase にある購入の記録。無いときはアプリに入っている物を使う */
+  purchases?: PurchaseHistory
   settings: Settings
   users: User[]
   categories: Category[]

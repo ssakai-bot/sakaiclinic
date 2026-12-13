@@ -1,9 +1,15 @@
 "use client"
 
-// 在庫のデータの置き場所。例のデータ（demoState）から始まり、「使った」などの操作で中身が変わる。
-// 中身はこの端末のブラウザ（localStorage）に保存し、読み込み直しても残る（元のアプリと同じ。ほかの人とは共有しない）。
-// 「例のデータに戻す」で最初の状態に戻る。のちに Supabase に置き換えるときは、このファイルの中だけを変える（画面は useStore を使うだけ）
+// データの置き場所。「使った」などの操作で中身が変わる。
+// ログインしているときは、全部（物品・発注・入荷・出入り・設定・使う人）を Supabase で全員と共有する（lib/supabase/shared.ts）。
+// この端末に残すのは、ログインの状態と画面の明るさだけ。
+// ログインを使わないとき（公開鍵が空）は今までどおり、例のデータから始めてこの端末の localStorage に保存する。
+// 画面は useStore を使うだけなので、置き場所を変えるときはこのファイルの中だけを直す
 import * as React from "react"
+import { toast } from "sonner"
+
+import { useAuth } from "@/components/app/auth-gate"
+import { MasterStatus } from "@/components/app/master-status"
 
 import {
   cancelGroup,
@@ -24,6 +30,8 @@ import { isSimple } from "@/lib/domain/simple"
 import type { AppState, User } from "@/lib/domain/types"
 import { PHOTO_IDS } from "@/lib/demo/photo-ids"
 import { demoCurrentUserId, demoState } from "@/lib/demo/state"
+import { LOGIN_ENABLED } from "@/lib/supabase/config"
+import { applyChanges, diffShared, importMaster, importPurchases, loadShared, watchShared } from "@/lib/supabase/shared"
 
 interface Store {
   state: AppState
@@ -45,7 +53,7 @@ interface Store {
   addUsedUp: (lotId: string) => string
   /** お気に入りに入れる・外す */
   toggleFav: (pid: string) => void
-  /** 使う人を切り替える（試作用。本番ではログインした人） */
+  /** 使う人を切り替える（ログインを使わないときだけ。ログインしているときは本人のまま） */
   setUser: (userId: string) => void
   /** 例のデータに戻す（この画面で登録した内容を消す。使っている人はそのまま） */
   reset: () => void
@@ -103,10 +111,104 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // 保存した中身を読み終えたか。読む前に書くと、保存した中身を例のデータで上書きしてしまう
   const [loaded, setLoaded] = React.useState(false)
 
+  // ここから、ログインしているときのデータの共有
+  const { account } = useAuth()
+  const accountId = account?.id
+  const accountRole = account?.role
+  const [shared, setShared] = React.useState<"loading" | "empty" | "error" | "ready">("loading")
+  const [attempt, setAttempt] = React.useState(0)
+  const [importing, setImporting] = React.useState(false)
+  // Supabase にある内容。state がこれと変わったら、変わったぶんを書き込む
+  const synced = React.useRef<AppState | null>(null)
+  // 書き込みは順番に（前の書き込みが終わってから次を送る）
+  const queue = React.useRef<Promise<void>>(Promise.resolve())
+  const writes = React.useRef(0)
+
+  const applyShared = React.useCallback((next: AppState) => {
+    synced.current = next
+    setState(next)
+    setShared("ready")
+  }, [])
+
+  React.useEffect(() => {
+    if (!accountId) return
+    let stale = false
+    void (async () => {
+      try {
+        let next = await loadShared()
+        if (stale) return
+        if (!next.products.length) {
+          setShared("empty")
+          return
+        }
+        if (accountRole === "admin" && !next.purchases) {
+          // 入れられなくても、アプリに入っている購入履歴で統計は出る
+          await importPurchases().catch(() => {})
+          next = await loadShared()
+        }
+        if (!stale) applyShared(next)
+      } catch {
+        if (!stale) setShared("error")
+      }
+    })()
+    return () => {
+      stale = true
+    }
+  }, [accountId, accountRole, attempt, applyShared])
+
+  React.useEffect(() => {
+    const prev = synced.current
+    if (!prev || shared !== "ready" || prev === state) return
+    synced.current = state
+    const payload = diffShared(prev, state)
+    if (!payload) return
+    writes.current += 1
+    queue.current = queue.current
+      .then(() => applyChanges(payload))
+      .catch(async () => {
+        toast.error("保存できませんでした", { description: "通信と権限を確認してください。最新の内容に戻します。" })
+        // 画面と Supabase が食い違ったままにしないよう、読み直す
+        await loadShared().then(applyShared, () => setShared("error"))
+      })
+  }, [shared, state, applyShared])
+
+  // ほかの端末で変わったら読み直す。自分の書き込みが残っているときは、終わってから
+  React.useEffect(() => {
+    if (shared !== "ready") return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const refresh = async () => {
+      const before = writes.current
+      await queue.current
+      const next = await loadShared().catch(() => null)
+      // 読んでいるあいだに自分が書いたら捨てる（その書き込みの知らせで、もう一度読む）
+      if (next && before === writes.current) applyShared(next)
+    }
+    const stop = watchShared(() => {
+      clearTimeout(timer)
+      timer = setTimeout(() => void refresh(), 400)
+    })
+    return () => {
+      clearTimeout(timer)
+      stop()
+    }
+  }, [shared, applyShared])
+
+  const importToRemote = async () => {
+    setImporting(true)
+    try {
+      await importMaster(demoState)
+      setShared("loading")
+      setAttempt((n) => n + 1)
+    } catch {
+      toast.error("台帳に入れられませんでした", { description: "通信を確認して、もう一度お試しください。" })
+    }
+    setImporting(false)
+  }
+
   // 開いたときに、この端末に保存した中身を読む。サーバーで描いた最初の画面（例のデータ）と食い違わないよう、
   // 描いたあと（effect）で読み込む。読み込みは外の保存場所との同期なので、ここで state を入れ替える
   React.useEffect(() => {
-    const saved = loadSaved()
+    const saved = LOGIN_ENABLED ? null : loadSaved()
     if (saved) {
       /* eslint-disable react-hooks/set-state-in-effect -- 外の保存場所（localStorage）から一度だけ読み込む */
       // あとから足した写真（public/img）を、保存済みの物品にも出す。物品の写真が空のときだけ入れる（自分で撮った写真は上書きしない）
@@ -142,7 +244,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // 中身が変わるたびに保存する（写真が多くて入りきらないときは保存をあきらめ、画面はそのまま使える）
   React.useEffect(() => {
-    if (!loaded) return
+    if (!loaded || LOGIN_ENABLED) return
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: STORAGE_VERSION, rev: DEMO_REV, state, userId } satisfies Saved))
     } catch {
@@ -152,11 +254,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const context = React.useCallback(
     (): ActionContext => ({
-      userId: userRef.current,
+      userId: accountId ?? userRef.current,
       now: new Date().toISOString(),
-      newId: (prefix) => `${prefix}-${Date.now().toString(36)}${(++seq.current).toString(36)}`,
+      // 別の端末と同じ番号にならないよう、時刻と通し番号に乱数も混ぜる
+      newId: (prefix) =>
+        `${prefix}-${Date.now().toString(36)}${(++seq.current).toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     }),
-    []
+    [accountId]
   )
 
   const addUse = React.useCallback(
@@ -233,7 +337,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setUserId(id)
   }, [])
 
-  const reset = React.useCallback(() => setState(demoState), [])
+  // ログインしているときは、みんなで使うデータを例のデータに戻さない（メニューにも出さない）
+  const reset = React.useCallback(() => {
+    if (!LOGIN_ENABLED) setState(demoState)
+  }, [])
 
   const addStocktake = React.useCallback(
     (changes: StocktakeChange[]) => {
@@ -272,9 +379,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [context]
   )
 
-  const me = React.useMemo(
-    () => state.users.find((u) => u.id === userId) ?? state.users[0],
-    [state.users, userId]
+  const me = React.useMemo<User>(
+    () =>
+      account
+        ? (state.users.find((u) => u.id === account.id) ?? { ...account, active: true })
+        : (state.users.find((u) => u.id === userId) ?? state.users[0]),
+    [account, state.users, userId]
   )
 
   const value = React.useMemo(
@@ -315,6 +425,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       loaded,
     ]
   )
+  // 読めるまでは画面を出さない（例のデータを直してしまわないように）
+  if (account && shared !== "ready") {
+    return (
+      <MasterStatus
+        step={shared}
+        canImport={account.role === "admin"}
+        count={demoState.products.length}
+        busy={importing}
+        onImport={() => void importToRemote()}
+        onRetry={() => {
+          setShared("loading")
+          setAttempt((n) => n + 1)
+        }}
+      />
+    )
+  }
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }
 

@@ -24,6 +24,7 @@ import {
   patchUser,
   patchWholesaler,
 } from "@/lib/domain/master"
+import { LOGIN_ENABLED } from "@/lib/supabase/config"
 import { ROLE_LABEL, type AppState, type Role } from "@/lib/domain/types"
 import { useSimple, useStore } from "@/lib/store/store"
 
@@ -176,7 +177,11 @@ export function UsersTab() {
   const users = state.users.filter((u) => !u.system)
   return (
     <section className="flex flex-col gap-3">
-      <AdminNote>本番では、管理者が追加した人だけがログインできます（自分で登録はできません）。</AdminNote>
+      <AdminNote>
+        {LOGIN_ENABLED
+          ? "人を足すときは、Supabase でアカウントを作り、職員の表に登録します。自分の権限は変えられません。"
+          : "本番では、管理者が追加した人だけがログインできます（自分で登録はできません）。"}
+      </AdminNote>
       <SectionHead title="使う人" note={`${users.filter((u) => u.active).length}／${users.length}人`} />
       {users.map((u) => (
         <Card key={u.id} size="sm">
@@ -193,7 +198,10 @@ export function UsersTab() {
                 </Field>
                 <Field>
                   <FieldLabel htmlFor={`user-role-${u.id}`}>権限</FieldLabel>
-                  <Select value={u.role} onValueChange={(v) => save((s) => patchUser(s, u.id, { role: v as Role }))}>
+                  <Select
+                    value={u.role}
+                    disabled={LOGIN_ENABLED && u.id === me.id}
+                    onValueChange={(v) => save((s) => patchUser(s, u.id, { role: v as Role }))}>
                     <SelectTrigger id={`user-role-${u.id}`} className="w-full">
                       <SelectValue />
                     </SelectTrigger>
@@ -221,10 +229,12 @@ export function UsersTab() {
           </CardContent>
         </Card>
       ))}
-      <Button variant="outline" className="self-start" onClick={() => save((s, newId) => addUser(s, newId("U")))}>
-        <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} data-icon="inline-start" />
-        使う人を追加
-      </Button>
+      {LOGIN_ENABLED ? null : (
+        <Button variant="outline" className="self-start" onClick={() => save((s, newId) => addUser(s, newId("U")))}>
+          <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} data-icon="inline-start" />
+          使う人を追加
+        </Button>
+      )}
     </section>
   )
 }

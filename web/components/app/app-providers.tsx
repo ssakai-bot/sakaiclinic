@@ -4,16 +4,19 @@
 // 画面の切り替えは、どの幅でも上の帯のメニューボタン（AppHeader）。左のサイドバーは置かない（PC で幅を食うだけなので）
 import { StoreProvider } from "@/lib/store/store"
 
+import { AuthGate } from "./auth-gate"
 import { QrUseHandler } from "./qr-use-handler"
 import { SheetsProvider } from "./sheets/sheet-host"
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
-    <StoreProvider>
-      <SheetsProvider>
-        <div className="flex min-h-svh flex-col">{children}</div>
-        <QrUseHandler />
-      </SheetsProvider>
-    </StoreProvider>
+    <AuthGate>
+      <StoreProvider>
+        <SheetsProvider>
+          <div className="flex min-h-svh flex-col">{children}</div>
+          <QrUseHandler />
+        </SheetsProvider>
+      </StoreProvider>
+    </AuthGate>
   )
 }
