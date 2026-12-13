@@ -1,23 +1,18 @@
 // 購入の統計（管理 > 購入の統計。元のアプリの histCalc / vStats と同じ計算）。
 // 購入の記録は今の発注管理データベース（Excel）の購入履歴（purchase-history.json）。
 // 金額は実際に払った額ではなく、購入数 × 物品の見積単価。年度は9月〜翌年8月
-import type { AppState, Product } from "@/lib/domain/types"
+import type { AppState, Product, PurchaseHistory } from "@/lib/domain/types"
 import purchaseHistory from "@/lib/demo/purchase-history.json"
 
 import type { ProductTile } from "./home"
 import { productTile } from "./product-image"
 
-interface History {
-  quoteName: string
-  names: Record<string, string>
-  /** [日付 "2025-04-03", JAN（JAN の無い物品は物品ID）, 数, 卸 "A"＝アルフレッサ／"M"＝メディセオ] */
-  rows: [string, string, number, string][]
-}
-const HISTORY = purchaseHistory as unknown as History
+/** Supabase の購入の記録。無いとき（ログインを使わない）はアプリに入っている物 */
+const historyOf = (s: AppState) => s.purchases ?? (purchaseHistory as unknown as PurchaseHistory)
 
 /** 統計の金額の元になっている見積の名前 */
 export function statsQuoteName(s: AppState): string {
-  return s.quoteName ?? HISTORY.quoteName
+  return s.quoteName ?? historyOf(s).quoteName
 }
 
 interface PurchaseRow {
@@ -37,7 +32,7 @@ function purchaseRows(s: AppState): PurchaseRow[] {
     if (p.jan) byKey.set(p.jan, p)
     byKey.set(p.id, p)
   }
-  return HISTORY.rows.map(([d, jan, n, w]) => {
+  return historyOf(s).rows.map(([d, jan, n, w]) => {
     const p = byKey.get(jan) ?? null
     const wid = w === "A" ? "W-001" : "W-002"
     let price: number | null = null
@@ -150,7 +145,7 @@ export function itemsView(s: AppState, year: number | null, sort: "n" | "amt"): 
   const unknown = new Map<string, { jan: string; name: string; n: number; count: number }>()
   for (const r of rows) {
     if (!r.p) {
-      const u = unknown.get(r.jan) ?? { jan: r.jan, name: HISTORY.names[r.jan] ?? r.jan, n: 0, count: 0 }
+      const u = unknown.get(r.jan) ?? { jan: r.jan, name: historyOf(s).names[r.jan] ?? r.jan, n: 0, count: 0 }
       u.n += r.n
       u.count += 1
       unknown.set(r.jan, u)

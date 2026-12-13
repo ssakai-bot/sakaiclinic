@@ -9,10 +9,12 @@ import {
   Settings01Icon,
   TaskDone01Icon,
   Upload04Icon,
+  Logout01Icon,
   UserSwitchIcon,
 } from "@hugeicons/core-free-icons"
 
 import type { Role } from "@/lib/domain/types"
+import { LOGIN_ENABLED } from "@/lib/supabase/config"
 
 export type Who = "all" | "stock" | "admin"
 
@@ -103,6 +105,13 @@ export const MORE_MENU: {
     who: "all",
   },
   {
+    key: "logout",
+    title: "ログアウト",
+    description: "別の人が使うときは、ログアウトしてください",
+    icon: Logout01Icon,
+    who: "all",
+  },
+  {
     key: "reset",
     title: "例のデータに戻す",
     description: "この端末で登録した内容を消して、最初の状態に戻します",
@@ -116,7 +125,17 @@ export const MORE_MENU: {
  * 現場看護師のメニューは「使う人の切り替え（試作用）」だけ（元のアプリでも看護師は「その他」を開けない）
  */
 export function menuItemsFor(role: Role, simple: boolean, forNurseMenu = false) {
-  return MORE_MENU.filter((m) => !(simple && m.hideInSimple) && (!forNurseMenu || role !== "staff" || m.key === "user"))
+  return MORE_MENU.filter(
+    (m) =>
+      // ログインを使うときは「使う人の切り替え」の代わりに「ログアウト」を出す
+      m.key !== (LOGIN_ENABLED ? "user" : "logout") &&
+      // みんなで使うデータは、例のデータに戻せない
+      !(LOGIN_ENABLED && m.key === "reset") &&
+      // みんなで使うデータは、例のデータに戻せない
+      !(LOGIN_ENABLED && m.key === "reset") &&
+      !(simple && m.hideInSimple) &&
+      (!forNurseMenu || role !== "staff" || m.key === "user" || m.key === "logout")
+  )
 }
 
 export function allowedFor(who: Who, role: Role) {

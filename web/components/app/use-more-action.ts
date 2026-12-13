@@ -7,12 +7,14 @@ import { toast } from "sonner"
 
 import { useStore } from "@/lib/store/store"
 
+import { useAuth } from "./auth-gate"
 import { useSheets } from "./sheets/sheets-context"
 
 export function useMoreAction() {
   const { openUsers, confirm, close } = useSheets()
   const { reset } = useStore()
   const router = useRouter()
+  const { signOut } = useAuth()
   return React.useCallback(
     (m: { key: string; title: string; href?: string }) => {
       // ドロップダウンから押したときは、メニューが閉じ切ってから開く（閉じる途中で別の窓を開くと、
@@ -25,6 +27,17 @@ export function useMoreAction() {
         switch (m.key) {
           case "user":
             openUsers()
+            return
+          case "logout":
+            confirm({
+              title: "ログアウトしますか",
+              description: "次に使うときは、メールアドレスとパスワードを入れます。",
+              okLabel: "ログアウト",
+              onOk: () => {
+                close()
+                signOut()
+              },
+            })
             return
           case "reset":
             confirm({
@@ -42,6 +55,6 @@ export function useMoreAction() {
         }
       }, 0)
     },
-    [openUsers, confirm, close, reset, router]
+    [openUsers, confirm, close, reset, router, signOut]
   )
 }
