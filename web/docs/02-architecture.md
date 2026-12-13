@@ -21,26 +21,29 @@ flowchart TB
   end
   subgraph PHONE["③ 使う人の端末（スマホ・タブレット・PC）"]
     BROWSER["ブラウザ<br/>画面を表示し、ボタンの操作を受け付ける"]
-    LS[("localStorage<br/>この端末だけの保存場所")]
     CAM["カメラ<br/>QR を読む"]
-    BROWSER <--> LS
     CAM --> BROWSER
+  end
+  subgraph SUPA["④ Supabase"]
+    AUTH["ログイン"]
+    DB[("データベース")]
   end
   BUILD -- "公開（デプロイ）" --> SERVER
   BROWSER -- "① 画面をください" --> NEXT
-  NEXT -- "② 例のデータで描いておいた最初の画面" --> BROWSER
+  NEXT -- "② 描いておいた画面とプログラム" --> BROWSER
   BROWSER -- "写真をください" --> IMG
+  BROWSER -- "③ ログイン" --> AUTH
+  BROWSER <-- "④ データを読み書き" --> DB
 ```
 
 ポイントは3つです。
 
-1. **公開する所（Vercel）は「描いておいた最初の画面」と「写真」を渡すだけ**です。在庫のデータはそこにはありません。アプリはビルドのときに**静的なファイル**（HTML・JS・CSS）として書き出してあります（`next.config.ts` の `output: "export"`、[08-decisions.md](08-decisions.md) D21）。
-2. 画面が届いたあと、ブラウザは**その端末の localStorage から保存したデータを読み**、画面を描き直します。
-3. 「使った」などの操作はすべて**ブラウザの中で計算して、localStorage に保存**します。サーバーとは通信しません。
+1. **公開する所（Vercel）は、画面のプログラムと写真を渡すだけ**です。アプリはビルドのときに**静的なファイル**（HTML・JS・CSS）として書き出してあります（`next.config.ts` の `output: "export"`、[08-decisions.md](08-decisions.md) D21）。
+2. **データは Supabase にあります。** ブラウザはログインしたあと、Supabase から直接読み込みます（[10-supabase.md](10-supabase.md)）。
+3. 「使った」などの操作は**ブラウザの中で計算して、変わったぶんを Supabase に書き込みます**。だれが何を読み書きできるかは、データベースが確かめます。
 
-> **localStorage（ローカルストレージ）** とは：ブラウザが、サイトごとに用意している小さな保存場所です。
-> ブラウザを閉じても消えませんが、**その端末・そのブラウザの中だけ**にあり、ほかの端末からは見えません。
-> 大きさは数 MB（ブラウザによる）までです。元のアプリも同じ仕組みを使っています。
+> **静的なファイルと同梱データ**：アプリのファイルに同梱している例のデータは、ログインでは守れません。
+> 本番運用の前に整理します（[issue #4](https://github.com/ssakai-bot/sakaiclinic/issues/4)）。
 
 ## 2.2 アプリの中の4つの層
 
@@ -54,7 +57,7 @@ flowchart TB
   VIEW["<b>② 画面用の形を作る</b><br/>lib/view/<br/>データから、画面に出す形を作る<br/>（例：ホームの「定数以下」の一覧）"]
   DOMAIN["<b>③ 在庫の決まり</b><br/>lib/domain/<br/>在庫の数え方・発注の状態・CSV など<br/>計算だけ。画面も保存も知らない"]
   STORE["<b>④ データの置き場所</b><br/>lib/store/store.tsx<br/>データを持ち、操作を受け付け、保存する"]
-  SAVE[("localStorage<br/>（のちに Supabase）")]
+  SAVE[("Supabase<br/>（lib/supabase/shared.ts）")]
 
   UI -- "画面に出す形をください" --> VIEW
   VIEW -- "在庫の数は？" --> DOMAIN
@@ -73,9 +76,9 @@ flowchart TB
 
 ### なぜ分けるのか
 
-- **③ 在庫の決まり** は、画面にも保存場所にも関係しません。だから、**保存場所を localStorage から Supabase に変えても、決まりのコードはそのまま使えます**。
+- **③ 在庫の決まり** は、画面にも保存場所にも関係しません。だから、保存場所を localStorage から Supabase に変えたときも、**決まりのコードはそのまま使えました**。
 - **① 画面** は、データを直接読まず、② が作った形だけを受け取ります。だから、**データの形が変わっても、画面のコードはあまり変わりません**。
-- **④ 置き場所** は1つのファイル（`lib/store/store.tsx`）だけです。だから、**Supabase に移すときに直す場所が1つに決まっています**（[07-roadmap.md](07-roadmap.md)）。
+- **④ 置き場所** は `lib/store/store.tsx` が受け持ち、表との読み替えは `lib/supabase/shared.ts` にまとめています。置き場所を変えるときに直す場所が決まっています。
 
 ## 2.3 フォルダの地図
 
@@ -112,9 +115,11 @@ web/
 │   │   ├── qr.ts                ←   QR のアドレスの作り方・読み方
 │   │   └── dates.ts             ←   日本時間の日付の計算
 │   ├── view/                    ← ② 画面用の形を作る（画面ごとに1ファイル）
-│   ├── store/store.tsx          ← ④ データの置き場所（localStorage への保存もここ）
+│   ├── store/store.tsx          ← ④ データの置き場所
+│   ├── supabase/                ← Supabase の接続先（config.ts）と読み書き（shared.ts）
 │   └── demo/                    ← 例のデータ（元のアプリの seed() の結果など）
 │
+├── supabase/                    ← データベースの表と権限を作る SQL
 ├── public/img/                  ← 物品の写真（P-001.jpg …）
 ├── docs/                        ← この解説
 ├── DESIGN.md                    ← 見た目の決まり
@@ -130,13 +135,14 @@ Next.js では、**外側の枠（layout）の中に、内側の枠や画面が�
 flowchart TB
   A["app/layout.tsx<br/>html・書体・ダークモード・トーストの置き場所"]
   B["app/(app)/layout.tsx → AppProviders<br/>アプリ全体で使う物を用意する"]
+  G0["AuthGate<br/>ログインした職員だけを通す"]
   C["StoreProvider<br/>④ データの置き場所"]
   D["SheetsProvider<br/>作業のシートを出す場所（1つだけ）"]
   E["app/(app)/page.tsx<br/>ホームのページ"]
   F["AppPage<br/>上の帯（題・メニュー）＋本文"]
   G["HomeScreen<br/>今日の在庫の中身"]
   H["QrUseHandler<br/>QR から開いたときの ?use= を受け取る"]
-  A --> B --> C --> D
+  A --> B --> G0 --> C --> D
   D --> E --> F --> G
   D --> H
 ```
@@ -148,31 +154,28 @@ flowchart TB
 
 ## 2.5 画面を開いたときに起きること
 
-新しいアプリは、**ビルドのときに最初の画面を描いておき、それをそのまま送る**作りです（静的な書き出し。表示が速く、真っ白な時間が短い）。
-ただし、ビルドのときには端末の localStorage も「今日」も分からないので、最初は**例のデータ**と**ビルドした日**で描きます。
-そのあとブラウザで、保存したデータと今日の日付に入れ替えます。
+新しいアプリは、ビルドのときに静的なファイルとして書き出してあります。
+開くと、まずログインを確かめ、Supabase のデータを読み終えてから画面を出します。
 
 ```mermaid
 sequenceDiagram
   participant U as 使う人
   participant B as ブラウザ
-  participant S as Vercel（描いておいた画面）
-  participant L as localStorage
+  participant S as Vercel
+  participant D as Supabase
   U->>B: アドレスを開く
   B->>S: 画面をください
-  Note over S: ビルドのときに、例のデータと<br/>ビルドした日で描いておいた
-  S-->>B: 描いた画面（HTML）とプログラム
-  B->>U: 最初の画面を表示（例のデータ）
-  B->>L: 保存したデータはある？
-  L-->>B: 保存したデータ（あれば）
-  B->>B: データと今日の日付を入れ替えて描き直す<br/>（loaded = true・useNow）
-  B->>U: 自分の端末のデータの画面
+  S-->>B: 画面とプログラム
+  B->>D: ログインしている？
+  D-->>B: していなければ、ログインの画面
+  B->>D: 職員の表にある？
+  B->>D: 全部のデータを読む
+  D-->>B: 役割で読める物だけ
+  B->>U: 画面を表示
 ```
 
-> ここで注意が1つあります。データを読み終える前（`loaded` が false の間）に「使った」を記録すると、
-> そのあと読んだデータで上書きされて消えてしまいます。
-> そのため QR から開いたとき（`?use=`）は、`loaded` が true になるのを待ってから記録しています
-> （`components/app/qr-use-handler.tsx`）。
+> データを読み終える前は画面を出しません。例のデータを直してしまわないためです。
+> QR から開いたとき（`?use=`）も、読み終えてから記録します（`components/app/qr-use-handler.tsx`）。
 
 ## 2.6 使っている技術と、その役目
 
@@ -187,6 +190,7 @@ sequenceDiagram
 | **sonner** | 画面の下に出るお知らせ（トースト） | 「取り消す」付きのお知らせ |
 | **qrcode-generator** | QR の絵を作る | QRラベルの印刷（元のアプリと同じ部品） |
 | **jsQR** | カメラの映像から QR を読む | ブラウザに読む機能（BarcodeDetector）がないときだけ使う（元のアプリと同じ部品） |
+| **Supabase**（supabase-js） | データベース・ログインのサービスと、その部品 | ログイン、データの読み書き、ほかの端末の変更の知らせ |
 | **next-themes** | ライト／ダークの切り替え | 端末の設定に合わせる |
 | **Noto Sans JP**（fontsource） | 日本語の書体 | アプリに同梱（インターネットから取りに行かない） |
 
@@ -205,7 +209,7 @@ flowchart LR
   HOME["ホーム・詳細<br/>使った・発注"]
   RECV["入荷・納品の登録<br/>使用期限の登録"]
   HIST["履歴・棚卸し<br/>QRラベルの印刷"]
-  MASTER["管理（9タブ）<br/>見積の出力・取り込み<br/>例のデータに戻す"]
+  MASTER["管理（9タブ）<br/>見積の出力・取り込み"]
   STAFF --> HOME
   BUYER --> HOME
   BUYER --> RECV
@@ -218,11 +222,10 @@ flowchart LR
 
 - メニューの項目と、それを使える役割は `components/app/more-menu.ts` の1か所で決めています。
 - アドレスを直接開いたときのために、各ページは `RoleGate`（`components/app/role-gate.tsx`）で守っています。
-- 今は**試作用**に「使う人の切り替え」でだれにでもなれます。本番ではログイン（[07-roadmap.md](07-roadmap.md)）に置き換えます。
+- 使う人は**ログインした本人**です。役割は職員の表（`staff`）で決まります。「使う人の切り替え」は、ログインを使わないときだけ出ます。
 
-> **大事な注意**：今の役割のチェックは「画面に出さない」だけです。データはその端末の中にあり、
-> だれでも開発者ツールで見たり書き換えたりできます。**本当に守るには、サーバー側（Supabase）でのチェックが必要**です。
-> これも [07-roadmap.md](07-roadmap.md) の計画に入っています。
+> 画面の出し分けに加えて、**データベース（RLS）も役割を確かめます**。画面をいじっても、決まりに合わない読み書きは断られます。
+> 役割ごとの表は [10-supabase.md](10-supabase.md) §10.5 にあります。
 
 ## 2.8 画面の幅による違い
 

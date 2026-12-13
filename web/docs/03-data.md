@@ -90,7 +90,8 @@ erDiagram
 | `users` | 使う人 | 4 |
 | `settings` | 設定（期限間近の日数・QR のアドレス） | — |
 
-ほかに、見積の名前（`quoteName`）、見積依頼を出力した日時（`lastExport`）、見積の取り込みの記録（`quoteLog`）があります。
+ほかに、見積の名前（`quoteName`）、見積依頼を出力した日時（`lastExport`）、見積の取り込みの記録（`quoteLog`）、納品書の番号と物品の対応（`noteCodes`）、購入の記録（`purchases`）があります。
+件数の列は例のデータのもので、Supabase の中身はこれとは違います。
 
 ## 3.2 在庫の数は「書き換えない」— 出入りの記録を積み上げる
 
@@ -127,7 +128,7 @@ for (const m of moves) {
 - **だれが・いつ・何をしたかが全部残る** → 履歴の画面は、この記録を並べるだけで作れる
 - **取り消しが安全** → 記録を消さず、逆の数（+1）を足すだけ。取り消したこと自体も記録に残る
 - **数が合わないときに原因を追える** → 棚卸しのずれも「棚卸し調整」として残る
-- **複数の端末で同時に記録しても、ぶつかりにくい** → 「書き換え」ではなく「足す」だけなので（Supabase に移すときに効いてくる。[07-roadmap.md](07-roadmap.md)）
+- **複数の端末で同時に記録しても、ぶつかりにくい** → 「書き換え」ではなく「足す」だけなので（Supabase で共有するときに効いている。[10-supabase.md](10-supabase.md)）
 
 > 会計の「仕訳帳」と同じ考え方です。残高を書き換えるのではなく、入出金の記録を積み上げて残高を出します。
 
@@ -225,10 +226,28 @@ flowchart TB
 | 出入り・ロット・発注・操作のまとまり | 頭文字 ＋ 時刻 ＋ 通し番号 | `M-mi9x2k1` | `lib/store/store.tsx` の `newId()` |
 
 元のデータの ID（`M12` など）と重ならないよう、新しい ID には時刻（36進数）を混ぜています。
+別の端末と同じ番号にならないよう、乱数も足しています。
 
 ## 3.8 保存の形
 
-localStorage には、次の形で1つのかたまりとして保存しています（`lib/store/store.tsx`）。
+### ログインして使うとき（今の形）
+
+データは Supabase の表にあります。アプリの中の形（`AppState`）は変えず、`lib/supabase/shared.ts` で表の列と読み替えます。
+
+| `AppState` | Supabase の表 |
+|---|---|
+| `products`（`quote`・`fav` を除く） | `products` |
+| `products[].quote` | `product_quotes` |
+| `products[].fav` | `favorites`（人ごと） |
+| `lots` `orders` `moves` | 同じ名前の表 |
+| `categories` `wholesalers` | 同じ名前の表 |
+| `users` | `staff` |
+| `settings`・`quoteName` | `settings` |
+| `lastExport` `quoteLog` `noteCodes` `purchases` | `export_marks` `quote_logs` `note_codes` `purchases` |
+
+### ログインを使わないとき（公開鍵が空）
+
+localStorage に、次の形で1つのかたまりとして保存します（`lib/store/store.tsx`）。
 
 ```json
 {
@@ -240,7 +259,7 @@ localStorage には、次の形で1つのかたまりとして保存していま
 
 - 保存する場所の名前（キー）は `saito-zaiko-web`。元のアプリ（`saito-zaiko-proto-v2`）とは別なので、**同じブラウザで両方を開いてもデータは混ざりません**。
 - `v` は形の版です。形を変えたら番号を上げ、古い形は読まずに例のデータから始めます（読み違いで壊れたデータを使わないため）。
-- 物品の写真をアプリで撮り直すと、写真は文字（data URL）にして同じ所に入ります。写真が多いと localStorage の容量（数 MB）を超えることがあり、そのときは**保存をあきらめ、画面はそのまま使えます**。写真の置き場所は Supabase に移すときに解決します（[07-roadmap.md](07-roadmap.md)）。
+- 物品の写真をアプリで撮り直すと、写真は文字（data URL）にして同じ所に入ります（ログインして使うときは `products.img`）。localStorage では容量（数 MB）を超えることがあり、そのときは**保存をあきらめ、画面はそのまま使えます**。写真を Supabase Storage に移すのはこれからです（[07-roadmap.md](07-roadmap.md)）。
 
 ## 3.9 例のデータ
 
@@ -250,5 +269,6 @@ localStorage には、次の形で1つのかたまりとして保存していま
 | `lib/demo/state.ts` | 上の JSON を読み、お気に入りを3品入れて、最初のデータ（`demoState`）にする |
 | `lib/demo/purchase-history.json` | 購入の統計に使う購入の記録（今の発注管理の Excel の購入履歴から） |
 
+ログインして使うときの例のデータの役目は、**空の台帳に最初の中身を入れること**だけです（[10-supabase.md](10-supabase.md) §10.7）。
 日時は作った時点からの相対の値なので、日がたつと「あと○日」はずれていきます。
-「その他 > 例のデータに戻す」（管理者）で、いつでも最初の状態に戻せます。
+ログインを使わないときは、「その他 > 例のデータに戻す」（管理者）で最初の状態に戻せます。

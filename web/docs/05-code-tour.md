@@ -24,14 +24,14 @@ sequenceDiagram
   participant U as UseSheet<br/>（components/app/sheets/use-sheet.tsx）
   participant S as StoreProvider<br/>（lib/store/store.tsx）
   participant A as recordUse<br/>（lib/domain/actions.ts）
-  participant L as localStorage
+  participant L as Supabase
   participant V as buildHomeView<br/>（lib/view/home.ts）
   participant H as HomeScreen<br/>（app/(app)/_components/home-screen.tsx）
   U->>S: ① addUse("P-001", 1)
   S->>A: ② recordUse(今のデータ, "P-001", 1, g, ctx)
   A-->>S: ③ 新しいデータ（Move が1つ増えた）
   S->>S: ④ setState（データを入れ替える）
-  S->>L: ⑤ 保存
+  S->>L: ⑤ 変わったぶんを書き込む
   S-->>H: ⑥ データが変わった
   H->>V: ⑦ buildHomeView(新しいデータ)
   V-->>H: ⑧ 画面用の形（定数以下の一覧など）
@@ -79,18 +79,25 @@ const addUse = React.useCallback((pid: string, n: number) => {
   return group
 }, [context])
 
-// データが変わるたびに保存する
+// データが変わるたびに、Supabase にある内容との違いを書き込む
 React.useEffect(() => {
-  if (!loaded) return                // 保存したデータを読み終える前は書かない（上書きを防ぐ）
-  localStorage.setItem("saito-zaiko-web", JSON.stringify({ v: 1, state, userId }))
-}, [loaded, state, userId])
+  const prev = synced.current        // Supabase にある内容
+  if (!prev || shared !== "ready" || prev === state) return
+  synced.current = state
+  const payload = diffShared(prev, state)   // 足した物・直した物だけ
+  if (!payload) return
+  queue.current = queue.current
+    .then(() => applyChanges(payload))      // 順番に書き込む
+    .catch(async () => { /* 「保存できませんでした」と出して、読み直す */ })
+}, [shared, state, applyShared])
 ```
 
 ポイント：
 
 - `setState(新しいデータ)` で**データを丸ごと入れ替え**ます。React はこれを合図に、データを使う部品を描き直します。
-- 保存は「データが変わったら保存する」という**決まりを1つ書いておくだけ**です。操作ごとに保存を書く必要はありません。
-- **Supabase に移すときに直すのは、主にこのファイル**です（[07-roadmap.md](07-roadmap.md)）。
+- 保存は「データが変わったら、違いを書き込む」という**決まりを1つ書いておくだけ**です。操作ごとに保存を書く必要はありません。
+- 表の列との読み替えは `lib/supabase/shared.ts` にあります（[10-supabase.md](10-supabase.md) §10.4）。ログインを使わないときは、同じ場所で localStorage に保存します。
+- **データに項目を足すときは、表（`supabase/` の SQL）と `shared.ts` も直します。**直し忘れると、画面には出ても保存されません。
 
 ## 5.4 ②〜③ 在庫の決まり：新しいデータを計算する
 
@@ -165,7 +172,7 @@ const added = targets.map((m) =>
 | 在庫の決まりを変える（例：使う順番） | `lib/domain/actions.ts`、`lib/domain/stock.ts` |
 | 画面に出す内容を変える（例：ホームの「定数以下」の条件） | `lib/view/home.ts` など、画面ごとの `lib/view/*.ts` |
 | 見た目を変える | その画面の `_components/*.tsx`、共通の部品は `components/app/` |
-| データの形に項目を足す | `lib/domain/types.ts` → 使う所（TypeScript が足りない所を教えてくれる） |
+| データの形に項目を足す | `lib/domain/types.ts` → 使う所（TypeScript が足りない所を教えてくれる）→ `supabase/` の SQL と `lib/supabase/shared.ts`（ここは教えてくれない） |
 | 新しい画面を足す | `app/(app)/新しい名前/page.tsx` を作る → `components/app/more-menu.ts` にメニューを足す |
 | 新しいシートを足す | `components/app/sheets/` に部品を作る → `sheet-host.tsx` と `sheets-context.ts` に登録 |
 | 色・文字の大きさの決まりを変える | `app/globals.css` と [../DESIGN.md](../DESIGN.md) |

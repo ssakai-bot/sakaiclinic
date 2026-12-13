@@ -41,7 +41,7 @@ flowchart LR
 | 元の関数 | 何をしていたか | 新しい場所 | 補足 |
 |---|---|---|---|
 | `seed` `mkProduct` `syncMaster` | 例のデータ・物品の台帳を作る | `lib/demo/demo-state.json`・`lib/demo/state.ts` | `seed()` を実行した**結果**を JSON にして持つ（関数そのものは移していない） |
-| `load` `save` | localStorage を読む・書く | `lib/store/store.tsx` の `loadSaved()` と保存の `useEffect` | キーは `saito-zaiko-web`（元は `saito-zaiko-proto-v2`）。データは混ざらない |
+| `load` `save` | localStorage を読む・書く | `lib/supabase/shared.ts` の `loadShared()`・`applyChanges()`（呼ぶのは `lib/store/store.tsx`） | ログインを使わないときだけ `loadSaved()` と localStorage（キー `saito-zaiko-web`） |
 | グローバル変数 `S` | 今のデータ | `lib/store/store.tsx` の `state`（`useStore()` で読む） | |
 | グローバル変数 `U` | 画面の状態（選んだタブ・検索の文字など） | 各画面の部品の中の `React.useState` | 画面ごとに持つ |
 
@@ -103,7 +103,7 @@ flowchart LR
 | `shCopy` | 発注リスト | `order-list-sheet.tsx` ＋ `buildOrderListText()` |
 | `shExp` | 使用期限の登録 | `expiry-sheet.tsx` ＋ `buildExpiryForm()` |
 | `shEditProd` `loadPhoto` | 物品の編集 | `product-edit-sheet.tsx` |
-| `shUsers` | 使う人の切り替え | `users-sheet.tsx` |
+| `shUsers` | 使う人の切り替え | `users-sheet.tsx`（ログインを使わないときだけ。ログインは `components/app/auth-gate.tsx`） |
 
 ## 6.6 QR
 
