@@ -122,7 +122,7 @@ export const MORE_MENU: {
 
 /**
  * 上の帯のメニュー・その他の画面に出す項目。シンプル表示で隠す物は除く。
- * 現場看護師のメニューは「使う人の切り替え（試作用）」だけ（元のアプリでも看護師は「その他」を開けない）
+ * 現場看護師のメニューは「履歴」と、ログアウト（か、使う人の切り替え）だけ
  */
 export function menuItemsFor(role: Role, simple: boolean, forNurseMenu = false) {
   return MORE_MENU.filter(
@@ -134,7 +134,7 @@ export function menuItemsFor(role: Role, simple: boolean, forNurseMenu = false) 
       // みんなで使うデータは、例のデータに戻せない
       !(LOGIN_ENABLED && m.key === "reset") &&
       !(simple && m.hideInSimple) &&
-      (!forNurseMenu || role !== "staff" || m.key === "user" || m.key === "logout")
+      (!forNurseMenu || role !== "staff" || m.key === "hist" || m.key === "user" || m.key === "logout")
   )
 }
 
