@@ -3,7 +3,7 @@
 // 管理 > 物品・使う物品・期限の対象・期限の一覧（物品を分類ごとに並べる4つの画面）
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { PencilEdit02Icon, PlusSignIcon } from "@hugeicons/core-free-icons"
+import { PencilEdit02Icon, PlusSignIcon, Upload04Icon } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
 import { toast } from "sonner"
 
@@ -17,12 +17,16 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { buildCatalog } from "@/lib/domain/catalog"
 import { toYmd } from "@/lib/domain/dates"
 import { patchProducts } from "@/lib/domain/master"
 import type { Product } from "@/lib/domain/types"
 import { useSimple, useStore } from "@/lib/store/store"
+import { replaceCatalog } from "@/lib/supabase/catalog"
+import { LOGIN_ENABLED } from "@/lib/supabase/config"
 import { expiryListRows, groupByCategory } from "@/lib/view/admin"
 import { productTile } from "@/lib/view/product-image"
+import { readXlsx } from "@/lib/xlsx"
 
 function NothingHere({ title }: { title: string }) {
   return (
@@ -31,6 +35,55 @@ function NothingHere({ title }: { title: string }) {
         <EmptyTitle>{title}</EmptyTitle>
       </EmptyHeader>
     </Empty>
+  )
+}
+
+/** 発注先リストの Excel を取り込む。物品を追加するとき、JAN コードから品名・卸業者・単価を入れるのに使う */
+function CatalogImport() {
+  const { state } = useStore()
+  const [busy, setBusy] = React.useState(false)
+  const fileRef = React.useRef<HTMLInputElement>(null)
+
+  const run = async (file: File | undefined) => {
+    if (!file) return
+    setBusy(true)
+    try {
+      const items = buildCatalog(await readXlsx(await file.arrayBuffer()), state.wholesalers)
+      if (!items.length) {
+        toast.error("取り込める行がありません", { description: "見出しに「JANコード」「商品名」がある Excel を選んでください。" })
+        return
+      }
+      await replaceCatalog(items)
+      toast(`発注先リストを取り込みました（${items.length}品）`)
+    } catch {
+      toast.error("取り込めませんでした", { description: "Excel のファイル（.xlsx）か確かめて、もう一度試してください。" })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Button variant="outline" disabled={busy} onClick={() => fileRef.current?.click()}>
+        <HugeiconsIcon icon={Upload04Icon} strokeWidth={2} data-icon="inline-start" />
+        {busy ? "取り込んでいます…" : "発注先リストを取り込む"}
+      </Button>
+      <AdminNote>
+        Excel の発注先リストを取り込むと、物品を追加するときにバーコードから品名・卸業者・単価が入ります。取り込むたびに、前の一覧と入れ替わります。
+      </AdminNote>
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".xlsx"
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="発注先リストのファイル"
+        onChange={(e) => {
+          void run(e.target.files?.[0])
+          e.target.value = ""
+        }}
+      />
+    </div>
   )
 }
 
@@ -51,6 +104,7 @@ export function ProductsTab() {
           物品を追加
         </Button>
       </div>
+      {LOGIN_ENABLED ? <CatalogImport /> : null}
       <RowCard>
         {products.map((p) => (
           <AdminProductRow

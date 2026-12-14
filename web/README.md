@@ -67,7 +67,7 @@ docs/           仕組みの解説
 
 ## 使っている主な技術
 
-Next.js 16 ／ React 19 ／ TypeScript ／ Tailwind CSS v4 ／ shadcn/ui（Radix、style Mira）／ Supabase（supabase-js）／ Hugeicons ／ sonner ／ qrcode-generator ／ jsQR
+Next.js 16 ／ React 19 ／ TypeScript ／ Tailwind CSS v4 ／ shadcn/ui（Radix、style Mira）／ Supabase（supabase-js）／ Hugeicons ／ sonner ／ qrcode-generator ／ jsQR ／ zxing-wasm
 
 ## 開発の決まり
 
