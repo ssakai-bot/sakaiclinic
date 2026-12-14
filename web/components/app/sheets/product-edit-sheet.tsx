@@ -3,10 +3,11 @@
 // 物品の編集・追加（元のアプリの shEditProd / saveProd と同じ中身。管理者だけ）。
 // 写真（選ぶと 240px に小さくして保存）・品名・規格・メーカー・JAN・分類・いつもの卸業者・単位・定数・いつもの発注数・
 // 卸業者ごとの見積単価・期限の対象・使っている・メモ。
-// 新しく足すとき、同じ物（JAN か品名が同じ）が「使わない」にあれば、使い直すか別の物として足すかを選ぶ
+// 新しく足すとき、同じ物（JAN か品名が同じ）が「使わない」にあれば、使い直すか別の物として足すかを選ぶ。
+// 「バーコードを読む」は、写真から JAN を読み、登録済みならその物品を案内し、発注先リストにあれば項目を入れる
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { Alert02Icon, Camera01Icon } from "@hugeicons/core-free-icons"
+import { Alert02Icon, BarCode01Icon, Camera01Icon } from "@hugeicons/core-free-icons"
 import { toast } from "sonner"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -24,9 +25,12 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { readJanFromPhoto } from "@/lib/barcode-reader"
 import { findInactiveDuplicate, nextProductId, patchProducts, type ProductFields } from "@/lib/domain/master"
 import type { Product } from "@/lib/domain/types"
 import { useSimple, useStore } from "@/lib/store/store"
+import { findInCatalog } from "@/lib/supabase/catalog"
+import { LOGIN_ENABLED } from "@/lib/supabase/config"
 import { productTile } from "@/lib/view/product-image"
 
 import { CautionIcon } from "../caution-icon"
@@ -99,6 +103,13 @@ function draftOf(p: Product | null, defaults: { cat: string; wh: string }): Draf
   }
 }
 
+/** バーコードを読んだ結果。画面の知らせに使う */
+type Scan =
+  | { kind: "reading" }
+  | { kind: "registered"; product: Product; jan: string }
+  | { kind: "filled" | "unknown" | "read"; jan: string }
+  | { kind: "none" | "error" }
+
 export function ProductEditSheet({ pid }: { pid: string | null }) {
   const { state, saveProduct, edit } = useStore()
   // シンプル表示は定数を使わないので、入力欄を出さない（入っている値はそのまま保存する）
@@ -115,6 +126,9 @@ export function ProductEditSheet({ pid }: { pid: string | null }) {
   // 新しく足そうとした物と同じ物が「使わない」にあったとき
   const [duplicate, setDuplicate] = React.useState<Product | null>(null)
   const fileRef = React.useRef<HTMLInputElement>(null)
+  const [scan, setScan] = React.useState<Scan | null>(null)
+  const barcodeRef = React.useRef<HTMLInputElement>(null)
+  const cameraRef = React.useRef<HTMLInputElement>(null)
 
   if (pid && !product) return <p className="type-body">この物品は見つかりませんでした。</p>
 
@@ -178,9 +192,121 @@ export function ProductEditSheet({ pid }: { pid: string | null }) {
     }
   }
 
+  const readBarcode = async (file: File | undefined) => {
+    if (!file) return
+    setScan({ kind: "reading" })
+    try {
+      const jan = await readJanFromPhoto(file)
+      if (!jan) return setScan({ kind: "none" })
+      set("jan", jan)
+      const registered = state.products.find((p) => p.jan === jan && p.id !== pid)
+      if (registered) return setScan({ kind: "registered", product: registered, jan })
+      // 直すときは JAN だけを入れる（いまの内容は上書きしない）
+      if (pid || !LOGIN_ENABLED) return setScan({ kind: "read", jan })
+      const item = await findInCatalog(jan)
+      if (!item) return setScan({ kind: "unknown", jan })
+      setDraft((d) => ({
+        ...d,
+        jan,
+        name: item.name,
+        spec: item.spec || d.spec,
+        maker: item.maker || d.maker,
+        wh: item.wh ?? d.wh,
+        quote: { ...d.quote, ...Object.fromEntries(Object.entries(item.quote).map(([w, v]) => [w, String(v)])) },
+      }))
+      setScan({ kind: "filled", jan })
+    } catch {
+      setScan({ kind: "error" })
+    }
+  }
+
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       <FieldGroup>
+        {/* バーコードの写真から入力 */}
+        <Field>
+          {/* 指で操作する端末（スマホ・タブレット）は、カメラをそのまま起動するボタンを先に出す */}
+          <div className="flex flex-col gap-2">
+            <Button
+              type="button"
+              size="lg"
+              className="hidden touch:inline-flex touch:h-12"
+              disabled={scan?.kind === "reading"}
+              onClick={() => cameraRef.current?.click()}
+            >
+              <HugeiconsIcon icon={BarCode01Icon} strokeWidth={2} data-icon="inline-start" />
+              {scan?.kind === "reading" ? "読んでいます…" : "カメラでバーコードを撮る"}
+            </Button>
+            <Button type="button" variant="outline" disabled={scan?.kind === "reading"} onClick={() => barcodeRef.current?.click()}>
+              <HugeiconsIcon icon={BarCode01Icon} strokeWidth={2} data-icon="inline-start" className="touch:hidden" />
+              <span className="touch:hidden">{scan?.kind === "reading" ? "読んでいます…" : "バーコードの写真から入力"}</span>
+              <span className="hidden touch:inline">撮ってある写真から選ぶ</span>
+            </Button>
+          </div>
+          <input
+            ref={cameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="sr-only"
+            tabIndex={-1}
+            aria-label="カメラでバーコードを撮る"
+            onChange={(e) => {
+              void readBarcode(e.target.files?.[0])
+              e.target.value = ""
+            }}
+          />
+          <input
+            ref={barcodeRef}
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            tabIndex={-1}
+            aria-label="バーコードの写真"
+            onChange={(e) => {
+              void readBarcode(e.target.files?.[0])
+              e.target.value = ""
+            }}
+          />
+          <FieldDescription>バーコードが大きく写るようにします。写真はどこにも送りません</FieldDescription>
+        </Field>
+        {scan && scan.kind !== "reading" ? (
+          <Alert variant={scan.kind === "filled" || scan.kind === "read" ? "default" : "warn"} role="status">
+            <HugeiconsIcon icon={scan.kind === "filled" || scan.kind === "read" ? BarCode01Icon : Alert02Icon} strokeWidth={2} />
+            <AlertTitle>
+              {scan.kind === "registered"
+                ? "この品は登録済みです"
+                : scan.kind === "filled"
+                  ? "発注先リストから入力しました"
+                  : scan.kind === "unknown"
+                    ? "発注先リストにない品です"
+                    : scan.kind === "read"
+                      ? "JANコードを入れました"
+                      : "バーコードを読めませんでした"}
+            </AlertTitle>
+            <AlertDescription className="flex flex-col gap-3">
+              <span>
+                {scan.kind === "registered"
+                  ? `${scan.product.name}（${scan.product.id}${scan.product.spec ? ` ・ ${scan.product.spec}` : ""}${scan.product.active ? "" : " ・ 使わない"}）`
+                  : scan.kind === "filled"
+                    ? "内容を確かめて、分類と単位を選んでから保存してください。"
+                    : scan.kind === "unknown"
+                      ? "JANコードだけ入れました。品名などを入れてください。"
+                      : scan.kind === "read"
+                        ? scan.jan
+                        : "明るい所で、バーコード全体が大きく写るように撮り直してください。"}
+              </span>
+              {scan.kind === "registered" ? (
+                <span>
+                  <Button type="button" variant="outline" onClick={() => openEditProduct(scan.product.id)}>
+                    その物品を開く
+                  </Button>
+                </span>
+              ) : null}
+            </AlertDescription>
+          </Alert>
+        ) : null}
+
         {/* 写真：左に今の写真、右に選ぶボタン */}
         <Field>
           <FieldLabel>写真</FieldLabel>
