@@ -10,7 +10,7 @@ flowchart LR
   subgraph DEVICE["使う人の端末"]
     GATE["ログイン画面<br/>components/app/auth-gate.tsx"]
     STORE["データの置き場所<br/>lib/store/store.tsx"]
-    SYNC["読み書きの係<br/>lib/supabase/shared.ts"]
+    SYNC["データの読み書き<br/>lib/supabase/shared.ts"]
     GATE --> STORE --> SYNC
   end
   subgraph SUPA["Supabase"]

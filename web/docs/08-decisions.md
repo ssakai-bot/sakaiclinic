@@ -183,5 +183,6 @@
 | Vercel・Supabase を有料にする時期（本番で使い始めるとき） | [07-roadmap.md](07-roadmap.md) §7.6 |
 | 元のアプリのような独立した「物品」「発注」の画面が要るか | [../DESIGN.md](../DESIGN.md) §6 |
 | 共用のタブレットでのログインの方法 | [07-roadmap.md](07-roadmap.md) §7.5 |
+| 卸業者へのオンライン発注の送信方式と、承認者 | [11-ordering.md](11-ordering.md) §11.11・§11.12 |
 | 同梱データと旧版の扱い、リポジトリを公開のままにするか | [issue #4](https://github.com/ssakai-bot/sakaiclinic/issues/4) |
 | 本番を新しいアプリに切り替える時期 → **決めた**：この PR を `main` にマージしたとき（D21） | [07-roadmap.md](07-roadmap.md) §7.3 |
