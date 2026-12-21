@@ -2,7 +2,7 @@
 // どれも AppState を書き換えず、新しい AppState を返す（React の state にそのまま渡せるように）。
 // データの置き場所（いまは画面のメモリ、のちに localStorage → Supabase）とは関係なく、ここは計算だけ
 import { totals } from "./stock"
-import type { AppState, Lot, Move, Order } from "./types"
+import type { AppState, CartItem, Lot, Move, Order } from "./types"
 
 /** 操作した人・時刻・新しい ID の作り方。呼ぶ側（ストア）が用意する */
 export interface ActionContext {
@@ -198,6 +198,65 @@ export function createOrder(
     note: o.note,
   }
   return { ...s, orders: [...s.orders, order] }
+}
+
+/**
+ * カゴに入れる。同じ物品がもうカゴにあれば、数を足す（卸業者は新しい入力に、メモは空でなければ新しい入力にする）。
+ * qty が負なら、カゴから引く（「取り消す」で使う）。0 以下になれば、カゴから外す
+ */
+export function addToCart(
+  s: AppState,
+  o: { pid: string; wid: string; qty: number; note: string },
+  ctx: ActionContext
+): AppState {
+  const cart = s.cart ?? []
+  const old = cart.find((c) => c.pid === o.pid)
+  const qty = (old?.qty ?? 0) + o.qty
+  if (qty <= 0) return { ...s, cart: cart.filter((c) => c.pid !== o.pid) }
+  // 引くとき（取り消し）は、最後に入れた人・卸業者・メモを変えない
+  const item: CartItem =
+    o.qty < 0 && old
+      ? { ...old, qty }
+      : { pid: o.pid, wid: o.wid, qty, note: o.note || old?.note || "", by: ctx.userId, at: ctx.now }
+  return { ...s, cart: old ? cart.map((c) => (c.pid === o.pid ? item : c)) : [...cart, item] }
+}
+
+/** カゴの中の数・卸業者・メモを直す（最後に入れた人は変えない） */
+export function editCartItem(
+  s: AppState,
+  pid: string,
+  fields: Partial<Pick<CartItem, "wid" | "qty" | "note">>
+): AppState {
+  return { ...s, cart: (s.cart ?? []).map((c) => (c.pid === pid ? { ...c, ...fields } : c)) }
+}
+
+/** カゴから外す */
+export function removeFromCart(s: AppState, pid: string): AppState {
+  return { ...s, cart: (s.cart ?? []).filter((c) => c.pid !== pid) }
+}
+
+/**
+ * カゴの中身を発注にする（午前・午後の発注）。pids の物品（カゴにあるもの）を、
+ * 「依頼した人＝カゴに入れた人、発注した人＝ctx.userId」の発注済みにして、カゴから外す
+ */
+export function placeCart(s: AppState, pids: readonly string[], ctx: ActionContext): AppState {
+  const chosen = new Set(pids)
+  const items = (s.cart ?? []).filter((c) => chosen.has(c.pid))
+  if (!items.length) return s
+  const orders: Order[] = items.map((c) => ({
+    id: ctx.newId("O"),
+    pid: c.pid,
+    wid: c.wid,
+    qty: c.qty,
+    status: "発注済み",
+    rec: 0,
+    reqBy: c.by,
+    reqAt: c.at,
+    ordBy: ctx.userId,
+    ordAt: ctx.now,
+    note: c.note,
+  }))
+  return { ...s, orders: [...s.orders, ...orders], cart: (s.cart ?? []).filter((c) => !chosen.has(c.pid)) }
 }
 
 /** 発注を取り消す（記録は残し、状態を「取り消し」にする） */

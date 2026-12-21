@@ -192,6 +192,8 @@ export interface OrderForm {
   showPrice: boolean
   /** まだ届いていない同じ物品の発注（二重発注の注意に使う） */
   pending: { orderId: string; orderedOn: string; by: string | null; qty: number; received: number }[]
+  /** もうカゴに入っているとき（入れると数が増える）。最後に入れた人は引き継ぎの仮の人なら null */
+  inCart: { qty: number; by: string | null } | null
 }
 
 export function buildOrderForm(s: AppState, pid: string, role: Role): OrderForm | null {
@@ -212,6 +214,10 @@ export function buildOrderForm(s: AppState, pid: string, role: Role): OrderForm 
     defaultWid: wholesalers.some((w) => w.id === p.wh) ? p.wh : (wholesalers[0]?.id ?? p.wh),
     wholesalers,
     showPrice,
+    inCart: (() => {
+      const c = s.cart?.find((x) => x.pid === pid)
+      return c ? { qty: c.qty, by: personName(s, c.by) } : null
+    })(),
     pending: pending.map((o) => ({
       orderId: o.id,
       orderedOn: monthDayJa(o.ordAt),

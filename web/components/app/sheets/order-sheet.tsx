@@ -1,8 +1,8 @@
 "use client"
 
-// 発注（元のアプリの shReq と同じ流れ）。
-// 数（最初は定数まで足りない分）・卸業者・メモを決めて記録 → シートを閉じて「取り消す」付きのトースト（7秒）。
-// まだ届いていない同じ物の発注があれば、先に注意を出し、「やめる」「それでも発注する」の2つにする（二重発注を防ぐ）
+// 発注のカゴに入れる（現場看護師・在庫担当・管理者のだれでも）。実際の発注は、午前・午後に在庫担当か管理者がカゴからまとめて行う（cart-sheet.tsx）。
+// 数（最初は定数まで足りない分）・卸業者・メモを決めて入れる → シートを閉じて「取り消す」付きのトースト（7秒）。
+// まだ届いていない同じ物の発注があれば、先に注意を出し、「やめる」「それでもカゴに入れる」の2つにする（二重発注を防ぐ）
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Alert02Icon, Building03Icon, ShoppingCart01Icon } from "@hugeicons/core-free-icons"
@@ -26,7 +26,7 @@ import { useSheets } from "./sheets-context"
 const yen = new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" })
 
 export function OrderSheet({ pid }: { pid: string }) {
-  const { state, me, addOrder, cancelOrder } = useStore()
+  const { state, me, addToCart } = useStore()
   const { close } = useSheets()
   // シートを開いた時点の中身で決める（開いている間に数が変わっても、入れた値は動かさない）
   const [form] = React.useState(() => buildOrderForm(state, pid, me.role))
@@ -43,14 +43,15 @@ export function OrderSheet({ pid }: { pid: string }) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (n == null || !chosen) return
-    const orderId = addOrder({ pid, wid: chosen.id, qty: n, note: note.trim() })
+    addToCart({ pid, wid: chosen.id, qty: n, note: note.trim() })
     close()
-    toast(`${name} ${n}${form.unit} を発注しました`, {
+    toast(`${name} ${n}${form.unit} をカゴに入れました`, {
       duration: 7000,
       action: {
         label: "取り消す",
+        // 入れた数だけ引く（同じ物を別の人も入れていたら、その分は残る）
         onClick: () => {
-          cancelOrder(orderId)
+          addToCart({ pid, wid: chosen.id, qty: -n, note: "" })
           toast("取り消しました")
         },
       },
@@ -67,6 +68,17 @@ export function OrderSheet({ pid }: { pid: string }) {
         after={form.stock + (n ?? 0)}
         afterLabel="発注後"
       />
+
+      {form.inCart ? (
+        <Alert>
+          <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} />
+          <AlertTitle>もうカゴに入っています</AlertTitle>
+          <AlertDescription>
+            {form.inCart.by ? `${form.inCart.by} さんが入れた分など、` : ""}いま {form.inCart.qty}
+            {form.unit} 入っています。入れると、その数に足されます。
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
       {form.pending.length ? (
         <Alert variant="warn">
@@ -88,7 +100,7 @@ export function OrderSheet({ pid }: { pid: string }) {
         <Field>
           {/* 見出しの行の右に、選んだ卸業者での合計（単価が分かる人＝在庫担当・管理者だけ）。数を変えるとすぐ変わる */}
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <FieldLabel htmlFor="order-qty">発注する数（{form.unit}）</FieldLabel>
+            <FieldLabel htmlFor="order-qty">必要な数（{form.unit}）</FieldLabel>
             {form.showPrice && chosen ? (
               <FieldDescription aria-live="polite">
                 {chosen.price == null ? (
@@ -157,7 +169,7 @@ export function OrderSheet({ pid }: { pid: string }) {
         </Field>
       </FieldGroup>
 
-      {/* 発注ボタンのすぐ下に、このボタンの意味（記録するだけで、卸業者には送らない）を短く添える */}
+      {/* ボタンのすぐ下に、このボタンの意味（カゴに入れるだけで、発注はまだ）を短く添える */}
       <div className="flex flex-col gap-2">
         {form.pending.length ? (
           <div className="grid grid-cols-2 gap-2">
@@ -165,16 +177,18 @@ export function OrderSheet({ pid }: { pid: string }) {
               やめる
             </Button>
             <Button type="submit" variant="order" size="lg" className="h-12 touch:h-16" disabled={n == null}>
-              それでも発注する
+              それでもカゴに入れる
             </Button>
           </div>
         ) : (
           <Button type="submit" variant="order" size="lg" className="h-12 touch:h-16 w-full" disabled={n == null}>
             <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} data-icon="inline-start" />
-            発注する
+            カゴに入れる
           </Button>
         )}
-        <p className="type-caption">卸業者に注文してから記録します。注文文は「発注リスト」でコピーできます。</p>
+        <p className="type-caption">
+          カゴに入れるだけで、まだ発注にはなりません。午前・午後に、在庫担当か管理者がカゴからまとめて発注します。
+        </p>
       </div>
     </form>
   )

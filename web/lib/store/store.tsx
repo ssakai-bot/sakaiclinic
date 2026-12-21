@@ -12,9 +12,12 @@ import { useAuth } from "@/components/app/auth-gate"
 import { MasterStatus } from "@/components/app/master-status"
 
 import {
+  addToCart,
   cancelGroup,
   cancelOrder,
-  createOrder,
+  editCartItem,
+  placeCart,
+  removeFromCart,
   recordExpiryOps,
   recordReceive,
   recordUse,
@@ -41,8 +44,14 @@ interface Store {
   addUse: (pid: string, n: number) => string
   /** 一度の操作を取り消す */
   cancel: (group: string) => void
-  /** 発注を記録する。戻り値は発注の ID（取り消しに使う） */
-  addOrder: (o: { pid: string; wid: string; qty: number; note: string }) => string
+  /** カゴに入れる（同じ物がカゴにあれば数が増える）。qty が負なら引く（「取り消す」） */
+  addToCart: (o: { pid: string; wid: string; qty: number; note: string }) => void
+  /** カゴの中の数・卸業者・メモを直す */
+  editCart: (pid: string, fields: { wid?: string; qty?: number; note?: string }) => void
+  /** カゴから外す */
+  removeFromCart: (pid: string) => void
+  /** カゴの物を発注にする（午前・午後の発注。在庫担当・管理者） */
+  placeCart: (pids: string[]) => void
   /** 発注を取り消す */
   cancelOrder: (orderId: string) => void
   /** 届いた分を記録する（発注から届いたときは orderId）。戻り値は取り消しに使う操作の番号 */
@@ -282,12 +291,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [context]
   )
 
-  const addOrder = React.useCallback(
+  const addToCartTo = React.useCallback(
     (o: { pid: string; wid: string; qty: number; note: string }) => {
       const ctx = context()
-      const id = ctx.newId("O")
-      setState((s) => createOrder(s, { ...o, id }, ctx))
-      return id
+      setState((s) => addToCart(s, o, ctx))
+    },
+    [context]
+  )
+
+  const editCart = React.useCallback(
+    (pid: string, fields: { wid?: string; qty?: number; note?: string }) =>
+      setState((s) => editCartItem(s, pid, fields)),
+    []
+  )
+
+  const removeCart = React.useCallback((pid: string) => setState((s) => removeFromCart(s, pid)), [])
+
+  const placeCartItems = React.useCallback(
+    (pids: string[]) => {
+      const ctx = context()
+      setState((s) => placeCart(s, pids, ctx))
     },
     [context]
   )
@@ -393,7 +416,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       me,
       addUse,
       cancel,
-      addOrder,
+      addToCart: addToCartTo,
+      editCart,
+      removeFromCart: removeCart,
+      placeCart: placeCartItems,
       cancelOrder: cancelOrderById,
       addReceive,
       addExpiryEdit,
@@ -411,7 +437,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       me,
       addUse,
       cancel,
-      addOrder,
+      addToCartTo,
+      editCart,
+      removeCart,
+      placeCartItems,
       cancelOrderById,
       addReceive,
       addExpiryEdit,

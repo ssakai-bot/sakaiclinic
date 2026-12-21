@@ -140,6 +140,21 @@ export interface PurchaseHistory {
   rows: [string, string, number, string][]
 }
 
+/**
+ * 発注のカゴ。現場看護師・在庫担当・管理者が「必要な物」を入れておき、
+ * 午前・午後の発注の時間に、在庫担当か管理者がまとめて発注する。物品ごとに1行（同じ物をもう一度入れると数が増える）
+ */
+export interface CartItem {
+  pid: string
+  /** 発注する卸業者 */
+  wid: string
+  qty: number
+  note: string
+  /** 最後にカゴへ入れた人と時刻 */
+  by: string
+  at: string
+}
+
 export interface AppState {
   /** Supabase にある購入の記録。無いときはアプリに入っている物を使う */
   purchases?: PurchaseHistory
@@ -151,6 +166,8 @@ export interface AppState {
   lots: Lot[]
   moves: Move[]
   orders: Order[]
+  /** 発注のカゴ（まだ発注していない）。ログインを使わない保存や、古い保存には無い */
+  cart?: CartItem[]
   /** 見積依頼データを出力した日時（出力先ごと。"all" は3社まとめて） */
   lastExport?: Record<string, string>
   /** いまの見積単価の名前（「2026年 内科見積」など） */

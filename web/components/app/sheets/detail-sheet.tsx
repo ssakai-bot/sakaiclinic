@@ -97,7 +97,7 @@ export function DetailSheet({ pid, openedAt }: { pid: string; openedAt: number }
       <div className="grid grid-cols-2 gap-2">
         <Button variant="order" size="lg" className="h-12 touch:h-16 col-span-2" onClick={() => openOrder(pid, "detail")}>
           <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} data-icon="inline-start" />
-          発注
+          カゴに入れる
         </Button>
         {/* 主な操作の「発注」だけ高さ 1.5 倍。使った・入荷は補助なので lg のまま */}
         {simple ? null : (

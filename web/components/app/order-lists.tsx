@@ -307,7 +307,7 @@ export function ExpiringList({ rows, wide }: { rows: ExpiringRow[]; wide?: boole
                     // 塗りの青（order）。緑の「納品登録」とは別の色で、発注中バッジと同じ系統
                     <Button variant="order" size="lg" className={ACTION_WIDTH} onClick={() => openOrder(r.product.id)}>
                       <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} data-icon="inline-start" />
-                      発注
+                      カゴへ
                     </Button>
                   )}
                   <Button variant="outline" size="lg" onClick={() => usedUp(r)}>
