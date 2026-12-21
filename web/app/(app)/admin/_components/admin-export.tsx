@@ -35,7 +35,8 @@ function download(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function ExportScreen() {
+/** embedded＝管理の中に出すとき（管理の左のサイドバーがあるので、渡す先の札は本文の上に横に並べる） */
+export function ExportScreen({ embedded = false }: { embedded?: boolean }) {
   const { state, edit } = useStore()
   const { openEditProduct } = useSheets()
   const [target, setTarget] = React.useState("all")
@@ -59,31 +60,31 @@ export function ExportScreen() {
     toast(`${who}向けに ${rows.length}品目を出力しました`)
   }
 
-  return (
-    <SidebarLayout
-      aside={
-        <div className="flex min-w-0 flex-col gap-2">
-          <SidebarCaption>だれに渡すデータか</SidebarCaption>
-          <ToggleGroup
-            type="single"
-            variant="outline"
-            aria-label="だれに渡すデータか"
-            value={sel}
-            onValueChange={(v) => v && setTarget(v)}
-            className={cn(CHIP_ROW, CHIP_ROW_SIDEBAR)}
-          >
-            <ToggleGroupItem value="all" className={cn(CHIP, CHIP_SIDEBAR)}>
-              {active.length}社まとめて
-            </ToggleGroupItem>
-            {active.map((w) => (
-              <ToggleGroupItem key={w.id} value={w.id} className={cn(CHIP, CHIP_SIDEBAR)}>
-                {w.name}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
-      }
-    >
+  const chips = (
+    <div className="flex min-w-0 flex-col gap-2">
+      {embedded ? null : <SidebarCaption>だれに渡すデータか</SidebarCaption>}
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        aria-label="だれに渡すデータか"
+        value={sel}
+        onValueChange={(v) => v && setTarget(v)}
+        className={cn(CHIP_ROW, !embedded && CHIP_ROW_SIDEBAR)}
+      >
+        <ToggleGroupItem value="all" className={cn(CHIP, !embedded && CHIP_SIDEBAR)}>
+          {active.length}社まとめて
+        </ToggleGroupItem>
+        {active.map((w) => (
+          <ToggleGroupItem key={w.id} value={w.id} className={cn(CHIP, !embedded && CHIP_SIDEBAR)}>
+            {w.name}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
+  )
+
+  const body = (
+    <>
       <Card>
         <CardHeader>
           <CardTitle>
@@ -130,6 +131,15 @@ export function ExportScreen() {
       <AdminNote>
         出力したCSVはExcelで開けます。卸業者が単価を入れて返したら、「見積の取り込み」で読むと、各社の単価と一番安い発注先が入ります（内科_仕入先決定 のExcelの「見積」シートとも列の並びが同じです）。
       </AdminNote>
-    </SidebarLayout>
+    </>
   )
+
+  if (embedded)
+    return (
+      <div className="flex flex-col gap-(--page-gap)">
+        {chips}
+        {body}
+      </div>
+    )
+  return <SidebarLayout aside={chips}>{body}</SidebarLayout>
 }

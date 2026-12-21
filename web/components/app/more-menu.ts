@@ -2,13 +2,11 @@
 import {
   Clock01Icon,
   DeliveryTruck01Icon,
-  Download04Icon,
   Invoice01Icon,
   QrCodeIcon,
   RefreshIcon,
   Settings01Icon,
   TaskDone01Icon,
-  Upload04Icon,
   Logout01Icon,
   UserSwitchIcon,
 } from "@hugeicons/core-free-icons"
@@ -73,26 +71,9 @@ export const MORE_MENU: {
     hideInSimple: true,
   },
   {
-    key: "export",
-    title: "見積依頼データの出力",
-    description: "使っている物品の一覧を、卸業者に渡すCSVにします",
-    icon: Download04Icon,
-    who: "admin",
-    href: "/export",
-  },
-  {
-    key: "import",
-    title: "見積の取り込み",
-    description:
-      "卸業者から返ってきたCSVを読み、単価と発注先（最安）を更新します",
-    icon: Upload04Icon,
-    who: "admin",
-    href: "/import",
-  },
-  {
     key: "admin",
     title: "管理",
-    description: "物品・分類・卸業者・使う人の追加と編集",
+    description: "物品・分類・卸業者・使う人の追加と編集、見積依頼データの出力・見積の取り込み",
     icon: Settings01Icon,
     who: "admin",
     href: "/admin",

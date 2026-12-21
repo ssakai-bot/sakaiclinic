@@ -69,7 +69,7 @@ function CatalogImport() {
         {busy ? "取り込んでいます…" : "発注先リストを取り込む"}
       </Button>
       <AdminNote>
-        Excel の発注先リストを取り込むと、物品を追加するときにバーコードから品名・卸業者・単価が入ります。取り込むたびに、前の一覧と入れ替わります。
+        Excel の発注先リストを取り込むと、品物を足すときに、バーコードから品名・卸の会社・単価が入ります。取り込むたびに、前の一覧は入れ替わります。
       </AdminNote>
       <input
         ref={fileRef}
@@ -98,10 +98,10 @@ export function ProductsTab() {
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <SectionHead title="物品" note={`${products.length}品目`} />
+        <SectionHead title="品物" note={`${products.length}品`} />
         <Button onClick={() => openEditProduct(null)}>
           <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} data-icon="inline-start" />
-          物品を追加
+          品物を追加
         </Button>
       </div>
       {LOGIN_ENABLED ? <CatalogImport /> : null}
@@ -193,9 +193,9 @@ export function ActiveTab() {
   return (
     <section className="flex flex-col gap-3">
       <AdminNote>
-        チェックした物品を「使っている」物品にします。外した物は、ホーム・発注・見積依頼・棚卸しの一覧から隠れます（データは消えません。あとでチェックすれば戻ります）。
+        使う品物にチェックを入れます。外した品物は、ホーム・発注・見積・棚卸しに出なくなります（データは消えません。またチェックすれば戻ります）。
         <b>
-          {nAct}／{all.length}品目
+          {nAct}／{all.length}品
         </b>
         を使っています。
       </AdminNote>
@@ -276,8 +276,8 @@ export function TrackTab() {
   return (
     <section className="flex flex-col gap-3">
       <AdminNote>
-        チェックした物品だけ、納品と棚卸しのときに使用期限を入れます。ホームの「期限間近」にもこの物品だけが出ます。
-        <b>{act.filter((p) => p.track).length}品目</b>に入れています。
+        チェックした品物だけ、納品と棚卸しのときに使用期限を入れます。ホームの「期限間近」にも、この品物だけが出ます。
+        <b>{act.filter((p) => p.track).length}品</b>に入れています。
       </AdminNote>
       {cats.map((c) => (
         <section key={c.id} className="flex flex-col gap-2">
@@ -315,8 +315,8 @@ export function ExpiryListTab() {
   return (
     <section className="flex flex-col gap-3">
       <AdminNote>
-        使用期限を入れる物品（「期限の対象」でチェックした物）の一覧です。物品を押すと、期限ごとの数を確認・入力できます。
-        <b>{rows.length}品目</b>のうち、期限が未入力の在庫がある物は<b>{nMiss}品目</b>です。
+        使用期限を入れる品物（「期限を入れる品物」でチェックしたもの）の一覧です。品物を押すと、期限ごとの数を見たり入れたりできます。
+        <b>{rows.length}品</b>のうち、期限が未入力の在庫がある品物は<b>{nMiss}品</b>です。
       </AdminNote>
       <ToggleGroup
         type="single"
