@@ -22,7 +22,7 @@ import {
 import { cn } from "cn"
 
 import { CHIP, CHIP_ROW_SIDEBAR, CHIP_SIDEBAR } from "@/components/app/chip"
-import { SidebarLayout } from "@/components/app/sidebar-layout"
+import { SidebarCaption, SidebarLayout } from "@/components/app/sidebar-layout"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
 import { ExportScreen } from "./admin-export"
@@ -71,7 +71,7 @@ export function AdminScreen() {
       aside={
         <>
           {/* 見出しを横に1列に並べる。押すと、その見出しの札が下に開く。いま見ている画面がある見出しは、緑の字にする */}
-          <div className="flex min-w-0 flex-col gap-1.5">
+          <div className="flex min-w-0 flex-col gap-1.5 lg:hidden">
             <div className="flex min-w-0 gap-1 rounded-xl bg-muted p-1">
               {GROUPS.map((g) => {
                 const open = openGroup === g.label
@@ -117,6 +117,32 @@ export function AdminScreen() {
                   )
                 })}
               </ToggleGroup>
+            ))}
+          </div>
+          {/* PC：見出しごとに、札を縦に全部出す（ホームの分類の並びと同じ形） */}
+          <div className="hidden min-w-0 flex-col gap-4 lg:flex">
+            {GROUPS.map((g) => (
+              <div key={g.label} className="flex min-w-0 flex-col gap-1">
+                <SidebarCaption>{g.label}</SidebarCaption>
+                <ToggleGroup
+                  type="single"
+                  variant="outline"
+                  aria-label={`管理の画面（${g.label}・PC）`}
+                  value={g.keys.includes(tab) ? tab : ""}
+                  onValueChange={(v) => v && setTab(v as TabKey)}
+                  className={cn("w-full", CHIP_ROW_SIDEBAR)}
+                >
+                  {g.keys.map((key) => {
+                    const t = TABS.find((x) => x.key === key)!
+                    return (
+                      <ToggleGroupItem key={t.key} value={t.key} className={cn(CHIP, CHIP_SIDEBAR, SELECTED)}>
+                        <HugeiconsIcon icon={t.icon} strokeWidth={2} data-icon="inline-start" />
+                        {t.label}
+                      </ToggleGroupItem>
+                    )
+                  })}
+                </ToggleGroup>
+              </div>
             ))}
           </div>
           {tab === "stats" ? <StatsFilters query={stats} onChange={setStats} /> : null}
