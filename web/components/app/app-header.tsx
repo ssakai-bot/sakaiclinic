@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { Home01Icon, Menu01Icon, StarIcon } from "@hugeicons/core-free-icons"
+import { Home01Icon, Menu01Icon, ShoppingCart01Icon, StarIcon } from "@hugeicons/core-free-icons"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
@@ -16,9 +16,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type { Role } from "@/lib/domain/types"
-import { useSimple } from "@/lib/store/store"
+import { useSimple, useStore } from "@/lib/store/store"
 
 import { allowedFor, menuItemsFor } from "./more-menu"
+import { useSheets } from "./sheets/sheets-context"
 import { PAGE_WIDTH } from "./page-width"
 import { useMoreAction } from "./use-more-action"
 
@@ -79,6 +80,22 @@ function MenuButton({ role }: { role: Role }) {
   )
 }
 
+/** 発注のカゴを開くボタン。入っている品数を右上に出す。ログインしていない人には出ない（AppHeader は中の画面だけ） */
+function CartButton() {
+  const { openCart } = useSheets()
+  const count = useStore().state.cart?.length ?? 0
+  return (
+    <Button variant="ghost" size="icon-lg" aria-label={`発注のカゴを開く（${count}品）`} className="relative md:border-ring" onClick={openCart}>
+      <HugeiconsIcon icon={ShoppingCart01Icon} strokeWidth={2} className="size-6" />
+      {count ? (
+        <span className="type-num absolute -top-0.5 -right-0.5 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground">
+          {count}
+        </span>
+      ) : null}
+    </Button>
+  )
+}
+
 /**
  * 画面上の帯。医院の名前（小さく）とその画面の題（h1）、右に画面ごとのボタン（actions）。
  * 題とボタンは画面ごとに違うので、レイアウトではなく各画面（AppPage）から渡す。
@@ -107,6 +124,7 @@ export function AppHeader({
         {/* スマホは枠なしのアイコンの余白ぶん右へ寄せる。枠の付くタブレット・PC は本文の右端にそろえる */}
         <div className="-mr-2 flex shrink-0 items-center gap-1 md:mr-0">
           {actions}
+          <CartButton />
           <MenuButton role={role} />
         </div>
       </div>

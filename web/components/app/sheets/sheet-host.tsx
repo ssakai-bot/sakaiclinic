@@ -22,6 +22,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useStore } from "@/lib/store/store"
 
+import { CartSheet } from "./cart-sheet"
 import { DetailSheet } from "./detail-sheet"
 import { ExpirySheet } from "./expiry-sheet"
 import { OrderListSheet } from "./order-list-sheet"
@@ -38,6 +39,7 @@ import { UsersSheet } from "./users-sheet"
 type Entry = { openedAt: number } & (
   | { kind: "detail" | "use" | "order" | "expiry"; pid: string }
   | { kind: "users" }
+  | { kind: "cart" }
   | { kind: "editProduct"; pid: string | null }
   | { kind: "receive"; target: ReceiveTarget }
   | { kind: "pick" }
@@ -57,7 +59,9 @@ function titleOf(e: Entry, productName: (pid: string) => string | undefined, ord
     case "use":
       return productName(e.pid) ?? "使用の登録"
     case "order":
-      return productName(e.pid) ?? "発注"
+      return productName(e.pid) ?? "カゴに入れる"
+    case "cart":
+      return "発注のカゴ"
     case "receive": {
       const pid = "orderId" in e.target ? orderPid(e.target.orderId) : e.target.pid
       // 発注から届いた物は「納品」、発注によらない物（サンプルなど）は「入荷」
@@ -95,6 +99,7 @@ export function SheetsProvider({ children }: { children: React.ReactNode }) {
     return {
       openDetail: (pid) => push({ kind: "detail", pid, openedAt: Date.now() }),
       openUse: (pid, from) => push({ kind: "use", pid, openedAt: Date.now() }, from),
+      openCart: () => push({ kind: "cart", openedAt: Date.now() }),
       openOrder: (pid, from) => push({ kind: "order", pid, openedAt: Date.now() }, from),
       openReceive: (target, from) => push({ kind: "receive", target, openedAt: Date.now() }, from),
       openPickForReceive: () => push({ kind: "pick", openedAt: Date.now() }),
@@ -156,6 +161,8 @@ function SheetBody({ entry }: { entry: Entry }) {
       return <UseSheet pid={entry.pid} />
     case "order":
       return <OrderSheet pid={entry.pid} />
+    case "cart":
+      return <CartSheet />
     case "receive":
       return <ReceiveSheet target={entry.target} />
     case "pick":

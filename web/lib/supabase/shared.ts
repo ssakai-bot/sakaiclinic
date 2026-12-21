@@ -3,7 +3,7 @@
 import type { RealtimeChannel } from "@supabase/supabase-js"
 
 import purchaseHistory from "@/lib/demo/purchase-history.json"
-import type { AppState, Move, Order, Product, PurchaseHistory, Role } from "@/lib/domain/types"
+import type { AppState, CartItem, Move, Order, Product, PurchaseHistory, Role } from "@/lib/domain/types"
 
 import { getSupabase } from "./client"
 
@@ -27,7 +27,7 @@ const iso = (t: unknown) => new Date(t as string).toISOString()
 
 /** 全部読む。役割で読めない物（現場看護師の仕入単価など）は空で返る */
 export async function loadShared(): Promise<AppState> {
-  const [cats, whs, prods, quotes, favs, lots, orders, moves, settings, marks, logs, codes, purchases, staff] =
+  const [cats, whs, prods, quotes, favs, lots, orders, cart, moves, settings, marks, logs, codes, purchases, staff] =
     await Promise.all([
       selectAll("categories", ["sort", "id"]),
       selectAll("wholesalers", ["id"]),
@@ -36,6 +36,7 @@ export async function loadShared(): Promise<AppState> {
       selectAll("favorites", ["product_id", "user_id"]),
       selectAll("lots", ["id"]),
       selectAll("orders", ["ordered_at", "id"]),
+      selectAll("cart_items", ["added_at", "product_id"]),
       selectAll("moves", ["at", "id"]),
       selectAll("settings", ["key"]),
       selectAll("export_marks", ["target"]),
@@ -99,8 +100,9 @@ export async function loadShared(): Promise<AppState> {
         qty: r.qty as number,
         status: r.status as Order["status"],
         rec: r.rec as number,
-        reqBy: by,
-        reqAt: at,
+        // カゴを通した発注は、カゴに入れた人と時刻。通さない発注（これまでの分）は発注した人と同じ
+        reqBy: (r.requested_by as string | null) ?? by,
+        reqAt: r.requested_at ? iso(r.requested_at) : at,
         ordBy: by,
         ordAt: at,
         note: r.note as string,
@@ -108,6 +110,16 @@ export async function loadShared(): Promise<AppState> {
         ...(r.cancelled_at ? { canBy: r.cancelled_by as string, canAt: iso(r.cancelled_at) } : {}),
       }
     }),
+    cart: cart.map(
+      (r): CartItem => ({
+        pid: r.product_id as string,
+        wid: r.wholesaler_id as string,
+        qty: r.qty as number,
+        note: r.note as string,
+        by: r.added_by as string,
+        at: iso(r.added_at),
+      })
+    ),
     moves: moves.map(
       (r): Move => ({
         id: r.id as string,
@@ -182,6 +194,17 @@ const orderRow = (o: Order): Row => ({
   ordered_by: o.ordBy,
   ordered_at: o.ordAt,
   note: o.note,
+  requested_by: o.reqBy,
+  requested_at: o.reqAt,
+})
+
+const cartRow = (c: CartItem): Row => ({
+  product_id: c.pid,
+  wholesaler_id: c.wid,
+  qty: c.qty,
+  note: c.note,
+  added_by: c.by,
+  added_at: c.at,
 })
 
 const moveRow = (m: Move): Row => ({
@@ -231,6 +254,11 @@ export function diffShared(prev: AppState, next: AppState): Record<string, Row[]
     (o) => o.status === "取り消し" && oldOrders.has(o.id) && oldOrders.get(o.id)?.status !== "取り消し"
   )
 
+  // カゴ：足した物・数などを直した物・外した物（発注にしたときも外れる）
+  const cart = changes(prev.cart ?? [], next.cart ?? [], (c) => c.pid, cartRow)
+  const nextCart = new Set((next.cart ?? []).map((c) => c.pid))
+  const cartDelete = (prev.cart ?? []).filter((c) => !nextCart.has(c.pid)).map((c) => c.pid)
+
   const values = (s: AppState): Record<string, unknown> => ({
     expiryDays: s.settings.expiryDays,
     appUrl: s.settings.appUrl ?? null,
@@ -262,6 +290,9 @@ export function diffShared(prev: AppState, next: AppState): Record<string, Row[]
     favorites_delete: favoritesDelete,
     lots_new: next.lots.filter((l) => !oldLots.has(l.id)).map((l) => ({ id: l.id, product_id: l.pid, exp: l.exp })),
     orders_new: ordersNew.map(orderRow),
+    cart_new: cart.added,
+    cart_upd: cart.updated,
+    cart_delete: cartDelete,
     orders_cancel: ordersCancel.map((o) => ({ id: o.id, cancelled_at: o.canAt })),
     moves_new: next.moves.filter((m) => !oldMoves.has(m.id)).map(moveRow),
     settings,

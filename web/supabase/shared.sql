@@ -29,7 +29,20 @@ create table public.orders (
   note text not null default '',
   done_at timestamptz,
   cancelled_by uuid,
-  cancelled_at timestamptz
+  cancelled_at timestamptz,
+  -- カゴに入れた人と時刻（カゴを通さない発注は空。ordered_by は発注ボタンを押した人）
+  requested_by uuid,
+  requested_at timestamptz
+);
+
+-- 発注のカゴ。物品ごとに1行。午前・午後に、在庫担当か管理者が発注にする（発注にすると行は消える）
+create table public.cart_items (
+  product_id text primary key references public.products (id),
+  wholesaler_id text not null references public.wholesalers (id),
+  qty numeric not null check (qty > 0),
+  note text not null default '',
+  added_by uuid not null,
+  added_at timestamptz not null
 );
 
 -- 出入りは足すだけ。直す・消すはできない
@@ -71,6 +84,7 @@ create table public.purchases (
 create index on public.lots (product_id);
 create index on public.orders (product_id);
 create index on public.orders (wholesaler_id);
+create index on public.cart_items (wholesaler_id);
 create index on public.moves (product_id);
 create index on public.moves (lot_id);
 create index on public.moves (order_id);
@@ -113,6 +127,7 @@ create trigger moves_apply_receive after insert on public.moves
 
 alter table public.lots enable row level security;
 alter table public.orders enable row level security;
+alter table public.cart_items enable row level security;
 alter table public.moves enable row level security;
 alter table public.settings enable row level security;
 alter table public.export_marks enable row level security;
@@ -120,18 +135,30 @@ alter table public.quote_logs enable row level security;
 alter table public.note_codes enable row level security;
 alter table public.purchases enable row level security;
 
+revoke all on public.cart_items from anon, authenticated;
 revoke all on public.lots, public.orders, public.moves, public.settings, public.export_marks,
   public.quote_logs, public.note_codes, public.purchases from anon, authenticated;
 grant select, insert on public.lots, public.orders, public.moves, public.quote_logs, public.purchases to authenticated;
 grant update (status, cancelled_by, cancelled_at) on public.orders to authenticated;
+grant select, insert, update, delete on public.cart_items to authenticated;
 grant select, insert, update on public.settings, public.export_marks, public.note_codes to authenticated;
 
 create policy "staff read" on public.lots for select to authenticated using (private.my_role() is not null);
 create policy "staff insert" on public.lots for insert to authenticated with check (private.my_role() is not null);
 
 create policy "staff read" on public.orders for select to authenticated using (private.my_role() is not null);
+-- 発注にするのは在庫担当と管理者だけ（現場看護師はカゴに入れる）
 create policy "staff order" on public.orders for insert to authenticated
-  with check (private.my_role() is not null and ordered_by = (select auth.uid()) and status = '発注済み' and rec = 0);
+  with check (private.my_role() in ('buyer', 'admin') and ordered_by = (select auth.uid()) and status = '発注済み' and rec = 0);
+
+-- カゴ：職員みんなが見て、入れて、数を直せる。外せるのは在庫担当・管理者（現場看護師は自分が入れた物だけ）
+create policy "staff read" on public.cart_items for select to authenticated using (private.my_role() is not null);
+create policy "staff add" on public.cart_items for insert to authenticated
+  with check (private.my_role() is not null and added_by = (select auth.uid()));
+create policy "staff edit" on public.cart_items for update to authenticated
+  using (private.my_role() is not null) with check (private.my_role() is not null);
+create policy "staff remove" on public.cart_items for delete to authenticated
+  using (private.my_role() in ('buyer', 'admin') or (private.my_role() = 'staff' and added_by = (select auth.uid())));
 create policy "cancel order" on public.orders for update to authenticated
   using (private.my_role() in ('buyer', 'admin') or (private.my_role() = 'staff' and ordered_by = (select auth.uid())))
   with check (status = '取り消し' and cancelled_by = (select auth.uid()));
@@ -220,9 +247,28 @@ begin
 
   insert into public.lots (id, product_id, exp)
     select id, product_id, exp from jsonb_populate_recordset(null::public.lots, coalesce(p -> 'lots_new', '[]'));
-  insert into public.orders (id, product_id, wholesaler_id, qty, ordered_by, ordered_at, note)
-    select id, product_id, wholesaler_id, qty, ordered_by, ordered_at, note
+  insert into public.orders (id, product_id, wholesaler_id, qty, ordered_by, ordered_at, note, requested_by, requested_at)
+    select id, product_id, wholesaler_id, qty, ordered_by, ordered_at, note, requested_by, requested_at
     from jsonb_populate_recordset(null::public.orders, coalesce(p -> 'orders_new', '[]'));
+
+  -- カゴ：入れる（同じ物が先に入っていれば数を足す）・直す・外す。外せなかったら、発注も含めて全部やめる
+  -- （2人が同時に同じカゴを発注にしても、二重にならない）
+  insert into public.cart_items (product_id, wholesaler_id, qty, note, added_by, added_at)
+    select product_id, wholesaler_id, qty, note, added_by, added_at
+    from jsonb_populate_recordset(null::public.cart_items, coalesce(p -> 'cart_new', '[]'))
+    on conflict (product_id) do update set
+      qty = public.cart_items.qty + excluded.qty,
+      wholesaler_id = excluded.wholesaler_id,
+      note = case when excluded.note <> '' then excluded.note else public.cart_items.note end,
+      added_by = excluded.added_by, added_at = excluded.added_at;
+  update public.cart_items c set wholesaler_id = d.wholesaler_id, qty = d.qty, note = d.note, added_by = d.added_by, added_at = d.added_at
+    from jsonb_populate_recordset(null::public.cart_items, coalesce(p -> 'cart_upd', '[]')) d where c.product_id = d.product_id;
+  get diagnostics n = row_count;
+  if n <> jsonb_array_length(coalesce(p -> 'cart_upd', '[]')) then raise exception 'カゴを直せません'; end if;
+  delete from public.cart_items
+    where product_id in (select jsonb_array_elements_text(coalesce(p -> 'cart_delete', '[]')));
+  get diagnostics n = row_count;
+  if n <> jsonb_array_length(coalesce(p -> 'cart_delete', '[]')) then raise exception 'カゴがもう変わっています'; end if;
   update public.orders o set status = '取り消し', cancelled_by = (select auth.uid()), cancelled_at = d.cancelled_at
     from jsonb_populate_recordset(null::public.orders, coalesce(p -> 'orders_cancel', '[]')) d where o.id = d.id;
   get diagnostics n = row_count;
@@ -265,4 +311,4 @@ grant execute on function public.import_purchases(jsonb) to authenticated;
 -- ほかの端末の変更をすぐ出す（Realtime）
 alter publication supabase_realtime add table
   public.categories, public.wholesalers, public.products, public.product_quotes, public.lots, public.orders,
-  public.moves, public.settings, public.export_marks, public.quote_logs, public.note_codes, public.staff;
+  public.cart_items, public.moves, public.settings, public.export_marks, public.quote_logs, public.note_codes, public.staff;

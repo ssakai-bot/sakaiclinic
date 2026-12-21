@@ -17,7 +17,9 @@ export interface Sheets {
   openDetail: (pid: string) => void
   /** 使用の登録 */
   openUse: (pid: string, from?: OpenedFrom) => void
-  /** 発注 */
+  /** 発注のカゴ（必要な物を入れておく。在庫担当・管理者は午前・午後にここから発注する） */
+  openCart: () => void
+  /** カゴに入れる（旧「発注」。物品を選んで数・卸業者を決める） */
   openOrder: (pid: string, from?: OpenedFrom) => void
   /** 納品の登録（発注から）・入荷の登録（発注によらない） */
   openReceive: (target: ReceiveTarget, from?: OpenedFrom) => void
