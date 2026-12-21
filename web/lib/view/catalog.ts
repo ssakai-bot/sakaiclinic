@@ -4,6 +4,7 @@ import { isOpen, stockState, totals } from "@/lib/domain/stock"
 import type { AppState, Product, Role } from "@/lib/domain/types"
 
 import { wholesalerTone, type ProductTile, type Tone } from "./home"
+import { makerYomi } from "./maker-yomi"
 import { productImageSrc } from "./product-image"
 
 /** 使っている物品を、分類の並び順・物品ID順に */
@@ -42,15 +43,25 @@ export interface WholesalerTab {
   count: number
 }
 
+export interface WholesalerRow {
+  product: ProductTile
+  spec: string
+  /** メーカー（空のことがある） */
+  maker: string
+  /** この卸の見積単価（円）。現場看護師と未登録は null */
+  price: number | null
+}
+
 export interface WholesalerSection {
   categoryId: string
   category: string
-  rows: {
-    product: ProductTile
-    spec: string
-    /** この卸の見積単価（円）。現場看護師と未登録は null */
-    price: number | null
-  }[]
+  rows: WholesalerRow[]
+}
+
+/** 選んでいる卸業者のメーカー1社ぶん（発注先リスト：この卸で、どのメーカーの何を買っているか） */
+export interface MakerSection {
+  maker: string
+  rows: WholesalerRow[]
 }
 
 export interface ByWholesalerView {
@@ -59,6 +70,8 @@ export interface ByWholesalerView {
   current: string | null
   /** 選んでいる卸業者の物品を、分類ごとに（物品のない分類は入れない） */
   sections: WholesalerSection[]
+  /** 同じ物品を、メーカーごとに（五十音順。メーカーが空の物は最後の「メーカー不明」） */
+  makers: MakerSection[]
   /** 単価を見せる人か（現場看護師は見ない） */
   showPrice: boolean
 }
@@ -76,6 +89,17 @@ export function buildByWholesaler(s: AppState, selected: string | null, role: Ro
     .map((w) => ({ id: w.id, name: w.name, tone: wholesalerTone(s, w.id), count: active.filter((p) => p.wh === w.id).length }))
   const current = wholesalers.find((w) => w.id === selected)?.id ?? wholesalers[0]?.id ?? null
   const mine = active.filter((p) => p.wh === current)
+  const rowOf = (p: Product): WholesalerRow => ({
+    product: tile(p),
+    spec: p.spec,
+    maker: p.maker,
+    price: showPrice ? (p.quote[p.wh] ?? null) : null,
+  })
+  const byMaker = new Map<string, Product[]>()
+  for (const p of mine) byMaker.set(p.maker, [...(byMaker.get(p.maker) ?? []), p])
+  const makers: MakerSection[] = [...byMaker.entries()]
+    .sort(([a], [b]) => Number(a === "") - Number(b === "") || makerYomi(a).localeCompare(makerYomi(b), "ja"))
+    .map(([maker, ps]) => ({ maker: maker || "メーカー不明", rows: ps.map(rowOf) }))
   const sections = [...s.categories]
     .sort((a, b) => a.sort - b.sort)
     .map((c) => ({
@@ -83,8 +107,8 @@ export function buildByWholesaler(s: AppState, selected: string | null, role: Ro
       category: c.name,
       rows: mine
         .filter((p) => p.cat === c.id)
-        .map((p) => ({ product: tile(p), spec: p.spec, price: showPrice ? (p.quote[p.wh] ?? null) : null })),
+        .map(rowOf),
     }))
     .filter((sec) => sec.rows.length)
-  return { wholesalers, current, sections, showPrice }
+  return { wholesalers, current, sections, makers, showPrice }
 }
