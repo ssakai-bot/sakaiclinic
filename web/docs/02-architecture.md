@@ -93,9 +93,7 @@ web/
 │   │   ├── _components/         ← ホームの中身（_ が付くフォルダはアドレスにならない）
 │   │   ├── history/             ← 履歴                 … /history
 │   │   ├── stocktake/           ← 棚卸し               … /stocktake
-│   │   ├── admin/               ← 管理（9つのタブ）     … /admin
-│   │   ├── export/              ← 見積依頼データの出力   … /export
-│   │   ├── import/              ← 見積の取り込み        … /import
+│   │   ├── admin/               ← 管理（11のタブ。見積の出力・取り込みを含む） … /admin
 │   │   ├── qr/                  ← QRラベルの印刷        … /qr
 │   │   └── more/                ← その他のメニュー      … /more
 │   └── design-system/           ← 見た目の決まりの確認ページ … /design-system

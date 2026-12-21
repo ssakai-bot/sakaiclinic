@@ -80,8 +80,8 @@ flowchart LR
 | `histEntries` `vHist` | 履歴 | `lib/view/history.ts`・`app/(app)/history/` |
 | `vAdmin` | 管理 | `lib/view/admin.ts`・`app/(app)/admin/`（タブごとにファイルを分けた） |
 | `histCalc` `vStats` | 購入の統計 | `lib/view/stats.ts`・`app/(app)/admin/_components/admin-stats.tsx` |
-| `quoteRows` `vExport` `downloadCsv` | 見積依頼データの出力 | `lib/domain/quote.ts`・`app/(app)/export/` |
-| `parseCsv` `readText` `readQuoteFiles` `planQuote` `vImport` `loadImport` | 見積の取り込み | `lib/domain/quote.ts`・`app/(app)/import/` |
+| `quoteRows` `vExport` `downloadCsv` | 見積依頼データの出力 | `lib/domain/quote.ts`・`app/(app)/admin/_components/admin-export.tsx`（管理のタブ） |
+| `parseCsv` `readText` `readQuoteFiles` `planQuote` `vImport` `loadImport` | 見積の取り込み | `lib/domain/quote.ts`・`app/(app)/admin/_components/admin-import.tsx`（管理のタブ） |
 | `qrSvg` `vQr` | QRラベルの印刷 | `components/app/qr-svg.tsx`・`app/(app)/qr/` |
 | `vFav` | よく注文 | `lib/view/catalog.ts` の `buildFavorites()`・`app/(app)/fav/` |
 | `vByWh` | 卸ごとの商品 | `lib/view/catalog.ts` の `buildByWholesaler()`・`app/(app)/by-wholesaler/`（卸の切り替えは `ToggleGroup` を等分の帯にした） |

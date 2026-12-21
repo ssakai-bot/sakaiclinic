@@ -20,9 +20,7 @@
 | `/stocktake` | 棚卸し（シンプル表示では使わない） | 在庫担当・管理者 | `app/(app)/stocktake/` |
 | `/qr` | QRラベルの印刷（シンプル表示では使わない） | 在庫担当・管理者 | `app/(app)/qr/` |
 | `/receive-note` | 伝票で入荷を登録（伝票の写真から読み取る） | 在庫担当・管理者 | `app/(app)/receive-note/` |
-| `/admin` | 管理（9つのタブ） | 管理者 | `app/(app)/admin/` |
-| `/export` | 見積依頼データの出力 | 管理者 | `app/(app)/export/` |
-| `/import` | 見積の取り込み | 管理者 | `app/(app)/import/` |
+| `/admin` | 管理（11のタブを、4つの見出しに分ける。はじめは見出しだけで、押すとタブが開く。品物＝品物・使う品・分類・期限／見る＝分析・期限一覧／見積と卸＝見積依頼・見積取込・卸／人と設定＝使う人・設定） | 管理者 | `app/(app)/admin/` |
 | `/design-system` | 見た目の決まりの確認（開発用） | 作る人 | `app/design-system/` |
 
 画面のほかに、**作業のシート**（画面の上に下や右から出てくる板）があります。
@@ -60,8 +58,6 @@ flowchart TB
   STOCK["棚卸し"]
   QR["QRラベルの印刷"]
   ADMIN["管理"]
-  EXPORT["見積依頼データの出力"]
-  IMPORT["見積の取り込み"]
 
   HOME -- "写真・行を押す" --> DETAIL
   HOME -- "納品登録" --> RECV
@@ -81,10 +77,8 @@ flowchart TB
   MENU --> STOCK
   MENU --> QR
   MENU --> ADMIN
-  MENU --> EXPORT
-  MENU --> IMPORT
   ADMIN -- "物品を編集" --> EDIT
-  EXPORT -- "JAN を入れる" --> EDIT
+  ADMIN -- "見積の出力タブから JAN を入れる" --> EDIT
 ```
 
 ## 4.3 だれが何をできるか
