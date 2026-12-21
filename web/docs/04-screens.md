@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `/` | 今日の在庫（ホーム）。シンプル表示のときは「発注と入荷」（[4.6](#46-シンプル表示発注と入荷だけ)） | 全員 | `app/(app)/page.tsx`、`app/(app)/_components/home-page.tsx`・`home-screen.tsx` |
 | `/fav` | よく注文（★を付けた物品） | 全員 | `app/(app)/fav/` |
-| `/by-wholesaler` | 卸ごとの商品 | 全員（単価は在庫担当・管理者） | `app/(app)/by-wholesaler/` |
+| `/by-wholesaler` | 卸ごとの商品（発注先リスト）。卸ごとに、メーカーごと（初めの並び）か分類ごとに一覧する。どちらも、はじめは見出しだけで、押すとその物品が下に開く | 全員（単価は在庫担当・管理者） | `app/(app)/by-wholesaler/` |
 | `/more` | その他（メニュー） | 全員 | `app/(app)/more/` |
 | `/history` | 履歴 | 在庫担当・管理者（メニューから） | `app/(app)/history/` |
 | `/stocktake` | 棚卸し（シンプル表示では使わない） | 在庫担当・管理者 | `app/(app)/stocktake/` |

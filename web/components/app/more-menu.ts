@@ -50,7 +50,7 @@ export const MORE_MENU: {
   {
     key: "bywh",
     title: "卸ごとの商品",
-    description: "どの卸から何を買っているかを一覧で見ます",
+    description: "卸ごとに、どのメーカーの何を買っているかを一覧で見ます（発注先リスト）",
     icon: DeliveryTruck01Icon,
     who: "all",
     href: "/by-wholesaler",
