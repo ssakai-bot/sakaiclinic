@@ -176,7 +176,7 @@ export interface OrderWholesaler {
   id: string
   name: string
   tone: Tone
-  /** この卸業者の見積単価（円）。未登録か、現場看護師には null */
+  /** この卸業者の見積単価（円）。未登録は null */
   price: number | null
 }
 
@@ -189,23 +189,21 @@ export interface OrderForm {
   /** 最初に選んでおく卸業者（いつもの卸業者。使っていなければ先頭） */
   defaultWid: string
   wholesalers: OrderWholesaler[]
-  showPrice: boolean
   /** まだ届いていない同じ物品の発注（二重発注の注意に使う） */
   pending: { orderId: string; orderedOn: string; by: string | null; qty: number; received: number }[]
   /** もうカゴに入っているとき（入れると数が増える）。最後に入れた人は引き継ぎの仮の人なら null */
   inCart: { qty: number; by: string | null } | null
 }
 
-export function buildOrderForm(s: AppState, pid: string, role: Role): OrderForm | null {
+export function buildOrderForm(s: AppState, pid: string): OrderForm | null {
   const p = s.products.find((x) => x.id === pid)
   if (!p) return null
   const { byProduct } = totals(s.moves)
   const stock = byProduct.get(pid) ?? 0
   const pending = s.orders.filter((o) => o.pid === pid && isOpen(o))
-  const showPrice = role !== "staff"
   const wholesalers = s.wholesalers
     .filter((w) => w.active)
-    .map((w) => ({ id: w.id, name: w.name, tone: wholesalerTone(s, w.id), price: showPrice ? (p.quote[w.id] ?? null) : null }))
+    .map((w) => ({ id: w.id, name: w.name, tone: wholesalerTone(s, w.id), price: p.quote[w.id] ?? null }))
   return {
     product: { id: p.id, name: p.name, img: productImageSrc(p.img), cat: p.cat, low: false },
     unit: p.unit,
@@ -213,7 +211,6 @@ export function buildOrderForm(s: AppState, pid: string, role: Role): OrderForm 
     defaultQty: defaultOrderQty(p.par, p.oqd, stock, isSimple(s.settings)),
     defaultWid: wholesalers.some((w) => w.id === p.wh) ? p.wh : (wholesalers[0]?.id ?? p.wh),
     wholesalers,
-    showPrice,
     inCart: (() => {
       const c = s.cart?.find((x) => x.pid === pid)
       return c ? { qty: c.qty, by: personName(s, c.by) } : null
