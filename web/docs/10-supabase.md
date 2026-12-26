@@ -54,7 +54,7 @@ flowchart LR
 |---|---|---|
 | `staff` | 使う人（名前・役割・使えるか） | `supabase/staff.sql` |
 | `categories` `wholesalers` `products` | 分類・卸業者・物品 | `supabase/master.sql` |
-| `product_quotes` | 卸業者ごとの仕入単価（現場看護師に見せないので別の表） | 同上 |
+| `product_quotes` | 卸業者ごとの仕入単価（使う人はだれでも読める。書けるのは管理者だけ） | 同上 |
 | `favorites` | お気に入り（人ごと） | 同上 |
 | `lots` `orders` `moves` | ロット・発注・出入り | `supabase/shared.sql` |
 | `cart_items` | 発注のカゴ（物品ごとに1行。発注にすると消える） | 同上（いまある Supabase には `supabase/cart.sql` で足した） |

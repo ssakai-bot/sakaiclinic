@@ -26,10 +26,10 @@ import { useSheets } from "./sheets-context"
 const yen = new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" })
 
 export function OrderSheet({ pid }: { pid: string }) {
-  const { state, me, addToCart } = useStore()
+  const { state, addToCart } = useStore()
   const { close } = useSheets()
   // シートを開いた時点の中身で決める（開いている間に数が変わっても、入れた値は動かさない）
-  const [form] = React.useState(() => buildOrderForm(state, pid, me.role))
+  const [form] = React.useState(() => buildOrderForm(state, pid))
   const [qty, setQty] = React.useState(() => String(form?.defaultQty ?? 1))
   const [wid, setWid] = React.useState(() => form?.defaultWid ?? "")
   const [note, setNote] = React.useState("")
@@ -98,10 +98,10 @@ export function OrderSheet({ pid }: { pid: string }) {
 
       <FieldGroup>
         <Field>
-          {/* 見出しの行の右に、選んだ卸業者での合計（単価が分かる人＝在庫担当・管理者だけ）。数を変えるとすぐ変わる */}
+          {/* 見出しの行の右に、選んだ卸業者での合計（現場看護師を含め、だれにも出す）。数を変えるとすぐ変わる */}
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <FieldLabel htmlFor="order-qty">必要な数（{form.unit}）</FieldLabel>
-            {form.showPrice && chosen ? (
+            {chosen ? (
               <FieldDescription aria-live="polite">
                 {chosen.price == null ? (
                   `${chosen.name}の単価は未登録です`
@@ -139,11 +139,9 @@ export function OrderSheet({ pid }: { pid: string }) {
                   <HugeiconsIcon icon={Building03Icon} strokeWidth={2} aria-hidden="true" className="size-4" />
                   {w.name}
                 </span>
-                {form.showPrice ? (
-                  <span className="type-num font-normal text-muted-foreground">
-                    {w.price == null ? "単価なし" : yen.format(w.price)}
-                  </span>
-                ) : null}
+                <span className="type-num font-normal text-muted-foreground">
+                  {w.price == null ? "単価なし" : yen.format(w.price)}
+                </span>
               </ToggleGroupItem>
             ))}
           </ToggleGroup>

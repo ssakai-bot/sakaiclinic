@@ -34,7 +34,7 @@ create table public.products (
   updated_at timestamptz not null default now()
 );
 
--- 仕入単価は現場看護師に見せないので、物品とは別の表にする
+-- 仕入単価は、書ける人を分けるため、物品とは別の表にする
 create table public.product_quotes (
   product_id text not null references public.products (id) on delete cascade,
   wholesaler_id text not null references public.wholesalers (id),
@@ -90,9 +90,9 @@ begin
   end loop;
 end $$;
 
--- 仕入単価：在庫担当と管理者が読める。管理者だけ書ける
-create policy "buyer read" on public.product_quotes for select to authenticated
-  using (exists (select 1 from public.staff s where s.user_id = (select auth.uid()) and s.active and s.role in ('buyer', 'admin')));
+-- 仕入単価：使う人（現場看護師を含む）は読める。管理者だけ書ける
+create policy "staff read" on public.product_quotes for select to authenticated
+  using (exists (select 1 from public.staff s where s.user_id = (select auth.uid()) and s.active));
 create policy "admin insert" on public.product_quotes for insert to authenticated
   with check (exists (select 1 from public.staff s where s.user_id = (select auth.uid()) and s.active and s.role = 'admin'));
 create policy "admin update" on public.product_quotes for update to authenticated
