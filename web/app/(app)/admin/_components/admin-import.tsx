@@ -1,7 +1,7 @@
 "use client"
 
 // 見積の取り込み（元のアプリの vImport と同じ）。卸業者が単価を入れて返した CSV を読み、
-// 物品ごとの各社単価と発注先（一番安い卸）を入れ替える。反映する前に、変わる物・怪しい物を並べて見せる
+// 物品ごとの各社単価を入れ替える（発注先は変えない）。反映する前に、変わる物・怪しい物を並べて見せる
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowDown01Icon, ArrowUp01Icon, FileImportIcon } from "@hugeicons/core-free-icons"
@@ -107,7 +107,8 @@ export function ImportScreen() {
                 <ItemContent>
                   <ItemTitle>{l.name}</ItemTitle>
                   <ItemDescription>
-                    {monthDayJa(l.at)} ・ {personName(state, l.by) ?? "—"} ・ 発注先の変更 {l.whChanged}品目
+                    {monthDayJa(l.at)} ・ {personName(state, l.by) ?? "—"} ・ {l.items}品目
+                    {l.whChanged ? ` ・ 発注先の変更 ${l.whChanged}品目` : ""}
                   </ItemDescription>
                 </ItemContent>
               </Item>
@@ -160,8 +161,9 @@ function ImportResult({ loaded, onName, onReset }: { loaded: Loaded; onName: (n:
   const { imp, plan, name } = loaded
   const wn = (id: string) => state.wholesalers.find((w) => w.id === id)?.name ?? id
 
-  const chg = plan.filter((x) => x.whChanged)
-  const up = plan.filter((x) => !x.whChanged && x.priceChanged)
+  const up = plan.filter((x) => x.priceChanged)
+  const lost = plan.filter((x) => x.inFile && x.nQ && x.newPrice == null)
+  const cheaper = plan.filter((x) => x.cheaper)
   const none = plan.filter((x) => x.inFile && !x.nQ)
   const one = plan.filter((x) => x.nQ === 1)
   const odd = plan.filter((x) => x.odd)
@@ -178,14 +180,14 @@ function ImportResult({ loaded, onName, onReset }: { loaded: Loaded; onName: (n:
     const finalName = name.trim() || loaded.name
     confirm({
       title: "見積を反映しますか",
-      description: `ファイルに入っていた ${inFile.length}品目の単価を「${finalName}」に更新し、発注先を一番安い業者にします（発注先が変わる物品 ${chg.length}品目）。発注済みの注文はそのままです。`,
+      description: `ファイルに入っていた ${inFile.length}品目の単価を「${finalName}」に更新します。発注先は変わりません。発注済みの注文はそのままです。`,
       okLabel: "反映する",
       onOk: () => {
         close()
         edit((s) =>
           applyQuote(s, {
             items: inFile.map((x) => ({ pid: x.product.id, quote: x.quote, wh: x.wh })),
-            log: { name: finalName, at: new Date().toISOString(), by: me.id, items: inFile.length, whChanged: chg.length },
+            log: { name: finalName, at: new Date().toISOString(), by: me.id, items: inFile.length, whChanged: 0 },
           })
         )
         toast(`「${finalName}」を反映しました`)
@@ -215,24 +217,11 @@ function ImportResult({ loaded, onName, onReset }: { loaded: Loaded; onName: (n:
       </section>
       <AdminNote>
         今回の単価：<b>{imp.seenWh.map(wn).join("・") || "なし"}</b>。{notRead.length ? `${notRead.join("・")}の単価は前回のままです。` : ""}
-        読み込んだ業者の列が空欄の物品は「その業者の見積なし」になります。一番安い業者を発注先にし、同じ額なら卸業者の一覧の順（
-        {state.wholesalers.filter((w) => w.active).map((w) => w.name).join("＞")}）です。
+        読み込んだ業者の列が空欄の物品は「その業者の見積なし」になります。<b>発注先は変わりません</b>。
       </AdminNote>
       <PlanSection
-        title="発注先が変わる"
-        rows={chg}
-        describe={(x) => (
-          <>
-            {wn(x.product.wh)} {yen(x.oldPrice)} →{" "}
-            <b>
-              {wn(x.wh)} {yen(x.newPrice)}
-            </b>
-          </>
-        )}
-      />
-      <PlanSection
         title="単価が変わる"
-        note="発注先はそのまま"
+        note="発注先の卸の単価です"
         rows={up}
         describe={(x) => (
           <>
@@ -240,6 +229,20 @@ function ImportResult({ loaded, onName, onReset }: { loaded: Loaded; onName: (n:
           </>
         )}
       />
+      <PlanSection
+        title="ほかの卸のほうが安い"
+        note="発注先は変えません。変えるときは、物品の編集で直してください"
+        rows={cheaper}
+        describe={(x) => (
+          <>
+            発注先 {wn(x.wh)} {yen(x.newPrice)} ／{" "}
+            <b>
+              {wn(x.cheaper!.wh)} {yen(x.cheaper!.price)}
+            </b>
+          </>
+        )}
+      />
+      <PlanSection title="発注先の卸に見積がない" note="発注先は変えません。単価は未登録になります" rows={lost} describe={quotes} />
       <PlanSection title="桁が怪しい" note="最高値が最安値の3倍を超えています。卸業者に確認してください" rows={odd} describe={quotes} />
       <PlanSection title="見積が1社だけ" rows={one} describe={quotes} />
       <PlanSection title="どこも見積なし" note="発注先は変えません" rows={none} describe={(x) => `今の発注先 ${wn(x.product.wh)} のまま`} />

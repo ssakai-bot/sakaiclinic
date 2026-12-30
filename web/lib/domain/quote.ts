@@ -178,22 +178,24 @@ export interface QuotePlanRow {
   product: Product
   /** 反映したあとの各社単価 */
   quote: Record<string, number>
-  /** 反映したあとの発注先 */
+  /** 発注先（取り込みでは変えない） */
   wh: string
   inFile: boolean
   /** 見積のあった卸の数 */
   nQ: number
   /** 最高値が最安値の3倍を超える（桁の間違いかもしれない） */
   odd: boolean
-  whChanged: boolean
+  /** 発注先より安い卸（いちばん安い1社。同じ額なら卸業者の並び順）。無ければ null */
+  cheaper: { wh: string; price: number } | null
   oldPrice: number | null
   newPrice: number | null
   priceChanged: boolean
 }
 
 /**
- * 取り込んだ単価から、物品ごとの新しい単価と発注先を決める。
- * 一番安い卸を発注先にし、同じ額なら卸業者の並び順（アルフレッサ＞メディセオ＞スズケン）。
+ * 取り込んだ単価から、物品ごとの新しい単価を決める。
+ * 発注先は変えない（卸ごとに扱うメーカーが決まっているため。変えるときは物品の編集で）。
+ * ほかの卸のほうが安いときは、cheaper に入れて画面で知らせる。
  * 読んだ卸の列が空欄＝その卸は見積なし。読めなかった単価・その卸のファイルにない物品は前回のまま
  */
 export function planQuote(s: AppState, imp: QuoteImport): QuotePlanRow[] {
@@ -211,7 +213,7 @@ export function planQuote(s: AppState, imp: QuoteImport): QuotePlanRow[] {
           inFile: false,
           nQ: 0,
           odd: false,
-          whChanged: false,
+          cheaper: null,
           oldPrice: old,
           newPrice: old,
           priceChanged: false,
@@ -223,25 +225,21 @@ export function planQuote(s: AppState, imp: QuoteImport): QuotePlanRow[] {
         if (v != null) quote[w] = v
         else delete quote[w]
       }
-      let wh = p.wh
-      let min: number | null = null
+      const vals = order.map((w) => quote[w]).filter((v): v is number => v != null)
+      const newPrice = quote[p.wh] ?? null
+      let cheaper: QuotePlanRow["cheaper"] = null
       for (const w of order) {
         const v = quote[w]
-        if (v != null && (min == null || v < min)) {
-          min = v
-          wh = w
-        }
+        if (newPrice != null && v != null && v < (cheaper?.price ?? newPrice)) cheaper = { wh: w, price: v }
       }
-      const vals = order.map((w) => quote[w]).filter((v): v is number => v != null)
-      const newPrice = quote[wh] ?? null
       return {
         product: p,
         quote,
-        wh,
+        wh: p.wh,
         inFile: true,
         nQ: vals.length,
         odd: vals.length > 1 && Math.max(...vals) > Math.min(...vals) * 3,
-        whChanged: wh !== p.wh,
+        cheaper,
         oldPrice: old,
         newPrice,
         priceChanged: old != null && newPrice != null && old !== newPrice,
