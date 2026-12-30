@@ -5,6 +5,11 @@
 export type Role = "staff" | "buyer" | "admin"
 
 /** 役割の呼び名（画面に出す） */
+/** 発注にできる人：在庫担当・管理者と、代理に指定した現場看護師（データベースの決まりと同じ） */
+export function canPlaceOrder(u: { role: Role; canOrder?: boolean }): boolean {
+  return u.role !== "staff" || u.canOrder === true
+}
+
 export const ROLE_LABEL: Record<Role, string> = { staff: "現場看護師", buyer: "在庫担当", admin: "管理者" }
 
 export interface User {
@@ -12,6 +17,8 @@ export interface User {
   name: string
   role: Role
   active: boolean
+  /** 現場看護師のうち、代理で発注できる人（在庫担当・管理者が不在のとき）。管理者が「使う人」で指定する */
+  canOrder?: boolean
   /** 引き継ぎ用の仮の使う人（AppSheet）。一覧には出さない */
   system?: boolean
 }
@@ -142,7 +149,7 @@ export interface PurchaseHistory {
 
 /**
  * 発注のカゴ。現場看護師・在庫担当・管理者が「必要な物」を入れておき、
- * 午前・午後の発注の時間に、在庫担当か管理者がまとめて発注する。物品ごとに1行（同じ物をもう一度入れると数が増える）
+ * 午前・午後の発注の時間に、在庫担当か管理者（または代理の現場看護師）がまとめて発注する。物品ごとに1行（同じ物をもう一度入れると数が増える）
  */
 export interface CartItem {
   pid: string

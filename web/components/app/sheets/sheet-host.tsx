@@ -25,7 +25,7 @@ import { useStore } from "@/lib/store/store"
 import { CartSheet } from "./cart-sheet"
 import { DetailSheet } from "./detail-sheet"
 import { ExpirySheet } from "./expiry-sheet"
-import { OrderListSheet } from "./order-list-sheet"
+import { OrderListSheet, PlacedSheet } from "./order-list-sheet"
 import { OrderSheet } from "./order-sheet"
 import { PickProductSheet } from "./pick-product-sheet"
 import { ProductEditSheet } from "./product-edit-sheet"
@@ -44,6 +44,7 @@ type Entry = { openedAt: number } & (
   | { kind: "receive"; target: ReceiveTarget }
   | { kind: "pick" }
   | { kind: "orderList"; wid: string }
+  | { kind: "placed"; at: string }
   | { kind: "usedByQr"; pid: string; group: string }
 )
 
@@ -71,6 +72,8 @@ function titleOf(e: Entry, productName: (pid: string) => string | undefined, ord
       return "物品を選ぶ"
     case "orderList":
       return "発注リスト"
+    case "placed":
+      return "今回の発注文"
     case "expiry":
       return productName(e.pid) ?? "使用期限の登録"
     case "users":
@@ -104,6 +107,7 @@ export function SheetsProvider({ children }: { children: React.ReactNode }) {
       openReceive: (target, from) => push({ kind: "receive", target, openedAt: Date.now() }, from),
       openPickForReceive: () => push({ kind: "pick", openedAt: Date.now() }),
       openOrderList: (wid) => push({ kind: "orderList", wid, openedAt: Date.now() }),
+      openPlaced: (at) => push({ kind: "placed", at, openedAt: Date.now() }),
       openExpiry: (pid, from) => push({ kind: "expiry", pid, openedAt: Date.now() }, from),
       openUsers: () => push({ kind: "users", openedAt: Date.now() }),
       openEditProduct: (pid, from) => push({ kind: "editProduct", pid, openedAt: Date.now() }, from),
@@ -169,6 +173,8 @@ function SheetBody({ entry }: { entry: Entry }) {
       return <PickProductSheet />
     case "orderList":
       return <OrderListSheet wid={entry.wid} openedAt={entry.openedAt} />
+    case "placed":
+      return <PlacedSheet at={entry.at} openedAt={entry.openedAt} />
     case "expiry":
       return <ExpirySheet pid={entry.pid} openedAt={entry.openedAt} />
     case "users":

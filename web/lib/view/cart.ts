@@ -1,8 +1,8 @@
 // カゴ（発注の前に、必要な物を入れておく）の画面に渡す形。
-// 午前・午後の発注の時間に、在庫担当・管理者がまとめて発注にする（lib/domain/actions.ts の placeCart）
+// 午前・午後の発注の時間に、在庫担当・管理者（または代理の現場看護師）がまとめて発注にする（lib/domain/actions.ts の placeCart）
 import { monthDayJa } from "@/lib/domain/dates"
 import { isOpen } from "@/lib/domain/stock"
-import type { AppState, Role } from "@/lib/domain/types"
+import { canPlaceOrder, type AppState, type User } from "@/lib/domain/types"
 
 import { productImageSrc } from "./product-image"
 import { personName } from "./user-name"
@@ -40,7 +40,7 @@ export interface CartView {
   count: number
   /** 卸業者の数 */
   wholesalerCount: number
-  /** 在庫担当・管理者だけが発注にできる（現場看護師は入れるだけ） */
+  /** 発注にできるのは、在庫担当・管理者と代理の現場看護師（ほかの現場看護師は入れるだけ） */
   canPlace: boolean
   /** 単価を出す（現場看護師には出さない） */
   showPrice: boolean
@@ -51,8 +51,8 @@ export function orderSlot(now: Date): "午前" | "午後" {
   return now.getHours() < 12 ? "午前" : "午後"
 }
 
-export function buildCartView(s: AppState, role: Role): CartView {
-  const showPrice = role !== "staff"
+export function buildCartView(s: AppState, me: Pick<User, "role" | "canOrder">): CartView {
+  const showPrice = me.role !== "staff"
   const productOf = new Map(s.products.map((p) => [p.id, p]))
   const openQty = new Map<string, number>()
   for (const o of s.orders.filter(isOpen)) openQty.set(o.pid, (openQty.get(o.pid) ?? 0) + o.qty - o.rec)
@@ -93,7 +93,7 @@ export function buildCartView(s: AppState, role: Role): CartView {
     groups,
     count: rows.length,
     wholesalerCount: groups.length,
-    canPlace: role === "buyer" || role === "admin",
+    canPlace: canPlaceOrder(me),
     showPrice,
   }
 }

@@ -5,6 +5,7 @@ create table public.staff (
   name text not null,
   role text not null check (role in ('staff', 'buyer', 'admin')), -- 現場看護師・在庫担当・管理者
   active boolean not null default true,
+  can_order boolean not null default false, -- 現場看護師が代理で発注できる
   created_at timestamptz not null default now()
 );
 alter table public.staff enable row level security;

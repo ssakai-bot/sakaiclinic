@@ -225,6 +225,17 @@ export function UsersTab() {
                 <FieldLabel htmlFor={`user-active-${u.id}`}>使える</FieldLabel>
                 {u.id === me.id ? <FieldDescription className="ml-auto">今の使う人</FieldDescription> : null}
               </Field>
+              {/* 在庫担当・管理者はもともと発注できるので、現場看護師にだけ出す */}
+              {u.role === "staff" ? (
+                <Field orientation="horizontal">
+                  <Checkbox
+                    id={`user-order-${u.id}`}
+                    checked={u.canOrder === true}
+                    onCheckedChange={(v) => save((s) => patchUser(s, u.id, { canOrder: v === true }))}
+                  />
+                  <FieldLabel htmlFor={`user-order-${u.id}`}>代理で発注できる</FieldLabel>
+                </Field>
+              ) : null}
             </FieldGroup>
           </CardContent>
         </Card>

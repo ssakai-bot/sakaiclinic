@@ -1,8 +1,8 @@
 "use client"
 
 // 発注のカゴ。現場看護師・在庫担当・管理者が入れた「必要な物」を、卸業者ごとに並べる。
-// 在庫担当・管理者は、午前・午後の発注の時間に「発注する」でまとめて発注にできる（発注にするとカゴは空になる）。
-// 現場看護師は見るだけ（自分が入れた物は外せる）
+// 在庫担当・管理者と代理の現場看護師は、午前・午後の発注の時間に「発注する」でまとめて発注にできる（発注にするとカゴは空になる）。
+// ほかの現場看護師は見るだけ（自分が入れた物は外せる）
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
@@ -30,8 +30,8 @@ const yen = new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" 
 
 export function CartSheet() {
   const { state, me, editCart, removeFromCart, placeCart } = useStore()
-  const { confirm, close } = useSheets()
-  const view = React.useMemo(() => buildCartView(state, me.role), [state, me.role])
+  const { confirm, openPlaced } = useSheets()
+  const view = React.useMemo(() => buildCartView(state, me), [state, me])
   // シートを開いた時点の時刻で「午前・午後」を決める
   const [slot] = React.useState(() => orderSlot(new Date()))
 
@@ -39,11 +39,11 @@ export function CartSheet() {
     const pids = view.groups.flatMap((g) => g.rows.map((r) => r.pid))
     confirm({
       title: `${slot}の発注をしますか？`,
-      description: `${view.wholesalerCount}社・${view.count}品を発注にします。カゴは空になります。卸業者への注文は、「発注リスト」の文をコピーして送ってください。`,
+      description: `${view.wholesalerCount}社・${view.count}品を発注にします。カゴは空になります。卸業者にはまだ届きません。次の画面の発注文をコピーして送ってください。`,
       okLabel: "発注する",
       onOk: () => {
-        placeCart(pids)
-        close()
+        // 続けて、この回の分だけの発注文を出す
+        openPlaced(placeCart(pids))
         toast(`${slot}の発注をしました（${view.count}品）`)
       },
     })
@@ -68,7 +68,7 @@ export function CartSheet() {
       <p className="type-body">
         {view.canPlace
           ? `必要な物がたまっています。${slot}の発注の時間に、ここからまとめて発注します。`
-          : "必要な物をここにためておくと、午前・午後の発注の時間に、在庫担当か管理者がまとめて発注します。"}
+          : "必要な物をここにためておくと、午前・午後の発注の時間に、在庫担当か管理者（不在のときは代理の人）がまとめて発注します。"}
       </p>
 
       {view.groups.map((g) => {
