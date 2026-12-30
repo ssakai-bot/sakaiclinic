@@ -24,6 +24,7 @@ import {
   OrderedGroupCard,
   RECEIVE_ROW_TONE,
 } from "@/components/app/order-lists"
+import { OrderReminder } from "@/components/app/order-reminder"
 import { ProductThumb } from "@/components/app/product-thumb"
 import { Button } from "@/components/ui/button"
 import {
@@ -394,6 +395,7 @@ export function HomeScreen() {
       </aside>
 
       <div className="flex min-w-0 flex-col gap-(--page-gap) lg:col-start-2 lg:row-start-2">
+        <OrderReminder />
         {filtering ? (
           <FilteredResults items={view.search} categories={view.categories} query={q} cats={cats} />
         ) : (
