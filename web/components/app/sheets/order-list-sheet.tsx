@@ -2,7 +2,7 @@
 
 // 発注リスト（元のアプリの shCopy）。卸業者ごとの、まだ届いていない発注の注文文。
 // メールや FAX に貼り付けて使う。コピーできない端末では、文字を選んだ状態にして長押しでコピーしてもらう。
-// 前に送った分を重ねて送らないように、「いちばん新しい回の分」と「届いていない分すべて」を切り替えられる
+// 前に送った分を重ねて送らないように、その卸業者の「いちばん新しい回の分」だけを出す（D28）
 import * as React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Copy01Icon } from "@hugeicons/core-free-icons"
@@ -52,44 +52,20 @@ function OrderText({ id, label, text }: { id: string; label: string; text: strin
 export function OrderListSheet({ wid, openedAt }: { wid: string; openedAt: number }) {
   const { state } = useStore()
   // 開いた時点の内容で作る。開いている間に発注が増えても、文面は開いたときのまま
-  const [lists] = React.useState(() => {
-    const now = new Date(openedAt)
+  const [latest] = React.useState(() => {
     const at = latestOrderAt(state, wid)
-    return {
-      at,
-      latest: at ? buildOrderListText(state, wid, now, at) : null,
-      all: buildOrderListText(state, wid, now),
-    }
+    return at ? { at, ...buildOrderListText(state, wid, new Date(openedAt), at) } : null
   })
-  const [all, setAll] = React.useState(false)
-  const list = all || !lists.latest ? lists.all : lists.latest
+
+  if (!latest) return <p className="type-body">まだ発注がありません。</p>
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2">
-        <Button variant={all ? "outline" : "default"} aria-pressed={!all} onClick={() => setAll(false)}>
-          新しい分
-        </Button>
-        <Button variant={all ? "default" : "outline"} aria-pressed={all} onClick={() => setAll(true)}>
-          届いていない全部
-        </Button>
-      </div>
-      <p className="type-body text-muted-foreground">
-        {all
-          ? "前に送った分も入っています。そのまま送ると、二重の注文になることがあります。"
-          : lists.at
-            ? `${slotLabel(lists.at)}に発注した分です。`
-            : "まだ発注がありません。"}
-      </p>
-      {list.count ? (
-        <OrderText
-          key={all ? "all" : "latest"}
-          id="order-list-text"
-          label={`${list.wholesaler} あて（${list.count}品目）`}
-          text={list.text}
-        />
+      <p className="type-body text-muted-foreground">{slotLabel(latest.at)}に発注した分です。</p>
+      {latest.count ? (
+        <OrderText id="order-list-text" label={`${latest.wholesaler} あて（${latest.count}品目）`} text={latest.text} />
       ) : (
-        <p className="type-body">この分は、すべて届いています。</p>
+        <p className="type-body">この回の分は、すべて届いています。</p>
       )}
     </>
   )
