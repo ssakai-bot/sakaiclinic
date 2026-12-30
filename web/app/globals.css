@@ -243,6 +243,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 発注忘れのお知らせ（D29）の赤い枠を、ゆっくり点滅させる（目の負担にならないよう、1秒に1回より遅く） */
+@keyframes order-reminder-blink {
+  50% {
+    border-color: var(--status-low-soft);
+  }
+}
+
 /* 検索欄（type="search"）にブラウザが付ける×ボタンを消す。消すボタンは InputGroup の中に自前で置く */
 input[type="search"]::-webkit-search-cancel-button,
 input[type="search"]::-webkit-search-decoration {
