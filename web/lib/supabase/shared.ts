@@ -65,6 +65,7 @@ export async function loadShared(): Promise<AppState> {
       name: s.name as string,
       role: s.role as Role,
       active: s.active as boolean,
+      canOrder: s.can_order === true,
     })),
     categories: cats as unknown as AppState["categories"],
     wholesalers: whs as unknown as AppState["wholesalers"],
@@ -275,6 +276,7 @@ export function diffShared(prev: AppState, next: AppState): Record<string, Row[]
     name: u.name,
     role: u.role,
     active: u.active,
+    can_order: u.canOrder === true,
   }))
 
   const all: Record<string, Row[] | string[]> = {

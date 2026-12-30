@@ -299,11 +299,17 @@ export function buildPickProducts(s: AppState, query: string): { product: Produc
 
 /**
  * 発注リスト：卸業者ごとの、まだ届いていない発注の注文文（元のアプリの shCopy と同じ文面）。
- * メールや FAX に貼り付けて使う。数は「まだ届いていない数」
+ * メールや FAX に貼り付けて使う。数は「まだ届いていない数」。
+ * at を渡すと、その回（同じ時刻にまとめて発注にした分）だけにする。前に送った分を重ねて送らないため
  */
-export function buildOrderListText(s: AppState, wid: string, now: Date): { wholesaler: string; count: number; text: string } {
+export function buildOrderListText(
+  s: AppState,
+  wid: string,
+  now: Date,
+  at?: string
+): { wholesaler: string; count: number; text: string } {
   const wholesaler = s.wholesalers.find((w) => w.id === wid)?.name ?? "未設定"
-  const os = s.orders.filter((o) => o.wid === wid && isOpen(o))
+  const os = s.orders.filter((o) => o.wid === wid && isOpen(o) && (at === undefined || o.ordAt === at))
   const [y, m, d] = toYmd(now).split("-").map(Number)
   const lines = os.map((o) => {
     const p = s.products.find((x) => x.id === o.pid)
@@ -314,6 +320,20 @@ export function buildOrderListText(s: AppState, wid: string, now: Date): { whole
     lines.join("\n") +
     `\n\n以上 ${os.length}品目\nさいとう内科クリニック`
   return { wholesaler, count: os.length, text }
+}
+
+/** その卸業者へのいちばん新しい回の発注の時刻（取り消した分は数えない）。発注がなければ null */
+export function latestOrderAt(s: AppState, wid: string): string | null {
+  return s.orders.reduce<string | null>(
+    (last, o) => (o.wid === wid && o.status !== "取り消し" && (last === null || o.ordAt > last) ? o.ordAt : last),
+    null
+  )
+}
+
+/** ある回に発注した卸業者（卸業者の並び順） */
+export function wholesalersOrderedAt(s: AppState, at: string): string[] {
+  const ids = new Set(s.orders.filter((o) => o.ordAt === at && isOpen(o)).map((o) => o.wid))
+  return s.wholesalers.filter((w) => ids.has(w.id)).map((w) => w.id)
 }
 
 /** 使用期限のシート（元のアプリの shExp）。在庫がある期限ごとの数を直す */

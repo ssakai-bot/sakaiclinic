@@ -11,6 +11,17 @@ $$;
 revoke all on function private.my_role() from public, anon;
 grant execute on function private.my_role() to authenticated;
 
+-- 発注にできる人か：在庫担当・管理者と、代理に指定した現場看護師
+create function private.can_order() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.staff
+    where user_id = (select auth.uid()) and active and (role in ('buyer', 'admin') or can_order)
+  )
+$$;
+revoke all on function private.can_order() from public, anon;
+grant execute on function private.can_order() to authenticated;
+
 create table public.lots (
   id text primary key,
   product_id text not null references public.products (id),
@@ -149,7 +160,7 @@ create policy "staff insert" on public.lots for insert to authenticated with che
 create policy "staff read" on public.orders for select to authenticated using (private.my_role() is not null);
 -- 発注にするのは在庫担当と管理者だけ（現場看護師はカゴに入れる）
 create policy "staff order" on public.orders for insert to authenticated
-  with check (private.my_role() in ('buyer', 'admin') and ordered_by = (select auth.uid()) and status = '発注済み' and rec = 0);
+  with check (private.can_order() and ordered_by = (select auth.uid()) and status = '発注済み' and rec = 0);
 
 -- カゴ：職員みんなが見て、入れて、数を直せる。外せるのは在庫担当・管理者（現場看護師は自分が入れた物だけ）
 create policy "staff read" on public.cart_items for select to authenticated using (private.my_role() is not null);
@@ -158,7 +169,7 @@ create policy "staff add" on public.cart_items for insert to authenticated
 create policy "staff edit" on public.cart_items for update to authenticated
   using (private.my_role() is not null) with check (private.my_role() is not null);
 create policy "staff remove" on public.cart_items for delete to authenticated
-  using (private.my_role() in ('buyer', 'admin') or (private.my_role() = 'staff' and added_by = (select auth.uid())));
+  using (private.can_order() or (private.my_role() = 'staff' and added_by = (select auth.uid())));
 create policy "cancel order" on public.orders for update to authenticated
   using (private.my_role() in ('buyer', 'admin') or (private.my_role() = 'staff' and ordered_by = (select auth.uid())))
   with check (status = '取り消し' and cancelled_by = (select auth.uid()));
@@ -189,7 +200,7 @@ create policy "admin insert" on public.purchases for insert to authenticated wit
 
 -- 使う人：履歴に名前を出すので職員どうしは読める。名前・権限・使えるは管理者が直せる
 create policy "staff read all" on public.staff for select to authenticated using (private.my_role() is not null);
-grant update (name, role, active) on public.staff to authenticated;
+grant update (name, role, active, can_order) on public.staff to authenticated;
 create policy "admin update" on public.staff for update to authenticated
   using (private.my_role() = 'admin') with check (private.my_role() = 'admin');
 -- 自分の権限と「使える」は自分で変えられない（管理者がいなくならないように）
@@ -288,7 +299,7 @@ begin
   insert into public.note_codes (code, product_id)
     select code, product_id from jsonb_populate_recordset(null::public.note_codes, coalesce(p -> 'note_codes', '[]'))
     on conflict (code) do update set product_id = excluded.product_id;
-  update public.staff s set name = d.name, role = d.role, active = d.active
+  update public.staff s set name = d.name, role = d.role, active = d.active, can_order = coalesce(d.can_order, s.can_order)
     from jsonb_populate_recordset(null::public.staff, coalesce(p -> 'staff_upd', '[]')) d where s.user_id = d.user_id;
   get diagnostics n = row_count;
   if n <> jsonb_array_length(coalesce(p -> 'staff_upd', '[]')) then raise exception '使う人を直せません'; end if;

@@ -51,7 +51,8 @@ interface Store {
   /** カゴから外す */
   removeFromCart: (pid: string) => void
   /** カゴの物を発注にする（午前・午後の発注。在庫担当・管理者） */
-  placeCart: (pids: string[]) => void
+  /** 戻り値は、この回の発注の時刻（発注文をこの回の分だけにするのに使う） */
+  placeCart: (pids: string[]) => string
   /** 発注を取り消す */
   cancelOrder: (orderId: string) => void
   /** 届いた分を記録する（発注から届いたときは orderId）。戻り値は取り消しに使う操作の番号 */
@@ -311,6 +312,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (pids: string[]) => {
       const ctx = context()
       setState((s) => placeCart(s, pids, ctx))
+      return ctx.now
     },
     [context]
   )

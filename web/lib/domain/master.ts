@@ -67,7 +67,7 @@ export function addWholesaler(s: AppState): AppState {
   return { ...s, wholesalers: [...s.wholesalers, { id, name: "新しい卸業者", contact: "", active: true }] }
 }
 
-export function patchUser(s: AppState, id: string, patch: Partial<Pick<User, "name" | "role" | "active">>): AppState {
+export function patchUser(s: AppState, id: string, patch: Partial<Pick<User, "name" | "role" | "active" | "canOrder">>): AppState {
   return { ...s, users: s.users.map((u) => (u.id === id ? { ...u, ...patch } : u)) }
 }
 
