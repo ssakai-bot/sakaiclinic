@@ -129,7 +129,7 @@ export function ExportScreen({ embedded = false }: { embedded?: boolean }) {
         </section>
       ) : null}
       <AdminNote>
-        出力したCSVはExcelで開けます。卸業者が単価を入れて返したら、「見積の取り込み」で読むと、各社の単価と一番安い発注先が入ります（内科_仕入先決定 のExcelの「見積」シートとも列の並びが同じです）。
+        出力したCSVはExcelで開けます。卸業者が単価を入れて返したら、「見積の取り込み」で読むと、各社の単価が入ります（発注先は変わりません）（内科_仕入先決定 のExcelの「見積」シートとも列の並びが同じです）。
       </AdminNote>
     </>
   )
