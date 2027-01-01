@@ -190,6 +190,20 @@ export function ActiveTab() {
     toast("保存しました")
   }
 
+  // 行のどこを押しても切り替わるので、押し間違いを防ぐために、変える前に確かめる
+  const askActive = (title: string, ids: string[], active: boolean, okLabel: string) =>
+    confirm({
+      title,
+      description: active
+        ? "ホーム・発注・見積・棚卸しの一覧に出るようになります。"
+        : "ホーム・発注・見積・棚卸しの一覧に出なくなります。データは消えず、あとで戻せます。",
+      okLabel,
+      onOk: () => {
+        close()
+        setActive(ids, active)
+      },
+    })
+
   return (
     <section className="flex flex-col gap-3">
       <AdminNote>
@@ -227,23 +241,17 @@ export function ActiveTab() {
           <section key={c.id} className="flex flex-col gap-2">
             <SectionHead title={c.name} note={`${c.items.filter((p) => p.active).length}／${c.items.length}品`} />
             <div className="flex gap-2 px-1">
-              <Button variant="outline" size="sm" onClick={() => setActive(ids, true)}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => askActive(`${c.name}の${ids.length}品をすべて使うにしますか`, ids, true, "すべて使う")}
+              >
                 すべて使う
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() =>
-                  confirm({
-                    title: `${c.name}をすべて使わないにしますか`,
-                    description: `${c.items.length}品目が、ホーム・発注・棚卸しの一覧から隠れます。データは消えず、あとでチェックすれば戻ります。`,
-                    okLabel: "すべて使わない",
-                    onOk: () => {
-                      close()
-                      setActive(ids, false)
-                    },
-                  })
-                }
+                onClick={() => askActive(`${c.name}の${ids.length}品をすべて使わないにしますか`, ids, false, "すべて使わない")}
               >
                 すべて使わない
               </Button>
@@ -257,7 +265,7 @@ export function ActiveTab() {
                   label="を使っている"
                   dim={!p.active}
                   badge={p.active ? null : <Badge variant="secondary">使わない</Badge>}
-                  onChange={(v) => setActive([p.id], v)}
+                  onChange={(v) => askActive(`${p.name}を${v ? "使う" : "使わない"}にしますか`, [p.id], v, v ? "使う" : "使わない")}
                 />
               ))}
             </RowCard>
