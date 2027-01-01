@@ -78,12 +78,15 @@ function ActionRow({
   product,
   title,
   description,
+  note,
   action,
   className,
 }: {
   product: ProductTile
   title: React.ReactNode
   description: React.ReactNode
+  /** 発注したときのメモ。説明（2行で切れる）とは別に、全部出す */
+  note?: string
   action: React.ReactNode
   className?: string
 }) {
@@ -97,6 +100,7 @@ function ActionRow({
       <ItemContent className="min-w-0 self-start pt-2.5">
         <ItemTitle className="max-w-full">{title}</ItemTitle>
         <ItemDescription>{description}</ItemDescription>
+        {note ? <p className="type-body break-words whitespace-pre-line">メモ：{note}</p> : null}
         {action ? <div className="pt-1.5">{action}</div> : null}
       </ItemContent>
     </Item>
@@ -165,6 +169,7 @@ export function OrderedGroupCard({ group, wide }: { group: OrderedGroup; wide?: 
                     ) : null}
                   </>
                 }
+                note={r.note}
                 // shadcn の Button そのまま（塗りの default＝緑）
                 action={
                   isNurse ? null : (
