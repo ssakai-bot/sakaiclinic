@@ -5,7 +5,7 @@ import { isSimple } from "@/lib/domain/simple"
 import { isOpen, stockState, totals } from "@/lib/domain/stock"
 import type { AppState, Product } from "@/lib/domain/types"
 
-import { personName } from "./user-name"
+import { personName, visibleNote } from "./user-name"
 import { productImageSrc } from "./product-image"
 
 /** 写真の枠に出す1品 */
@@ -27,6 +27,8 @@ export interface OrderedRow {
   qty: number
   received: number
   unit: string
+  /** 発注したときのメモ。なければ空 */
+  note: string
 }
 
 /** 卸業者を見分ける色の番号（globals.css の tone-1〜5）。卸業者は多くても4〜5社 */
@@ -150,7 +152,7 @@ export function buildHomeView(s: AppState, now: Date): HomeView {
         .filter((o) => o.wid === wid)
         .flatMap((o) => {
           const p = productOf.get(o.pid)
-          return p ? [{ orderId: o.id, product: tile(p), orderedOn: monthDayJa(o.ordAt), qty: o.qty, received: o.rec, unit: p.unit }] : []
+          return p ? [{ orderId: o.id, product: tile(p), orderedOn: monthDayJa(o.ordAt), qty: o.qty, received: o.rec, unit: p.unit, note: visibleNote(o.note) }] : []
         }),
     }
   })
