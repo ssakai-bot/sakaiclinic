@@ -96,12 +96,14 @@ function ActionRow({
       <ItemMedia>
         <ProductThumb product={product} variant="row" className="size-24" />
       </ItemMedia>
-      {/* 文字は写真の上端にそろえ、そこから 10px 下げる（ぴったり上だと窮屈に見えるため） */}
-      <ItemContent className="min-w-0 self-start pt-2.5">
+      {/* 文字は写真の上端にそろえ、そこから 10px 下げる（ぴったり上だと窮屈に見えるため）。
+          メモがあると1行増えるので、行の間を詰めて、写真の上下の中央にそろえる */}
+      <ItemContent className={cn("min-w-0", note ? "self-center gap-0.5" : "self-start pt-2.5")}>
         <ItemTitle className="max-w-full">{title}</ItemTitle>
         <ItemDescription>{description}</ItemDescription>
-        {note ? <p className="type-body break-words whitespace-pre-line">メモ：{note}</p> : null}
-        {action ? <div className="pt-1.5">{action}</div> : null}
+        {/* 文字の大きさと行の高さは、上の日付の行と同じにする */}
+        {note ? <p className="text-xs/relaxed break-words whitespace-pre-line">メモ：{note}</p> : null}
+        {action ? <div className={note ? "pt-1" : "pt-1.5"}>{action}</div> : null}
       </ItemContent>
     </Item>
   )
@@ -119,7 +121,8 @@ export function OrderedGroupCard({ group, wide }: { group: OrderedGroup; wide?: 
   const tone = TONE[group.tone]
   return (
     <Card size="sm" className={cn("ring-2", tone.ring)}>
-      <CardHeader>
+      {/* 指で使う画面では「発注リスト」が 44px になるので、卸業者名と上下の中央でそろえる */}
+      <CardHeader className="items-center">
         {/* 件数は卸業者名のすぐ右に、本文より控えめな色で。卸業者名は 16px、件数は一段小さい 14px */}
         <CardTitle className="flex min-w-0 items-baseline gap-2.5 text-base">
           {/* 卸業者（会社）だと分かるように、名前の前に建物のアイコン（名前と同じ色） */}
@@ -131,7 +134,7 @@ export function OrderedGroupCard({ group, wide }: { group: OrderedGroup; wide?: 
             <span className="type-num">{group.rows.length}</span>件
           </span>
         </CardTitle>
-        <CardAction>
+        <CardAction className="row-span-1 self-center">
           {/* 外枠のないボタン。何を開くかはアイコン（発注リスト＝書類の束）で示す */}
           <Button variant="ghost" size="sm" onClick={() => openOrderList(group.wholesalerId)}>
             <HugeiconsIcon icon={Task01Icon} strokeWidth={2} data-icon="inline-start" />
